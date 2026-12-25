@@ -187,10 +187,10 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists (exit {ref_code}); verification failed closed")
             continue
 
-        tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
+        tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_version}^{{commit}}")
         tag_sha = tag_output.strip()
         if tag_code != 0 or not SHA40.fullmatch(tag_sha):
-            errors.append(f"{manifest.name}: tag {tag_name} exists but does not resolve to a commit (exit {tag_code})")
+            errors.append(f"{manifest.name}: tag {tag_version} exists but does not resolve to a commit (exit {tag_code})")
             continue
         pending_tag_event = allow_tag_event == tag_name and tag_binding == "PENDING"
         if pending_tag_event:
@@ -200,15 +200,15 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
         elif tag_binding != tag_sha:
             errors.append(f"{manifest.name}: tag_commit {tag_binding} does not match actual tag {tag_name} target {tag_sha}")
 
-        tagged = tree_digest(root, f"{tag_name}^{{commit}}")
+        tagged = tree_digest(root, f"{tag_version}^{{commit}}")
         if tagged is None:
-            errors.append(f"{manifest.name}: tag {tag_name} has no governance-pack tree")
+            errors.append(f"{manifest.name}: tag {tag_version} has no governance-pack tree")
         elif tagged != digest:
-            errors.append(f"{manifest.name}: digest does not reproduce from tag {tag_name} ({tagged[:12]}…)")
+            errors.append(f"{manifest.name}: digest does not reproduce from tag {tag_version} ({tagged[:12]}…)")
 
         ancestry_code, ancestry_output = _git(root, "merge-base", "--is-ancestor", source_sha, tag_sha)
         if ancestry_code != 0:
-            errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor of tag {tag_name} target {tag_sha} (exit {ancestry_code})")
+            errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor of tag {tag_version} target {tag_sha} (exit {ancestry_code})")
 
         if len(errors) == before_errors and not pending_tag_event:
             notes.append(f"{manifest.name}: verified source commit, exact tag target, tagged tree digest, and ancestry")
