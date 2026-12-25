@@ -22,7 +22,7 @@ This is the same shape as ADR-0001: a record cannot contain the hash of the thin
 3. The manifest states both SHAs and says why they differ. A reader can reproduce the digest with one command:
 
    ```bash
-   git archive <source_commit> governance-pack | sha256sum
+   git ls-tree -r <source_commit>:governance-pack | sha256sum
    ```
 
 4. **`scripts/check_prompt_index.py`** joins this release: a prompt register that is not checked drifts on the first busy day, and the register is part of the evidence mechanism (risk-classes.md rule 4).
@@ -43,7 +43,7 @@ This is the same shape as ADR-0001: a record cannot contain the hash of the thin
 
 ## Correction — same day
 
-The decision as first written said "reproduce with `git archive <source_commit> governance-pack | sha256sum`". That command is **wrong for this purpose**: `git archive` writes a pax global header containing the commit id, so an identical tree digests differently at every commit, and a reader who runs it against the tag gets a mismatch on an untampered artifact.
+The decision as first written said "reproduce with `git ls-tree -r <source_commit>:governance-pack | sha256sum`". That command is **wrong for this purpose**: `git archive` writes a pax global header containing the commit id, so an identical tree digests differently at every commit, and a reader who runs it against the tag gets a mismatch on an untampered artifact.
 
 Amended rule: digest the **tree listing**, not an archive.
 
