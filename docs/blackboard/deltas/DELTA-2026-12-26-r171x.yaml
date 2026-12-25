@@ -17,7 +17,7 @@ files_touched:
   - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
 patch_ref: "branch fix/v1.7.1-release-tag-identity; remediation work through install-doc correction `1fe74e9d90016a282ca04fdea8a473fb7cae6ed1`"
 verification_command: "GitHub Actions validate-pack on current PR #11 head"
-verification_result: "NOT YET VERIFIED. Latest completed run 51853934324 on head 01c57243e9da017f614c3e77877fe3e776de97c1 ran 79 tests and failed 13. The later parser correction and install wording correction are not yet validated by Actions; run 51854170133 is queued on 1fe74e9d90016a282ca04fdea8a473fb7cae6ed1."
+verification_result: "FAIL / REPRODUCIBILITY HOLD. Run 51854257582 on exact PR head 67c8bdcbd549d2e2373fe3e08fa0726ba64a72eb ran 79 tests and failed 13. Runner log reported Tag-cell error text absent from the checker blob fetched at that exact head. Earlier runs 51851255389, 51853870208, 51853934324 and 51854170133 also failed (9/77, 13/79, 13/79 and 13/79 respectively). No passing result is claimed; independent clean-checkout reproduction is required."
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171x.md"
 confidence: "medium"
 unresolved:
