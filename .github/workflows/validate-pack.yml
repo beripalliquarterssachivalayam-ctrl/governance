@@ -1,14 +1,10 @@
-# Validates the governance pack on every push and pull request.
-# Actions are pinned to full commit SHAs resolved on 2026-12-25:
-#   gh api repos/actions/checkout/git/ref/tags/v4 --jq .object.sha        -> 11d5960a326750d5838078e36cf38b85af677262
-#   gh api repos/actions/setup-python/git/ref/tags/v5 --jq .object.sha    -> a26af69be951a213d495a4c3e4e4022e16d87065
-# A floating tag is a supply-chain hole; a SHA is not. Update both together, in a reviewed PR.
-
+# Validate the governance pack on every push and pull request.
+# Actions are pinned to full commit SHAs; update pins only in a reviewed change.
 name: validate-pack
 
 on:
   push:
-    branches: [main, "arena/**"]
+    branches: [main, "arena/**", "fix/**"]
   pull_request:
 
 permissions:
@@ -24,10 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0   # the provenance join proves commit ancestry, so it needs real history
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -56,9 +53,7 @@ jobs:
             --expect-fail
 
       - name: this repository's own provenance chain
-        run: |
-          # The run record travels inside the change it describes, so the join is ancestry, not equality.
-          python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha "$GITHUB_SHA"
+        run: python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha "$GITHUB_SHA"
 
       - name: this repository's blackboard
         run: python3 governance-pack/scripts/check_blackboard.py --root .
