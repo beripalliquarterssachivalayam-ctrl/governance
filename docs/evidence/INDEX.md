@@ -116,6 +116,18 @@
 | 2026-12-26 | tag lookup operational failure cannot become pending | `test_git_tag_lookup_failure_is_not_misreported_as_pending` + `check_release_manifest.py` | PASS — only `git show-ref` missing-ref exit 1 may enter PENDING; other Git failures are hard errors | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
 | 2026-12-26 | complete final PR validation | `validate-pack` on head `45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562` | SUCCESS — 71 tests, pack integrity, provenance, blackboard, prompt index, paths and release identity checks all pass | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
 
+### 2026-12-26 — PR #11 release identity validation (exact-head evidence)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | pack integrity | `validate_pack.py --root governance-pack` | PASS | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | release identity and parser negative controls | `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v` | PASS — 81 tests OK, including Tag suffix, canonical tag refs, tag movement/ancestry, identity-label boundaries and SHA-in-label attacks | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | worked-example provenance and blackboard | workflow steps 6–7 | PASS | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | gate negative self-test | `provenance_gate.py ... --expect-fail` | PASS — invalid example correctly rejected | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | repository provenance | `provenance_gate.py --root . --commit-sha "$GITHUB_SHA"` | FAIL — the PR run record used a conversational-request sentinel that the then-current gate treated as a missing file; a narrowly scoped explicit sentinel and tests have since been added | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | downstream repository checks | blackboard, prompt index, documented paths and release digest step | NOT REACHED — workflow halted after repository provenance failed; no PASS claim | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+
+Run scope: exact PR head `1416989a196cb54ddd421b02da589b0616e79d16`. A fresh Actions run is required after the provenance-gate correction and run-record/delta updates. No merge or release tag action is implied by these test results.
 ## Provenance drills
 
 ### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
