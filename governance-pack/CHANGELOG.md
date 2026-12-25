@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] — 2026-12-25
+
+Three disciplines the pack was asserting but not enforcing, each landed where the behaviour lives rather than in a fifth document.
+
+### Added
+
+- **Fresh evidence before any success claim** (skill 08, PR template). Name the command, run it in this session, read the whole output, compare, then claim. A previous run, a partial run, and "should pass" are not evidence; *should*, *probably*, *seems* and *looks good* must not appear next to a result.
+- **Root cause before fix** (skill 13): reproduce → minimise → one hypothesis → fix plus a regression test, with the reproducing command quoted before and after.
+- **Every rule lands with a test that failed first** (skill 06): the negative control is written, watched failing, then the rule is written. The pack now *enforces* the floor — `validate_pack.py` fails if any module in `scripts/` is not imported by the test suite, so an untested validator cannot ship.
+- **The reviewer reproduces one line** (skill 11): an unreproduced claim is named as trust, not evidence.
+
+### Changed
+
+- PR template carries the freshness rule beside the evidence table and in the checklist, where it is read.
+
 ## [1.3.0] — 2026-12-25
 
 Documentation layer plus two new validator rules. No gate, join key, or artifact changed; but the new rules can fail a pack that already passed 1.2.0, which is why this is a minor bump rather than a patch.

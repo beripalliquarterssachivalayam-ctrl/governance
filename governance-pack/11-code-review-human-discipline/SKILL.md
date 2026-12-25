@@ -2,7 +2,7 @@
 name: 11-code-review-human-discipline
 description: "Human review: what a person verifies personally, how to write it, and when a second human is mandatory."
 license: MIT
-version: "1.3.0"
+version: "1.4.0"
 triggers:
   - a human is about to approve a merge
   - a class-3 change needs sign-off
@@ -58,7 +58,8 @@ Use it for every approval on a class-2 or class-3 change, before any release, an
    - **Data migration:** does this change stored shape or meaning, and can it be rolled back without data loss?
    - **User-visible behaviour:** did you observe the user-visible effect, not just the tests?
    - **Release risk:** if this ships and is wrong, what is the blast radius and the recovery time?
-   *Check:* four bullets in the review, each answered or marked "not applicable because …".
+   - **Fresh evidence:** re-run at least one line of the author's evidence block yourself. A claim you did not reproduce is a claim you are trusting, and the review must say so in those words.
+   *Check:* five bullets in the review, each answered or marked "not applicable because …", and one command you ran that the author did not hand you the output for.
 
 5. **Write the review so the author knows what evidence would clear it.** "This feels risky" is not a review; "this changes the token scope; show the permission diff and the test that proves the old scope fails" is.
    *Check:* every blocking comment names the evidence that clears it.

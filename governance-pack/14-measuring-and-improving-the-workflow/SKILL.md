@@ -2,7 +2,7 @@
 name: 14-measuring-and-improving-the-workflow
 description: "Workflow metrics: lead time, change fail rate, recovery time, provenance completeness, and an anti-vanity rule."
 license: MIT
-version: "1.3.0"
+version: "1.4.0"
 triggers:
   - monthly or quarterly review
   - a metric is being quoted in a decision

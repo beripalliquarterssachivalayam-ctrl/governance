@@ -33,6 +33,8 @@ Smallest visual that makes the change obvious (a diff, a tree, a call tree, or p
 <paste the actual output signature here: counts, exit codes>
 ```
 
+Each line above was run on this revision, in this session. A previous run, a partial run, and "should pass" are not evidence.
+
 Anything not run:
 
 ```text
@@ -82,7 +84,7 @@ not run: <what> because <reason>
 
 - [ ] No secrets, keys, or personal data in the diff, the logs, or the PR body
 - [ ] Changed files are a subset of the issue's file scope (or a SCOPE-CHANGE is recorded)
-- [ ] Tests were executed, not merely generated
+- [ ] Tests were executed, not merely generated, and every evidence line was run after the last edit it covers
 - [ ] The author is not the approver
 - [ ] No memory entry was written without an evidence link
 - [ ] The run record's `commit_sha` names a commit inside this change (head or ancestor)

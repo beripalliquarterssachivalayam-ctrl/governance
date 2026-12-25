@@ -2,7 +2,7 @@
 name: 06-github-actions-quality-gate
 description: "Actions gate: fixed check order, pinned actions, least privilege, fail-closed provenance, and CI fast enough to obey."
 license: MIT
-version: "1.3.0"
+version: "1.4.0"
 triggers:
   - adding or changing a workflow
   - CI is slow, flaky, or ignored
@@ -62,13 +62,17 @@ Use it when creating CI, when a check is skipped "just this once", when CI takes
 5. **Add the orchestration job (free-tier friendly).** Validate `docs/blackboard/deltas/*.yaml` against the schema, detect duplicate lease dedupe keys, and reject a delta with no `verification_command`.
    *Check:* a delta without `verification_result` turns the job red.
 
-6. **Publish evidence as an artifact and a summary.** Write the check results into the job summary (`$GITHUB_STEP_SUMMARY`) and upload a small JSON of commands + exit codes. Do not rely on logs alone; they expire and are prunable.
+6. **Land every rule with a test that failed first.** A new check, validator rule, or gate change is code: write the negative control, run it, watch it fail for the reason you expect, then write the rule and watch it pass. A rule with no failing-test prologue is a suggestion, and the pack's own `--expect-fail` self-test is the pattern. The pack enforces the floor: every module in `scripts/` must be imported by the test suite, so an untested validator cannot ship.
+   *Plain language:* you are proving the check can reject something before you trust it to accept everything.
+   *Check:* `python3 -m unittest discover -s scripts -p 'test_*.py'` fails before the rule and passes after it; the diff shows the test landing in the same change as the rule.
+
+7. **Publish evidence as an artifact and a summary.** Write the check results into the job summary (`$GITHUB_STEP_SUMMARY`) and upload a small JSON of commands + exit codes. Do not rely on logs alone; they expire and are prunable.
    *Check:* the run summary contains the command list; the artifact downloads and contains the same list.
 
-7. **Measure the runtime and set the budget.** If the full path exceeds the budget, split by necessity: cache dependencies, parallelise independent jobs, move slow security scans to a nightly run, and keep one blocking fast path.
+8. **Measure the runtime and set the budget.** If the full path exceeds the budget, split by necessity: cache dependencies, parallelise independent jobs, move slow security scans to a nightly run, and keep one blocking fast path.
    *Check:* `gh run list --workflow ci.yml --json displayTitle,conclusion,startedAt,updatedAt` shows a median under the budget.
 
-8. **Make required check names stable.** Rename a job and every open PR loses its green light. If a rename is unavoidable, update the ruleset in the same PR and record it as class 3.
+9. **Make required check names stable.** Rename a job and every open PR loses its green light. If a rename is unavoidable, update the ruleset in the same PR and record it as class 3.
    *Check:* ruleset required-check names match `gh workflow view ci.yml --json jobs`.
 
 ## 5. GitHub mechanics
