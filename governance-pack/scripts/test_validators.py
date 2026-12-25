@@ -497,7 +497,8 @@ class TestWholePack(unittest.TestCase):
             text = manifest.read_text(encoding="utf-8")
             full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                                   capture_output=True, text=True, check=True).stdout.strip()
-            source_row = f"| `source_commit` (what the digest covers) | `{full}` |"\n            manifest.write_text(text.replace(source_row, source_row.replace(full, full[:7], 1), 1), encoding="utf-8")
+            source_row = f"| `source_commit` (what the digest covers) | `{full}` |"
+            manifest.write_text(text.replace(source_row, source_row.replace(full, full[:7], 1), 1), encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("full 40-character" in e for e in errors), errors)
 
@@ -546,7 +547,8 @@ class TestWholePack(unittest.TestCase):
             text = manifest.read_text(encoding="utf-8")
             full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                                   capture_output=True, text=True, check=True).stdout.strip()
-            tag_row = f"| `tag_commit` (exact tag target) | `{full}` |"\n            manifest.write_text(text.replace(tag_row, tag_row.replace(full, "PENDING", 1), 1), encoding="utf-8")
+            tag_row = f"| `tag_commit` (exact tag target) | `{full}` |"
+            manifest.write_text(text.replace(tag_row, tag_row.replace(full, "PENDING", 1), 1), encoding="utf-8")
             errors, _ = check_release_manifest.check(root, allow_pending_tags=True)
         self.assertTrue(any("exact tag_commit is required" in e for e in errors), errors)
 
