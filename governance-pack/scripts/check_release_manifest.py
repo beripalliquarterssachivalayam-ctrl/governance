@@ -137,10 +137,14 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
             errors.append(f"{manifest.name}: Artifact digest must be exactly 64 lowercase hexadecimal characters")
         if source_sha and not SHA40.fullmatch(source_sha):
             errors.append(f"{manifest.name}: source_commit must be a full 40-character lowercase hexadecimal SHA")
-        if tag_name and not SEMVER_TAG.fullmatch(tag_name):
-            errors.append(f"{manifest.name}: Tag value must be exactly one vMAJOR.MINOR.PATCH token; explanatory text belongs outside the value cell")
-        if tag_name and tag_name != manifest.stem:
-            errors.append(f"{manifest.name}: Tag row names {tag_name}; manifest filename is {manifest.stem}")
+        if tag_name and (not SEMVER_TAG.fullmatch(tag_name.split()[0]) or len(VERSION_TOKEN.findall(tag_name)) != 1 or not tag_name.startswith("`")):
+            errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token; additional versions are ambiguous")
+        tag_value_match = re.fullmatch(r"`(v[0-9]+\\.[0-9]+\\.[0-9]+)`(?:\\s+[^`]*)?", tag_name) if tag_name else None
+        tag_version = tag_value_match.group(1) if tag_value_match else ""
+        if tag_name and not tag_value_match:
+            errors.append(f"{manifest.name}: Tag value must begin with one backticked version and may contain plain explanatory text only")
+        if tag_version and tag_version != manifest.stem:
+            errors.append(f"{manifest.name}: Tag row names {tag_version}; manifest filename is {manifest.stem}")
         if tag_binding != "PENDING" and tag_binding and not SHA40.fullmatch(tag_binding):
             errors.append(f"{manifest.name}: tag_commit must be a full 40-character lowercase SHA or literal PENDING")
 
