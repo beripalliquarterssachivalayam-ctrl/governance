@@ -2,7 +2,7 @@
 name: 03-issues-agents-can-solve
 description: "Issues agents can solve: bounded scope, binary acceptance criteria, a verification command, and the requester anchor (Q1)."
 license: MIT
-version: "1.7.0"
+version: "1.7.1"
 triggers:
   - a new request arrives
   - an agent asked a clarifying question that the issue should have answered
