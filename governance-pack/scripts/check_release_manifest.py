@@ -1,18 +1,10 @@
 #!/usr/bin/env python3
 """Verify release-manifest source, tag identity, and artifact digest.
 
-For each docs/releases/v<semver>.md, this check requires:
-- a full 40-character source_commit whose governance-pack tree matches the SHA-256;
-- a matching semver tag name (the tag name must match the manifest filename);
-- when the tag exists, a full tag_commit pin that exactly matches the commit resolved by that tag;
-- the tagged governance-pack tree to match the same digest; and
-- source_commit to be an ancestor of the tagged commit.
-
-Pull requests may run before a new release tag exists. In that narrow window,
---allow-pending-tags reports an explicit PENDING result; it never reports the tag
-as checked. Once a tag exists, tag_commit is mandatory even in pending mode.
-The release process adds the tag_commit binding in a post-tag docs-only commit.
-A push to the release branch uses strict mode (without --allow-pending-tags).
+For each docs/releases/v<semver>.md, this check requires one unambiguous identity
+row for the digest, source commit, release tag, and tag commit (or PENDING before
+the tag exists). Identity labels and values are parsed from Markdown table cells,
+not matched by a narrow whole-line regular expression.
 """
 from __future__ import annotations
 
@@ -23,24 +15,82 @@ import subprocess
 import sys
 from pathlib import Path
 
-DIGEST = re.compile(r"^\|\s*Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60\s*\|$", re.MULTILINE)
-SOURCE = re.compile(r"^\|\s*\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
-TAG_COMMIT = re.compile(r"^\|\s*\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
-TAG_COMMIT_PENDING = re.compile(r"^\|\s*`tag_commit`[^|]*\|\s*`PENDING`\s*\|$", re.MULTILINE)
-TAG = re.compile(r"^\|\s*Tag\s*\|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60[^|]*\|\s*$", re.MULTILINE)
+SHA40 = re.compile(r"^[0-9a-f]{40}$")
+SHA64 = re.compile(r"^[0-9a-f]{64}$")
+SEMVER_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
+VERSION_TOKEN = re.compile(r"(?<![A-Za-z0-9])v[0-9]+\.[0-9]+\.[0-9]+(?![A-Za-z0-9])")
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
+        proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                              text=True, timeout=20)
     except (OSError, subprocess.SubprocessError):
         return 127, ""
     return proc.returncode, proc.stdout
+
+
+def _cells(line: str) -> list[str] | None:
+    """Split a simple Markdown table row into cells, respecting escaped pipes."""
+    stripped = line.strip()
+    if not stripped.startswith("|"):
+        return None
+    parts: list[str] = []
+    current: list[str] = []
+    escaped = False
+    for char in stripped:
+        if char == "|" and not escaped:
+            parts.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+        if char == "\\" and not escaped:
+            escaped = True
+        else:
+            escaped = False
+    if current:
+        parts.append("".join(current).strip())
+    if parts and parts[0] == "":
+        parts = parts[1:]
+    if parts and parts[-1] == "":
+        parts = parts[:-1]
+    return parts
+
+
+def _normalise_label(value: str) -> str:
+    value = value.replace("`", "").strip().lower()
+    return re.sub(r"[^a-z0-9]+", "_", value).strip("_")
+
+
+def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
+    """Return every row whose label cell denotes the requested identity field.
+
+    Labels are normalized so backticks, case, spacing, punctuation, and explanatory
+    suffixes cannot hide a second identity row.
+    """
+    aliases = {
+        "digest": ("artifact_digest", "artifact_digest_sha256"),
+        "source_commit": ("source_commit",),
+        "tag": ("tag",),
+        "tag_commit": ("tag_commit",),
+    }[field]
+    found: list[tuple[str, str]] = []
+    for line in text.splitlines():
+        cells = _cells(line)
+        if not cells or len(cells) < 2:
+            continue
+        label = _normalise_label(cells[0])
+        is_identity = any(label == alias or label.startswith(alias + "_")
+                          for alias in aliases)
+        if is_identity:
+            found.append((cells[0], " | ".join(cells[1:])))
+    return found
+
+
+def _single_backticked_value(value: str) -> str | None:
+    value = value.strip()
+    match = re.fullmatch(r"`([^`]+)`", value)
+    return match.group(1).strip() if match else None
 
 
 def tree_digest(root: Path, rev: str, subtree: str = "governance-pack") -> str | None:
@@ -50,109 +100,99 @@ def tree_digest(root: Path, rev: str, subtree: str = "governance-pack") -> str |
     return hashlib.sha256(out.encode()).hexdigest()
 
 
+def _commit_object_exists(root: Path, sha: str) -> bool:
+    code, out = _git(root, "cat-file", "-t", sha)
+    return code == 0 and out.strip() == "commit"
+
+
 def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     notes: list[str] = []
     releases_dir = root / "docs" / "releases"
     releases = sorted(releases_dir.glob("v*.md")) if releases_dir.is_dir() else []
     if not releases:
-        notes.append("no release manifests to check")
-        return errors, notes
+        return ["no release manifests found in docs/releases; refusing vacuous success"], notes
 
     for manifest in releases:
         text = manifest.read_text(encoding="utf-8")
-        table_rows = [line for line in text.splitlines() if line.lstrip().startswith("|")]
-        digest_labels = [line for line in table_rows if "Artifact digest (sha256)" in line]
-        source_labels = [line for line in table_rows if "`source_commit`" in line]
-        tag_labels = [line for line in table_rows if line.lstrip().startswith("| Tag |")]
-        tag_commit_labels = [line for line in table_rows if "`tag_commit`" in line]
+        before_errors = len(errors)
+        rows = {field: _identity_rows(text, field) for field in
+                ("digest", "source_commit", "tag", "tag_commit")}
+        values: dict[str, str] = {}
+        for field, identity_rows in rows.items():
+            if len(identity_rows) != 1:
+                errors.append(f"{manifest.name}: expected exactly one {field} identity row; found {len(identity_rows)}")
+                continue
+            value = _single_backticked_value(identity_rows[0][1])
+            if value is None:
+                errors.append(f"{manifest.name}: {field} value must be one backticked token with no extra cells or values")
+            else:
+                values[field] = value
 
-        digest_rows = list(DIGEST.finditer(text))
-        source_rows = list(SOURCE.finditer(text))
-        tag_rows = list(TAG.finditer(text))
-        tag_commit_rows = list(TAG_COMMIT.finditer(text))
-        tag_commit_pending_rows = list(TAG_COMMIT_PENDING.finditer(text))
+        digest = values.get("digest", "")
+        source_sha = values.get("source_commit", "")
+        tag_name = values.get("tag", "")
+        tag_binding = values.get("tag_commit", "")
+        if digest and not SHA64.fullmatch(digest):
+            errors.append(f"{manifest.name}: Artifact digest must be exactly 64 lowercase hexadecimal characters")
+        if source_sha and not SHA40.fullmatch(source_sha):
+            errors.append(f"{manifest.name}: source_commit must be a full 40-character lowercase hexadecimal SHA")
+        if tag_name and not SEMVER_TAG.fullmatch(tag_name):
+            errors.append(f"{manifest.name}: Tag value must be exactly one vMAJOR.MINOR.PATCH token; explanatory text belongs outside the value cell")
+        if tag_name and tag_name != manifest.stem:
+            errors.append(f"{manifest.name}: Tag row names {tag_name}; manifest filename is {manifest.stem}")
+        if tag_binding != "PENDING" and tag_binding and not SHA40.fullmatch(tag_binding):
+            errors.append(f"{manifest.name}: tag_commit must be a full 40-character lowercase SHA or literal PENDING")
 
-        if len(digest_labels) != 1 or len(digest_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one valid 64-character Artifact digest row; found {len(digest_labels)} identity rows")
-        if len(source_labels) != 1 or len(source_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one full 40-character source_commit row; found {len(source_labels)} identity rows")
-        if len(tag_labels) != 1 or len(tag_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one valid Tag row; found {len(tag_labels)} identity rows")
-        valid_tag_commit = (
-            len(tag_commit_rows) == 1 and len(tag_commit_pending_rows) == 0
-        ) or (
-            len(tag_commit_rows) == 0 and len(tag_commit_pending_rows) == 1
-        )
-        if len(tag_commit_labels) != 1 or not valid_tag_commit:
-            errors.append(f"{manifest.name}: expected exactly one tag_commit row containing a full 40-character SHA or literal PENDING; found {len(tag_commit_labels)} identity rows")
-        if len(digest_labels) != 1 or len(digest_rows) != 1 or len(source_labels) != 1 or len(source_rows) != 1 or len(tag_labels) != 1 or len(tag_rows) != 1 or len(tag_commit_labels) != 1 or not valid_tag_commit:
+        if len(errors) != before_errors:
             continue
 
-        digest = digest_rows[0]
-        source = source_rows[0]
-        tag = tag_rows[0]
-        tag_commit_field = tag_commit_rows[0] if tag_commit_rows else None
-        tag_commit_pending = bool(tag_commit_pending_rows)
-        if tag.group(1) != manifest.stem:
-            errors.append(f"{manifest.name}: its Tag row names {tag.group(1)} but the file is "
-                          f"{manifest.stem}.md; a manifest must describe its own release")
+        if not _commit_object_exists(root, source_sha):
+            errors.append(f"{manifest.name}: source_commit {source_sha} does not resolve to a Git commit object")
             continue
-
-        source_sha = source.group(1)
         actual = tree_digest(root, source_sha)
         if actual is None:
-            errors.append(f"{manifest.name}: source_commit {source_sha} does not resolve to a "
-                          "governance-pack tree (fetch full Git history)")
-        elif actual != digest.group(1):
-            errors.append(f"{manifest.name}: digest {digest.group(1)[:12]}… does not match the "
-                          f"source tree at {source_sha} ({actual[:12]}…)")
+            errors.append(f"{manifest.name}: source_commit {source_sha} has no governance-pack tree or Git history is incomplete")
+            continue
+        if actual != digest:
+            errors.append(f"{manifest.name}: digest {digest[:12]}… does not match source tree at {source_sha} ({actual[:12]}…)")
+            continue
 
-        tag_name = tag.group(1)
-        # show-ref distinguishes an ordinary absent tag (exit 1) from a Git/runtime failure
-        # (other non-zero exits). Only the former may enter the deliberate PR pending window.
         ref_code, _ = _git(root, "show-ref", "--verify", "--quiet", f"refs/tags/{tag_name}")
         if ref_code == 1:
-            if allow_pending_tags and tag_commit_pending:
-                notes.append(f"PENDING: {manifest.name}: source tree checked; tag {tag_name} "
-                             "and its exact tag_commit binding do not exist yet")
+            if allow_pending_tags and tag_binding == "PENDING":
+                notes.append(f"PENDING: {manifest.name}: source commit and source-tree digest checked; tag {tag_name}, tag target, and tagged-tree digest remain unverified")
             elif allow_pending_tags:
                 errors.append(f"{manifest.name}: tag {tag_name} is absent but tag_commit is not literal PENDING")
             else:
-                errors.append(f"{manifest.name}: tag {tag_name} is not present locally, so the digest "
-                              "was NOT verified from the tag (fetch full history and tags)")
+                errors.append(f"{manifest.name}: tag {tag_name} is absent; strict verification requires the tag")
             continue
         if ref_code != 0:
-            errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists "
-                          f"(exit {ref_code}); tag verification is unavailable, not pending")
+            errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists (exit {ref_code}); verification failed closed")
             continue
 
         tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
         tag_sha = tag_output.strip()
-        if tag_code != 0 or not tag_sha:
-            errors.append(f"{manifest.name}: tag {tag_name} exists but does not resolve to a commit "
-                          f"(exit {tag_code}); tagged-tree verification failed")
+        if tag_code != 0 or not SHA40.fullmatch(tag_sha):
+            errors.append(f"{manifest.name}: tag {tag_name} exists but does not resolve to a commit (exit {tag_code})")
             continue
-
-        if not tag_commit_field:
+        if tag_binding == "PENDING":
             errors.append(f"{manifest.name}: exact tag_commit is required once tag {tag_name} exists")
-        elif tag_commit_field.group(1) != tag_sha:
-            errors.append(f"{manifest.name}: tag_commit {tag_commit_field.group(1)} does not match "
-                          f"actual tag {tag_name} target {tag_sha}")
+        elif tag_binding != tag_sha:
+            errors.append(f"{manifest.name}: tag_commit {tag_binding} does not match actual tag {tag_name} target {tag_sha}")
 
         tagged = tree_digest(root, f"{tag_name}^{{commit}}")
         if tagged is None:
             errors.append(f"{manifest.name}: tag {tag_name} has no governance-pack tree")
-        elif tagged != digest.group(1):
-            errors.append(f"{manifest.name}: digest does not reproduce from tag {tag_name} "
-                          f"({tagged[:12]}…)")
+        elif tagged != digest:
+            errors.append(f"{manifest.name}: digest does not reproduce from tag {tag_name} ({tagged[:12]}…)")
 
-        ancestry_code, _ = _git(root, "merge-base", "--is-ancestor", source_sha, tag_sha)
+        ancestry_code, ancestry_output = _git(root, "merge-base", "--is-ancestor", source_sha, tag_sha)
         if ancestry_code != 0:
-            errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor "
-                          f"of tag {tag_name} target {tag_sha}")
+            errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor of tag {tag_name} target {tag_sha} (exit {ancestry_code})")
 
-        notes.append(f"{manifest.name}: verified source tree, exact tag target, tagged tree, and ancestry")
+        if len(errors) == before_errors:
+            notes.append(f"{manifest.name}: verified source commit, exact tag target, tagged tree digest, and ancestry")
 
     return errors, notes
 
@@ -161,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify release manifests against exact tagged commits.")
     parser.add_argument("--root", default=".", help="repository root")
     parser.add_argument("--allow-pending-tags", action="store_true",
-                        help="allow only a missing, not-yet-created tag on pull-request CI")
+                        help="allow a missing, not-yet-created tag in pull-request validation")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     errors, notes = check(root, allow_pending_tags=args.allow_pending_tags)
@@ -172,11 +212,9 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         return 1
     if any(note.startswith("PENDING:") for note in notes):
-        print("PASS-WITH-PENDING: source digests verified; tag identity and tagged-tree verification remain pending")
-    elif any(note == "no release manifests to check" for note in notes):
-        print("PASS: no release manifests present")
+        print("PASS-WITH-PENDING: source commits and source-tree digests verified; tag identity and tagged-tree verification remain pending")
     else:
-        print("PASS: every release manifest's full source SHA, exact tag target, digest, and ancestry verify")
+        print("PASS: every release manifest's source commit, exact tag target, digest, and ancestry verify")
     return 0
 
 
