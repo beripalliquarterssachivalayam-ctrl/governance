@@ -64,10 +64,14 @@ def check(root: Path) -> tuple[list[str], list[str]]:
         elif actual != digest.group(1):
             errors.append(f"{manifest.name}: digest {digest.group(1)[:12]}… does not match the tree at "
                           f"{source.group(1)} ({actual[:12]}…)")
-        if tag:
+        if not tag:
+            errors.append(f"{manifest.name}: no release tag field; tagged-tree verification is mandatory")
+        else:
+            # A missing local tag is not an acceptable skip. CI must fetch tags so a manifest
+            # cannot pass on source-commit evidence alone while the advertised release ref is absent.
             tagged = tree_digest(root, f"{tag.group(1)}^{{commit}}")
             if tagged is None:
-                notes.append(f"{manifest.name}: tag {tag.group(1)} not present locally; tag check skipped")
+                errors.append(f"{manifest.name}: tag {tag.group(1)} is missing or does not resolve locally")
             elif tagged != digest.group(1):
                 errors.append(f"{manifest.name}: the digest does not reproduce from tag {tag.group(1)} "
                               f"({tagged[:12]}…) — a reader will see a mismatch on an untampered artifact")
