@@ -28,6 +28,9 @@
 | 2026-12-25 | blackboard is valid | `check_blackboard.py --root .` | PASS | `docs/blackboard/` |
 | 2026-12-25 | source licence for the applied skill | `gh api repos/mattpocock/skills` → `MIT` | patterns used, no text copied | `PROVENANCE.md` |
 | 2026-12-25 | second human review | not available (single-human repository) | waiver stands, as in PR #1 | PR #2 |
+| 2026-12-25 | PR #3 merged under the owner's standing grant | `gh pr merge 3 --merge` | MERGED at `5f9b37b`; class 2, owner grant recorded in the PR body before the merge | `docs/agent-runs/RUN-2026-12-25-s3c7.md` |
+| 2026-12-25 | a committed record named the wrong merge commit | `gh pr list --state merged --json number,mergeCommit` | corrected: `e0babe4` (PR #1) → `c1edcbc` (PR #2), with a Corrections entry | this file |
+
 
 
 ### 2026-12-25 — pack v1.4.0 (PR #3)
