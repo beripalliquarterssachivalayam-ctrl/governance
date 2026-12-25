@@ -72,6 +72,8 @@
 | 2026-12-25 | release digest reproduces from the tag | `git ls-tree -r v1.6.0:governance-pack \| sha256sum` | `a6eddde5…` | `docs/releases/v1.6.0.md` |
 | 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 37 tests OK | commit `6252571` |
 
+> **Correction (v1.7.0, 2026-12-25):** the digest quoted in the v1.6.0 table above and in the PR #7 drill below (`a6eddde5…`) is the superseded, wrong value. The corrected manifest digest is `d27602a8…` (`docs/releases/v1.6.0.md`, correction section; enforced by `check_release_manifest.py` since v1.6.1). The wrong value is left visible here as the record of what was believed at the time.
+
 
 ### 2026-12-25 — pack v1.6.1 (PR #8), release digests verified
 
@@ -83,7 +85,30 @@
 | 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 39 tests OK (was 37) | commit `9f92fe1` |
 
 
+### 2026-12-25 — pack v1.7.0 (PR #10), fail-closed checks + settings truth
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | shallow-clone vacuous PASS closed | `check_release_manifest.py` in a shallow checkout | before: PASS claiming tag reproduction; after: FAIL with `git fetch --unshallow --tags` remedy; `--allow-pending-tags` prints PASS-WITH-PENDING | `docs/decisions/ADR-0007-fail-closed-checks-and-settings-truth.md` |
+| 2026-12-25 | install path verbatim | `INSTALL.md` path A steps 1–3 in an empty repository | exit 0 (was exit 1: `.github/workflows/` never created); six no-PR checks green; gate fails closed pre-PR | `governance-pack/INSTALL.md` trial note |
+| 2026-12-25 | vacuous-pass attacks | broken-fixture battery per check | missing tag/folders/rows, duplicate prompt row, fractional PR, bare `cp` path — all fail closed now | `docs/reviews/CHALLENGE-2026-12-25-pr10.md` |
+| 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 59 tests OK (was 39; 15 failures + 2 errors against pre-fix scripts) | commit `996ce00` |
+| 2026-12-25 | documented paths | `check_doc_paths.py --root governance-pack` | PASS — 118 paths | commit `996ce00` |
+| 2026-12-25 | settings truth | `gh api repos/…` (visibility, rulesets, merge methods, settings PATCH) | private (docs said public); rulesets 403; squash/rebase allowed; agent PATCH 403 — snapshot + owner actions recorded | `docs/evidence/ruleset-snapshot.md` |
+| 2026-12-25 | unscannable blob removed | content scan, then `git rm agents-proposed.zip` | no secret-shaped strings found; sha256 `1efe4117…` recorded, recoverable from `a37d31f` | `governance-pack/ANALYSIS-agents-proposed-v3.md` |
+| 2026-12-25 | release digest (v1.7.0) | `git ls-tree -r 996ce00:governance-pack \| sha256sum` | `6879cf60…`; tag reproduction pending until `v1.7.0` is applied at merge | `docs/releases/v1.7.0.md` |
+
 ## Provenance drills
+
+### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-p9r5.md` §Action log, 19 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/agent-skills-v1.7-production-readiness.md` @ `b871db9e…` → resolves
+- Q4 approver: the agent, under the dated delegation (`ADR-0005`) — not a second opinion
+- Q5 release: `docs/releases/v1.7.0.md`, digest `6879cf60…`, reproducible from source commit; tag pending at record time
+- Q6 capability: credential scope = this repository read/write (settings write denied, API 403), captured before the first tool call → resolves
+- Time taken: drill resolved from the records above in minutes
 
 ### 2026-12-25 — change `9f92fe1` (PR #8, v1.6.1)
 
