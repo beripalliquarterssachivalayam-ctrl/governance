@@ -22,6 +22,7 @@ if str(SCRIPTS) not in sys.path:
 import check_blackboard  # noqa: E402
 import check_doc_paths  # noqa: E402
 import check_prompt_index  # noqa: E402
+import check_release_manifest  # noqa: E402
 import provenance_gate  # noqa: E402
 import validate_pack  # noqa: E402
 
@@ -476,6 +477,45 @@ class TestWholePack(unittest.TestCase):
                 "# skill\n\nCopy from `templates/`: `AGENTS.md`, `SECURITY.md`.\n", encoding="utf-8")
             errors, _ = check_doc_paths.check(root)
         self.assertTrue(any("SECURITY.md" in e for e in errors), errors)
+
+    def _release_repo(self, tmp: str, *, tag: str | None) -> Path:
+        root = Path(tmp)
+        git = lambda *a: subprocess.run(["git", "-C", str(root), "-c", "user.name=t",
+                                        "-c", "user.email=t@example.invalid", *a],
+                                        capture_output=True, text=True, check=True).stdout.strip()
+        git("init", "-q")
+        (root / "governance-pack").mkdir()
+        (root / "governance-pack" / "a.md").write_text("a\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-qm", "pack")
+        sha = git("rev-parse", "HEAD")
+        if tag:
+            git("tag", tag)
+        tree = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "HEAD:governance-pack"],
+                              capture_output=True, text=True).stdout
+        digest = hashlib.sha256(tree.encode()).hexdigest()
+        (root / "docs" / "releases").mkdir(parents=True)
+        (root / "docs" / "releases" / "v1.0.0.md").write_text(
+            f"| Tag | `v1.0.0` — merge commit |\n| `source_commit` (what the digest covers) | `{sha}` |\n"
+            f"| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
+        return root
+
+    def test_release_manifest_matching_its_tag_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+        self.assertEqual(errors, [], msg="\n".join(errors))
+
+    def test_release_manifest_that_does_not_reproduce_from_the_tag_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            (root / "governance-pack" / "a.md").write_text("changed after the digest\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                            "commit", "-qam", "later edit"], check=True, capture_output=True)
+            # The real-world shape: the tag is applied to a later commit whose pack tree differs.
+            subprocess.run(["git", "-C", str(root), "tag", "-f", "v1.0.0"], check=True, capture_output=True)
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("does not reproduce from tag" in e for e in errors), errors)
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))

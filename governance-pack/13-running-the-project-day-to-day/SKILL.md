@@ -2,7 +2,7 @@
 name: 13-running-the-project-day-to-day
 description: "Daily rhythm: baseline, evidence, first failed gate, next authorised action — a status that cannot drift."
 license: MIT
-version: "1.6.0"
+version: "1.6.1"
 triggers:
   - daily start of work
   - weekly review

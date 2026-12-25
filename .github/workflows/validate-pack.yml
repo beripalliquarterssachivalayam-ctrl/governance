@@ -69,6 +69,9 @@ jobs:
       - name: every documented path resolves
         run: python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
 
+      - name: release digests reproduce from their tags
+        run: python3 governance-pack/scripts/check_release_manifest.py --root .
+
       - name: evidence summary
         if: always()
         run: |
