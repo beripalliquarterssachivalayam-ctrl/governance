@@ -67,14 +67,26 @@ def check(root: Path) -> tuple[list[str], list[str]]:
         if not tag:
             errors.append(f"{manifest.name}: no release tag field; tagged-tree verification is mandatory")
         else:
-            # A missing local tag is not an acceptable skip. CI must fetch tags so a manifest
-            # cannot pass on source-commit evidence alone while the advertised release ref is absent.
-            tagged = tree_digest(root, f"{tag.group(1)}^{{commit}}")
-            if tagged is None:
-                errors.append(f"{manifest.name}: tag {tag.group(1)} is missing or does not resolve locally")
-            elif tagged != digest.group(1):
-                errors.append(f"{manifest.name}: the digest does not reproduce from tag {tag.group(1)} "
-                              f"({tagged[:12]}…) — a reader will see a mismatch on an untampered artifact")
+            # A missing local tag is not an acceptable skip. CI fetches all tags and fails closed.
+            tag_name = tag.group(1)
+            tag_commit_code, tag_commit = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
+            if tag_commit_code != 0 or not tag_commit.strip():
+                errors.append(f"{manifest.name}: tag {tag_name} is missing or does not resolve locally")
+            else:
+                tag_commit = tag_commit.strip()
+                tagged = tree_digest(root, f"{tag_name}^{{commit}}")
+                if tagged is None:
+                    errors.append(f"{manifest.name}: tag {tag_name} has no governance-pack tree")
+                elif tagged != digest.group(1):
+                    errors.append(f"{manifest.name}: the digest does not reproduce from tag {tag_name} "
+                                  f"({tagged[:12]}…) — a reader will see a mismatch on an untampered artifact")
+                # ADR-0004 requires the tag to identify the release merge commit. Since the manifest
+                # cannot contain its own merge SHA, its source_commit must be the tagged commit or
+                # an ancestor of it. This detects tags moved to unrelated history or another line.
+                ancestry_code, _ = _git(root, "merge-base", "--is-ancestor", source.group(1), tag_commit)
+                if ancestry_code != 0:
+                    errors.append(f"{manifest.name}: tagged commit is not the source_commit or its descendant "
+                                  f"(source {source.group(1)}, tag {tag_name} at {tag_commit[:12]})")
         notes.append(f"{manifest.name}: checked against {source.group(1)}" + (f" and {tag.group(1)}" if tag else ""))
     return errors, notes
 
