@@ -69,7 +69,7 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
     suffixes cannot hide a second identity row.
     """
     aliases = {
-        "digest": ("artifact_digest", "artifact_digest_sha256", "artifact_digest_sha256"),
+        "digest": ("artifact_digest", "artifact_digest_sha256", "artifact_digest", "artifact_digest_sha256"),
         "source_commit": ("source_commit",),
         "tag": ("tag",),
         "tag_commit": ("tag_commit",),
