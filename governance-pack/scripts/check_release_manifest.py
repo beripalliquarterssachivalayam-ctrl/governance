@@ -86,6 +86,13 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         if field == "digest" and digest_legacy_label.fullmatch(raw_label):
             found.append((cells[0], " | ".join(cells[1:])))
             continue
+        # A canonical identity key must be the complete backticked token. A SHA or
+        # second code token in that same label cell is malformed, not a description.
+        if any(alias in raw_label for alias in aliases) and (
+            re.search(r"[0-9a-f]{40}", raw_label) or raw_label.count("`") >= 2
+        ):
+            found.append((cells[0], ""))
+            continue
         # Compare against the original label, before punctuation normalization:
         # parentheses/space/colon may introduce an explanatory suffix, but "_"
         # is part of a different identifier and must not shadow the canonical key.
