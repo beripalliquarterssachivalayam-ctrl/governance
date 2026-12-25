@@ -109,6 +109,13 @@
 
 **Run scope:** PR-triggered validation on head `f4bd87068c2a9232870195287318353d57846a0f`. The workflow checked GitHub's synthetic merge ref. This run occurred before the subsequent run-record/evidence-index append-only commits; the PR workflow reruns on the updated head. Cross-model and second-human review remain pending.
 
+### 2026-12-26 — v1.7.1 tag-lookup operational-failure control (PR #11)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | tag lookup operational failure cannot become pending | `test_git_tag_lookup_failure_is_not_misreported_as_pending` + `check_release_manifest.py` | PASS — only `git show-ref` missing-ref exit 1 may enter PENDING; other Git failures are hard errors | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
+| 2026-12-26 | complete final PR validation | `validate-pack` on head `45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562` | SUCCESS — 71 tests, pack integrity, provenance, blackboard, prompt index, paths and release identity checks all pass | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
+
 ## Provenance drills
 
 ### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
