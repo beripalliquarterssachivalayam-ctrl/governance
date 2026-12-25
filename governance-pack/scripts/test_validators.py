@@ -530,11 +530,12 @@ class TestWholePack(unittest.TestCase):
             root = self._release_repo(tmp, tag="v1.0.0")
             errors, _ = check_release_manifest.check(root)
             self.assertEqual(errors, [], msg="valid release tag should pass")
-            # Recreate the same subtree on an orphan history. The digest remains identical,
-            # but the source commit is not an ancestor of the tag target.
+            # Recreate the same subtree on an orphan history and repoint the release tag.
+            # Content digest alone would still match; exact release identity must fail.
             git = lambda *a: subprocess.run(
                 ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
                 capture_output=True, text=True, check=True).stdout.strip()
+            old_tag_target = git("rev-parse", "refs/tags/v1.0.0^{commit}")
             git("checkout", "--orphan", "other-history")
             git("rm", "-rf", ".")
             (root / "governance-pack").mkdir()
@@ -543,6 +544,7 @@ class TestWholePack(unittest.TestCase):
             git("commit", "-qm", "unrelated history with identical subtree")
             git("tag", "-f", "v1.0.0")
             errors, _ = check_release_manifest.check(root)
+            self.assertTrue(any("tag_commit" in e and old_tag_target in e for e in errors), errors)
             self.assertTrue(any("tagged commit is not the source_commit or its descendant" in e
                                 for e in errors), errors)
 
