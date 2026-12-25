@@ -96,7 +96,7 @@ python3 governance-pack/scripts/provenance_gate.py --root . --pr 0 --commit-sha 
 - a missing, abbreviated, malformed or duplicate digest/source/Tag identity row;
 - a Tag row that names a different release than the manifest file itself;
 - a digest that does not match the tree at `source_commit`, or does not reproduce from the tag;
-- a tag (or source commit) that is not present locally — strict by default, so a shallow clone fails loudly with the remedy. `--allow-pending-tags` exists for pull-request CI, where a manifest legitimately precedes its tag; it prints `PASS-WITH-PENDING`, never a bare PASS.
+- a tag (or source commit) that is not present locally — strict by default, so a shallow clone fails loudly with the remedy. `--allow-pending-tags` exists for pull-request CI, where a manifest legitimately precedes its tag; it prints `PASS-WITH-PENDING`, never a bare PASS. Only the explicit missing-ref result from `git show-ref` may be pending; Git/runtime errors fail closed.
 
 ## Wiring into CI
 
