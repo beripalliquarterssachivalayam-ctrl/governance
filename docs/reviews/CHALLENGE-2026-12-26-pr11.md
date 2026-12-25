@@ -27,6 +27,7 @@
 | 6 | Add a malformed duplicate tag row beside a valid one | `test_malformed_duplicate_tag_commit_row_is_not_hidden_by_valid_row` |
 | 7 | Add a malformed duplicate source row beside a valid one | `test_malformed_duplicate_source_row_is_not_hidden_by_valid_row` |
 | 8 | Make Git time out during a verification command | `test_git_timeout_is_a_named_failure_not_a_traceback` |
+| 9 | Make tag lookup fail operationally while pending mode is enabled | `test_git_tag_lookup_failure_is_not_misreported_as_pending` — only explicit missing-ref exit 1 is pending |
 
 ## Five-axis review
 
