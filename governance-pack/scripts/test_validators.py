@@ -466,9 +466,10 @@ class TestWholePack(unittest.TestCase):
                               capture_output=True, text=True).stdout
         digest = hashlib.sha256(tree.encode()).hexdigest()
         (root / "docs" / "releases").mkdir(parents=True)
+        tag_commit_row = f"| `tag_commit` (exact tag target) | `{sha}` |\n" if tag else ""
         (root / "docs" / "releases" / "v1.0.0.md").write_text(
             f"| Tag | `v1.0.0` — merge commit |\n| `source_commit` (what the digest covers) | `{sha}` |\n"
-            f"| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
+            f"{tag_commit_row}| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
         return root
 
     def test_release_manifest_matching_its_tag_passes(self):
@@ -487,6 +488,55 @@ class TestWholePack(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "tag", "-f", "v1.0.0"], check=True, capture_output=True)
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("does not reproduce from tag" in e for e in errors), errors)
+
+    def test_release_manifest_requires_full_source_commit_sha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            manifest.write_text(text.replace(full, full[:7], 1), encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("full 40-character" in e for e in errors), errors)
+
+    def test_release_tag_moved_to_same_tree_descendant_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            git = lambda *a: subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                capture_output=True, text=True, check=True).stdout.strip()
+            (root / "docs" / "later.md").write_text("later docs only\\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-qm", "docs-only descendant")
+            git("tag", "-f", "v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("tag_commit" in e and "does not match" in e for e in errors), errors)
+
+    def test_release_tag_moved_to_unrelated_history_with_same_tree_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            git = lambda *a: subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                capture_output=True, text=True, check=True).stdout.strip()
+            git("checkout", "--orphan", "other-history")
+            git("rm", "-rf", ".")
+            (root / "governance-pack").mkdir()
+            (root / "governance-pack" / "a.md").write_text("a\\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-qm", "unrelated history with identical subtree")
+            git("tag", "-f", "v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("tag_commit" in e for e in errors), errors)
+        self.assertTrue(any("not an ancestor" in e for e in errors), errors)
+
+    def test_pending_tag_note_does_not_claim_tag_was_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertEqual(errors, [], errors)
+        self.assertTrue(any(n.startswith("PENDING:") for n in notes), notes)
+        self.assertFalse(any("checked against" in n and "tag" in n for n in notes), notes)
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
