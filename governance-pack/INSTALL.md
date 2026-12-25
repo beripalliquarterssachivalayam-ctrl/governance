@@ -24,7 +24,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    ```bash
    git switch -c chore/install-governance-pack
    cp -r /path/to/governance-pack ./governance-pack
-   git add governance-pack && git commit -m "chore: install governance pack v1.6.0"
+   git add governance-pack && git commit -m "chore: install governance pack v1.6.1"
    ```
    *Success:* the directory is committed and `git status` is clean.
 
@@ -71,13 +71,14 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    - Public repository: *Settings → Rules → New ruleset → Import* → `governance-pack/templates/ruleset-main.json`, set **Active**, and match the required-check names to your job names.
    - Private repository on Free: rulesets are not available. Copy `governance-pack/templates/ruleset-snapshot.md` to `docs/evidence/ruleset-snapshot.md`, fill the enforcer line, and record every merge there.
 
-5. **Run the six checks and record the result in `docs/evidence/INDEX.md`.** Each one exists because it caught a real defect in this pack's own history: a licence that was claimed and absent, a prompt register that was required and never written, a documented path that pointed at a file nobody had created.
+5. **Run the seven checks and record the result in `docs/evidence/INDEX.md`.** Each one exists because it caught a real defect in this pack's own history: a licence that was claimed and absent, a prompt register that was required and never written, a documented path that pointed at a file nobody had created.
    ```bash
    python3 governance-pack/scripts/validate_pack.py --root governance-pack   # structure, licence, version, secrets
    python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'    # the checks can reject things
    python3 governance-pack/scripts/check_doc_paths.py --root governance-pack # every documented path exists
    python3 governance-pack/scripts/check_prompt_index.py --root .            # the register matches the prompt files
    python3 governance-pack/scripts/check_blackboard.py --root .              # deltas resolve, leases do not collide
+   python3 governance-pack/scripts/check_release_manifest.py --root .       # each release digest reproduces from its tag
    python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>   # once a PR exists
    ```
    Wire the first four into CI (`.github/workflows/ci.yml`): a check a human has to remember is a check that stops happening.

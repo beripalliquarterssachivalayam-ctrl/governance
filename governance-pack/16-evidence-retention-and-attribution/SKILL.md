@@ -2,7 +2,7 @@
 name: 16-evidence-retention-and-attribution
 description: "Evidence: run records, prompt hashes, release manifests, the evidence index, and retention that outlives the vendor."
 license: MIT
-version: "1.6.0"
+version: "1.6.1"
 triggers:
   - creating the first run record
   - releasing anything

@@ -2,7 +2,7 @@
 name: 01-agent-ready-engineering-culture
 description: "Agent-ready culture: durable context, explicit boundaries, correction from evidence, and a ratchet from mistake to rule."
 license: MIT
-version: "1.6.0"
+version: "1.6.1"
 triggers:
   - first week of a project
   - an agent repeated the same mistake

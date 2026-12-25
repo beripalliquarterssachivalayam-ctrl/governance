@@ -1,0 +1,10 @@
+lease_id: LEASE-PR-8-1
+task_id: PR-8
+dedupe_key: "8:a37d31f956abd28ce3803eccd11ab79cdd7fb68e:release-digest-verification"
+owner: "@beripalliquarterssachivalayam-ctrl"
+agent: "session-r8x4"
+started_at: 2026-12-25T22:52:00Z
+expires_at: 2026-12-27T22:52:00Z
+heartbeat_at: 2026-12-25T23:16:00Z
+released_at: 2026-12-25T23:17:00Z
+release_reason: completed

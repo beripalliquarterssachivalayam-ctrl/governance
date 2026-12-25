@@ -73,7 +73,27 @@
 | 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 37 tests OK | commit `6252571` |
 
 
+### 2026-12-25 — pack v1.6.1 (PR #8), release digests verified
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | v1.6.0's digest did not reproduce from its tag | `check_release_manifest.py --root .` against the shipped tree | `FAIL` before the correction, `PASS` after | `docs/releases/v1.6.0.md` |
+| 2026-12-25 | the first version of the check could not fail | tag anchor without `re.MULTILINE` | passed with the tag unexamined — fixed, and a test now pins the tag branch | `docs/reviews/CHALLENGE-2026-12-25-pr8.md` attack 2 |
+| 2026-12-25 | all release manifests verify | `check_release_manifest.py --root .` | PASS — v1.5.0 `667f2008…`, v1.6.0 `d27602a8…`, both at source commit and tag | this file |
+| 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 39 tests OK (was 37) | commit `9f92fe1` |
+
+
 ## Provenance drills
+
+### 2026-12-25 — change `9f92fe1` (PR #8, v1.6.1)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-r8x4.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/deep-analysis-production-ready-v1.6.md` @ `f755a0a6…` → resolves
+- Q4 approver: the agent, under the dated delegation (`ADR-0005`) — not a second opinion
+- Q5 release: `docs/releases/v1.6.1.md`, digest `18be63b4…`, reproducible from the tag
+- Q6 capability: credential scope = this repository read/write, captured before the first tool call → resolves
+- Time taken: under two minutes
 
 ### 2026-12-25 — change `6252571` (PR #7, v1.6.0)
 

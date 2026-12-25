@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] — 2026-12-25
+
+### Added
+
+- **`scripts/check_release_manifest.py`** and its negative controls: every `docs/releases/v*.md` must name a `source_commit` whose `governance-pack` tree hashes to the manifest's digest, **and** the digest must reproduce from the release tag — the place a reader actually looks.
+- A test that fails when the tag anchor is dropped, because the first version of this check silently degraded to "source commit only" and passed a manifest that was wrong.
+
+### Fixed
+
+- **v1.6.0's digest did not reproduce from its tag.** The manifest digested `6252571`, but two later commits in the same PR edited `governance-pack/AUDIT.md`, so the tagged tree differed. `ADR-0004` already stated the rule; what was missing was verification. The manifest is corrected in place with the wrong value and the reason kept visible, and the check now performs it on every push.
+- `INSTALL.md` names seven checks, not six.
+
 ## [1.6.0] — 2026-12-25
 
 The pack now ships everything it asks of an adopter, the dangling-reference class of defect is owned by a script rather than by care, and the one-human problem is written down with controls and a sunset instead of being implied away.

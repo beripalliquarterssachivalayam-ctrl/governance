@@ -2,7 +2,7 @@
 name: 15-free-tier-and-sandbox-adaptation
 description: "Free-tier adaptation: verified limits, a capability matrix naming each fallback, and an install path for chat-only."
 license: MIT
-version: "1.6.0"
+version: "1.6.1"
 triggers:
   - the plan, repository visibility, or AI provider changes
   - a control cannot be enforced

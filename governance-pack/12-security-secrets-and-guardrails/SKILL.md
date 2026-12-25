@@ -2,7 +2,7 @@
 name: 12-security-secrets-and-guardrails
 description: "Security: secret rotation, least-privilege credentials with named reach, dependency governance, injection and poisoning defence."
 license: MIT
-version: "1.6.0"
+version: "1.6.1"
 triggers:
   - auth, payments, personal data, admin functions, or public API work
   - a secret may have leaked
