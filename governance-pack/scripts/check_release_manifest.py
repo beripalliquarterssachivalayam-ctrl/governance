@@ -23,6 +23,7 @@ from pathlib import Path
 
 DIGEST = re.compile(r"Artifact digest \(sha256\)\s*\|\s*`([0-9a-f]{64})`")
 SOURCE = re.compile(r"`source_commit`[^|]*\|\s*`([0-9a-f]{7,40})`")
+TAG_COMMIT = re.compile(r"`tag_commit`[^|]*\\|\\s*`([0-9a-f]{40})`")
 # MULTILINE matters: without it the anchor only matches the first character of the file, the tag row is
 # never found, and the check silently degrades to "source commit only" — a check that cannot fail.
 TAG = re.compile(r"^\| Tag \|\s*`(v[0-9]+\.[0-9]+\.[0-9]+)`", re.MULTILINE)
@@ -52,6 +53,7 @@ def check(root: Path) -> tuple[list[str], list[str]]:
         digest = DIGEST.search(text)
         source = SOURCE.search(text)
         tag = TAG.search(text)
+        expected_tag_commit = TAG_COMMIT.search(text)
         if not digest:
             errors.append(f"{manifest.name}: no Artifact digest (sha256) field")
             continue
@@ -66,6 +68,8 @@ def check(root: Path) -> tuple[list[str], list[str]]:
                           f"{source.group(1)} ({actual[:12]}…)")
         if not tag:
             errors.append(f"{manifest.name}: no release tag field; tagged-tree verification is mandatory")
+        elif not expected_tag_commit:
+            errors.append(f"{manifest.name}: no exact tag_commit field; release tag identity is unverifiable")
         else:
             # A missing local tag is not an acceptable skip. CI fetches all tags and fails closed.
             tag_name = tag.group(1)
@@ -74,15 +78,17 @@ def check(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{manifest.name}: tag {tag_name} is missing or does not resolve locally")
             else:
                 tag_commit = tag_commit.strip()
+                if tag_commit != expected_tag_commit.group(1):
+                    errors.append(f"{manifest.name}: tag_commit {expected_tag_commit.group(1)} does not match "
+                                  f"actual tag {tag_name} target {tag_commit}")
                 tagged = tree_digest(root, f"{tag_name}^{{commit}}")
                 if tagged is None:
                     errors.append(f"{manifest.name}: tag {tag_name} has no governance-pack tree")
                 elif tagged != digest.group(1):
                     errors.append(f"{manifest.name}: the digest does not reproduce from tag {tag_name} "
                                   f"({tagged[:12]}…) — a reader will see a mismatch on an untampered artifact")
-                # ADR-0004 requires the tag to identify the release merge commit. Since the manifest
-                # cannot contain its own merge SHA, its source_commit must be the tagged commit or
-                # an ancestor of it. This detects tags moved to unrelated history or another line.
+                # The explicit tag_commit pins the exact release commit; ancestry additionally proves
+                # that the pack source being digested is part of that release history.
                 ancestry_code, _ = _git(root, "merge-base", "--is-ancestor", source.group(1), tag_commit)
                 if ancestry_code != 0:
                     errors.append(f"{manifest.name}: tagged commit is not the source_commit or its descendant "
