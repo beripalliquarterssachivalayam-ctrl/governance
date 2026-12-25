@@ -4,7 +4,7 @@
 
 ## 1. What this repository is
 
-A **governance pack for agent-written software**: eighteen skill files, a kernel, copy-ready artifacts, and four stdlib-only scripts that check the artifacts. It is documentation plus validators — there is no application, no server, and no user data. "Working" means `validate_pack.py` passes, the tests pass, and a stranger can resolve a merged change's provenance from the repository alone.
+A **governance pack for agent-written software**: eighteen skill files, a kernel, copy-ready artifacts, and seven operational checks (including the negative-control test suite). It is documentation plus validators — there is no application, no server, and no user data. "Working" means pack validation, tests, the path/prompt/blackboard/release checks, and a stranger's ability to resolve a merged change's provenance.
 
 | Path | What lives here | Read-only for agents? |
 |---|---|---|
@@ -45,14 +45,16 @@ Two sources disagree and you cannot tell which wins → stop and ask. Never pick
 
 ## 5. Evidence contract
 
-Every change ships: a prompt file, a run record (`docs/agent-runs/`), a delta, a released lease, and rows in `docs/evidence/INDEX.md`. `commit_sha` joins the record to the change by ancestry (head or ancestor). The checks:
+Every change ships: a prompt file, a run record (`docs/agent-runs/`), a delta, a released lease, and rows in `docs/evidence/INDEX.md`. `commit_sha` joins the record to the change by ancestry (head or ancestor). Run the repository's documented checks:
 
 ```bash
 python3 governance-pack/scripts/validate_pack.py --root governance-pack
 python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'
+python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
 python3 governance-pack/scripts/check_prompt_index.py --root .
-python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 python3 governance-pack/scripts/check_blackboard.py --root .
+python3 governance-pack/scripts/check_release_manifest.py --root .
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 ```
 
 ## 6. Report shape
