@@ -625,6 +625,80 @@ class TestWholePack(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertEqual(output, "")
 
+    def test_release_manifest_rejects_unbackticked_alternate_identity_labels(self):
+        attacks = [
+            "| source_commit (conflicting) | `" + "0" * 40 + "` |",
+            "| Artifact digest (SHA256) | `" + "0" * 64 + "` |",
+            "  |Tag| `v9.9.9` |",
+            "| tag_commit (conflicting) | `" + "0" * 40 + "` |",
+        ]
+        for attack in attacks:
+            with self.subTest(attack=attack), tempfile.TemporaryDirectory() as tmp:
+                root = self._release_repo(tmp, tag="v1.0.0")
+                manifest = root / "docs" / "releases" / "v1.0.0.md"
+                manifest.write_text(manifest.read_text(encoding="utf-8") + attack + "\n", encoding="utf-8")
+                errors, _ = check_release_manifest.check(root)
+                self.assertTrue(errors, attack)
+
+    def test_release_manifest_rejects_extra_tag_value_in_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8").replace("`v1.0.0` — merge commit", "`v1.0.0` — actually `v9.9.9`", 1)
+            manifest.write_text(text, encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+            self.assertTrue(errors)
+
+    def test_release_manifest_rejects_sha_in_identity_description(self):
+        for field in ("source_commit", "tag_commit"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                root = self._release_repo(tmp, tag="v1.0.0")
+                manifest = root / "docs" / "releases" / "v1.0.0.md"
+                lines = manifest.read_text(encoding="utf-8").splitlines()
+                if field == "source_commit":
+                    lines = [line.replace("(what the digest covers)", "(what the digest covers) " + "0" * 40) if field in line else line for line in lines]
+                else:
+                    lines = [line.replace("(exact tag target)", "(exact tag target) " + "0" * 40) if field in line else line for line in lines]
+                manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                errors, _ = check_release_manifest.check(root)
+                self.assertTrue(errors)
+
+    def test_pending_mode_rejects_tree_object_as_source_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            tree_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True).stdout.strip()
+            source_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            manifest.write_text(manifest.read_text(encoding="utf-8").replace(source_sha, tree_sha, 1), encoding="utf-8")
+            errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+            self.assertTrue(any("does not resolve to a Git commit object" in e for e in errors), errors)
+            self.assertFalse(any(n.startswith("PENDING:") for n in notes), notes)
+
+    def test_cli_does_not_emit_verified_note_after_tag_pin_failure(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            old_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            lines = manifest.read_text(encoding="utf-8").splitlines()
+            lines = [line.replace(old_sha, "0" * 40, 1) if "tag_commit" in line else line for line in lines]
+            manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            output = StringIO()
+            with redirect_stdout(output):
+                code = check_release_manifest.main(["--root", str(root)])
+            self.assertNotEqual(code, 0)
+            self.assertNotIn("verified", output.getvalue())
+
+    def test_pending_timeout_emits_no_pending_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            with mock.patch("check_release_manifest.subprocess.run", side_effect=subprocess.TimeoutExpired("git", 20)):
+                errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+            self.assertTrue(errors)
+            self.assertFalse(notes)
+
+
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)
