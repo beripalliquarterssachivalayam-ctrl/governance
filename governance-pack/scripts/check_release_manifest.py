@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Check that a release manifest's digest matches the tree at its tag.
+"""Verify release-manifest source, tag identity, and artifact digest.
 
-A digest nobody verifies is a decoration. Two releases in a row shipped a digest that could not be
-reproduced from the tag: once because the command embedded the commit id (ADR-0004), once because the
-digest was computed before a later edit to the pack. Both were caught by hand, after the tag existed.
+For each docs/releases/v<semver>.md, this check requires:
+- a full 40-character source_commit whose governance-pack tree matches the SHA-256;
+- a matching semver tag name (the tag name must match the manifest filename);
+- when the tag exists, a full tag_commit pin that exactly matches the commit resolved by that tag;
+- the tagged governance-pack tree to match the same digest; and
+- source_commit to be an ancestor of the tagged commit.
 
-This script owns the class. For every `docs/releases/v<semver>.md` that names a digest and a
-`source_commit`, it recomputes `git ls-tree -r <source_commit>:governance-pack | sha256sum`, and also
-at the tag, which is where a reader will look. A tag that is not present locally is a failure, not a
-skip: a shallow clone must be fixed (`git fetch --unshallow --tags`), not reported as verified. The
-one legitimate window is a pull request whose manifest was written before its tag can exist; CI on
-pull requests passes `--allow-pending-tags`, which downgrades a missing tag to a loud PENDING note
-and changes the PASS line so it never claims a tag was reproduced when it was not.
-
-Usage:
-    python3 scripts/check_release_manifest.py --root . [--allow-pending-tags]
+Pull requests may run before a new release tag exists. In that narrow window,
+--allow-pending-tags reports an explicit PENDING result; it never reports the tag
+as checked. Once a tag exists, tag_commit is mandatory even in pending mode.
+The release process adds the tag_commit binding in a post-tag docs-only commit.
+A push to the release branch uses strict mode (without --allow-pending-tags).
 """
 from __future__ import annotations
 
@@ -25,15 +23,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-DIGEST = re.compile(r"Artifact digest \(sha256\)\s*\|\s*`([0-9a-f]{64})`")
-SOURCE = re.compile(r"`source_commit`[^|]*\|\s*`([0-9a-f]{7,40})`")
-# MULTILINE matters: without it the anchor only matches the first character of the file, the tag row is
-# never found, and the check silently degrades to "source commit only" — a check that cannot fail.
-TAG = re.compile(r"^\| Tag \|\s*`(v[0-9]+\.[0-9]+\.[0-9]+)`", re.MULTILINE)
+DIGEST = re.compile(r"Artifact digest \\\\(sha256\\\\)\\\\s*\\\\|\\\\s*\\\\x60([0-9a-f]{64})\\\\x60")
+SOURCE = re.compile(r"\\\\x60source_commit\\\\x60[^|]*\\\\|\\\\s*\\\\x60([0-9a-f]{40})\\\\x60")
+TAG_COMMIT = re.compile(r"\\\\x60tag_commit\\\\x60[^|]*\\\\|\\\\s*\\\\x60([0-9a-f]{40})\\\\x60")
+TAG = re.compile(r"^\\\\| Tag \\\\|\\\\s*\\\\x60(v[0-9]+\\\\.[0-9]+\\\\.[0-9]+)\\\\x60", re.MULTILINE)
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
-    proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    proc = subprocess.run(
+        ["git", "-C", str(root), *args],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
     return proc.returncode, proc.stdout
 
 
@@ -47,58 +49,86 @@ def tree_digest(root: Path, rev: str, subtree: str = "governance-pack") -> str |
 def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     notes: list[str] = []
-    releases = sorted((root / "docs" / "releases").glob("v*.md")) if (root / "docs" / "releases").is_dir() else []
+    releases_dir = root / "docs" / "releases"
+    releases = sorted(releases_dir.glob("v*.md")) if releases_dir.is_dir() else []
     if not releases:
         notes.append("no release manifests to check")
         return errors, notes
+
     for manifest in releases:
         text = manifest.read_text(encoding="utf-8")
         digest = DIGEST.search(text)
         source = SOURCE.search(text)
         tag = TAG.search(text)
+        tag_commit_field = TAG_COMMIT.search(text)
+
         if not digest:
-            errors.append(f"{manifest.name}: no Artifact digest (sha256) field")
+            errors.append(f"{manifest.name}: no valid 64-character Artifact digest (sha256) field")
             continue
         if not source:
-            errors.append(f"{manifest.name}: no `source_commit` field")
+            errors.append(f"{manifest.name}: source_commit must be a full 40-character commit SHA")
             continue
         if not tag:
-            errors.append(f"{manifest.name}: no Tag row matching `| Tag | `v<semver>` — the tag is the "
-                          "place a reader reproduces the digest from, so the manifest must name it")
+            errors.append(f"{manifest.name}: no valid Tag row naming a semver release")
             continue
         if tag.group(1) != manifest.stem:
             errors.append(f"{manifest.name}: its Tag row names {tag.group(1)} but the file is "
                           f"{manifest.stem}.md; a manifest must describe its own release")
             continue
-        actual = tree_digest(root, source.group(1))
+
+        source_sha = source.group(1)
+        actual = tree_digest(root, source_sha)
         if actual is None:
-            errors.append(f"{manifest.name}: `{source.group(1)}` does not resolve to a governance-pack tree "
-                          "(missing object? `git fetch --unshallow --tags` for a shallow clone)")
+            errors.append(f"{manifest.name}: source_commit {source_sha} does not resolve to a "
+                          "governance-pack tree (fetch full Git history)")
         elif actual != digest.group(1):
-            errors.append(f"{manifest.name}: digest {digest.group(1)[:12]}… does not match the tree at "
-                          f"{source.group(1)} ({actual[:12]}…)")
-        tagged = tree_digest(root, f"{tag.group(1)}^{{commit}}")
-        if tagged is None:
+            errors.append(f"{manifest.name}: digest {digest.group(1)[:12]}… does not match the "
+                          f"source tree at {source_sha} ({actual[:12]}…)")
+
+        tag_name = tag.group(1)
+        tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
+        tag_sha = tag_output.strip()
+        if tag_code != 0 or not tag_sha:
             if allow_pending_tags:
-                notes.append(f"PENDING: {manifest.name}: tag {tag.group(1)} not present yet "
-                             "(allowed on a pull request; must exist before this merges)")
+                if tag_commit_field:
+                    errors.append(f"{manifest.name}: tag_commit is present but tag {tag_name} "
+                                  "does not resolve locally; fetch full history and tags")
+                else:
+                    notes.append(f"PENDING: {manifest.name}: source tree checked; tag {tag_name} "
+                                 "and its exact tag_commit binding do not exist yet")
             else:
-                errors.append(f"{manifest.name}: tag {tag.group(1)} is not present locally, so the digest "
-                              "was NOT verified from the tag — run `git fetch --unshallow --tags` "
-                              "(or check out with fetch-depth: 0) and re-run")
+                errors.append(f"{manifest.name}: tag {tag_name} is not present locally, so the digest "
+                              "was NOT verified from the tag (fetch full history and tags)")
+            continue
+
+        if not tag_commit_field:
+            errors.append(f"{manifest.name}: exact tag_commit is required once tag {tag_name} exists")
+        elif tag_commit_field.group(1) != tag_sha:
+            errors.append(f"{manifest.name}: tag_commit {tag_commit_field.group(1)} does not match "
+                          f"actual tag {tag_name} target {tag_sha}")
+
+        tagged = tree_digest(root, f"{tag_name}^{{commit}}")
+        if tagged is None:
+            errors.append(f"{manifest.name}: tag {tag_name} has no governance-pack tree")
         elif tagged != digest.group(1):
-            errors.append(f"{manifest.name}: the digest does not reproduce from tag {tag.group(1)} "
-                          f"({tagged[:12]}…) — a reader will see a mismatch on an untampered artifact")
-        notes.append(f"{manifest.name}: checked against {source.group(1)} and {tag.group(1)}")
+            errors.append(f"{manifest.name}: digest does not reproduce from tag {tag_name} "
+                          f"({tagged[:12]}…)")
+
+        ancestry_code, _ = _git(root, "merge-base", "--is-ancestor", source_sha, tag_sha)
+        if ancestry_code != 0:
+            errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor "
+                          f"of tag {tag_name} target {tag_sha}")
+
+        notes.append(f"{manifest.name}: verified source tree, exact tag target, tagged tree, and ancestry")
+
     return errors, notes
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check release manifests against their tagged trees.")
+    parser = argparse.ArgumentParser(description="Verify release manifests against exact tagged commits.")
     parser.add_argument("--root", default=".", help="repository root")
     parser.add_argument("--allow-pending-tags", action="store_true",
-                        help="downgrade a missing tag to a PENDING note (pull-request CI only, "
-                             "before the tag can exist)")
+                        help="allow only a missing, not-yet-created tag on pull-request CI")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     errors, notes = check(root, allow_pending_tags=args.allow_pending_tags)
@@ -108,13 +138,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: {error}")
     if errors:
         return 1
-    if any(n.startswith("PENDING") for n in notes):
-        print("PASS-WITH-PENDING: digests reproduce from their source commits; "
-              "tag reproduction is pending a tag that does not exist yet")
-    elif any(n == "no release manifests to check" for n in notes):
-        print("PASS: no release manifests present; the first release will be verified against its tag")
+    if any(note.startswith("PENDING:") for note in notes):
+        print("PASS-WITH-PENDING: source digests verified; tag identity and tagged-tree verification remain pending")
+    elif any(note == "no release manifests to check" for note in notes):
+        print("PASS: no release manifests present")
     else:
-        print("PASS: every release manifest's digest reproduces from its source commit and tag")
+        print("PASS: every release manifest's full source SHA, exact tag target, digest, and ancestry verify")
     return 0
 
 
