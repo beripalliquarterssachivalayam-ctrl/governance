@@ -2,7 +2,7 @@
 name: 05-pull-requests-as-collaboration
 description: "Pull requests: the single evidence container — what changed, how it was verified, provenance, and the small-PR rule."
 license: MIT
-version: "1.7.0"
+version: "1.7.1"
 triggers:
   - opening or updating a pull request
   - a PR lacks evidence or is too large to review
