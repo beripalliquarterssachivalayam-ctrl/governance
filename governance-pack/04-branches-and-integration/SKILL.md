@@ -1,8 +1,8 @@
 ---
 name: 04-branches-and-integration
-description: "Keeps integration cheap: short-lived branches from a single trunk, one issue per branch, one leased owner per branch, serialized merges where no merge queue exists, and a rule that long-lived branches are a defect."
+description: "Branches: short-lived, one issue each, leased owners, serialized merges, and a long-lived branch named as a defect."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - starting work on an issue
   - integration conflicts or repeated rebases

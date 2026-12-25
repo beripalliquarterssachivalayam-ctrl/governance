@@ -128,6 +128,13 @@ class TestSkillValidation(unittest.TestCase):
         errors = validate_pack.validate_skill_text("01-other", skill_text("00-example"))
         self.assertTrue(any("directory name" in e for e in errors))
 
+    def test_over_long_description_is_reported(self):
+        long_description = " ".join(["word"] * (validate_pack.DESCRIPTION_WORD_BUDGET + 5))
+        text = skill_text().replace('description: "A test skill that exists only inside the test suite."',
+                                    f'description: "{long_description}"', 1)
+        errors = validate_pack.validate_skill_text("00-example", text)
+        self.assertTrue(any("pointer budget" in e for e in errors), errors)
+
     def test_vendor_name_is_rejected(self):
         errors = validate_pack.validate_skill_text("00-example", skill_text(vendor=True))
         self.assertTrue(any("vendor" in e for e in errors))
@@ -365,6 +372,18 @@ class TestWholePack(unittest.TestCase):
     def test_the_installed_pack_passes_its_own_validator(self):
         errors, _ = validate_pack.validate(PACK)
         self.assertEqual(errors, [], msg="\n".join(errors))
+
+    def test_skill_version_must_match_the_manifest(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            target = copy / "03-issues-agents-can-solve" / "SKILL.md"
+            target.write_text(target.read_text(encoding="utf-8").replace(
+                f'version: "{json.loads((copy / "manifest.json").read_text())["version"]}"',
+                'version: "9.9.9"', 1), encoding="utf-8")
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("does not match manifest version" in e for e in errors), errors)
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))

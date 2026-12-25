@@ -1,8 +1,8 @@
 ---
 name: 08-ai-coding-agents-in-the-loop
-description: "Defines how an agent is given work and how it reports: bounded assignment, inspect-before-change, plan-before-implement, smallest complete change, mandatory provenance fields, orchestration fields, and the rule that an agent never approves its own work."
+description: "Agents in the loop: bounded assignment, inspect then plan then smallest change, mandatory provenance, no self-approval."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - delegating a task to an AI agent
   - writing an agent report or run record

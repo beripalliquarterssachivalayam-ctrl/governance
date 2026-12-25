@@ -2,6 +2,20 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-25
+
+Documentation layer plus two new validator rules. No gate, join key, or artifact changed; but the new rules can fail a pack that already passed 1.2.0, which is why this is a minor bump rather than a patch.
+
+### Changed
+
+- **Skill descriptions cut by half** (567 → 299 words across the 18 files). A `description` is loaded on every turn for every skill the agent can see, so it is the pack's most expensive real estate; each one now leads with the word that should trigger it, and the list of capabilities it used to spell out stays one heading away in the body.
+- **PR template gained a merge-danger call**: `one-way door | two-way door` plus a blast-radius line. Rollback says how to undo a change; merge danger says whether undoing is possible at all.
+- **`scripts/validate_pack.py`** now enforces the two rules above rather than trusting authors: a 20-word description budget, and every skill's `version` equal to `manifest.json`'s version (a pack that reports one version and ships another is provenance debt).
+
+### Added
+
+- **`00-governance-kernel/references/writing-for-agents.md`** — the standard this pack's own documents are written to: pointer budget, completion criteria, leading words, single source of truth, and the disclosure ladder.
+
 ## [1.2.0] — 2026-12-25
 
 Derived from `.agents-proposed/` v3 (`agents-proposed.zip`) and the v1.2 specification. Analysis and mapping: `ANALYSIS-agents-proposed-v3.md`.

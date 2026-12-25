@@ -1,8 +1,8 @@
 ---
 name: 05-pull-requests-as-collaboration
-description: "Makes the pull request the single evidence container: what changed, why, how it was verified, its provenance block, its orchestration block, and the small-PR rule that keeps review honest."
+description: "Pull requests: the single evidence container — what changed, how it was verified, provenance, and the small-PR rule."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - opening or updating a pull request
   - a PR lacks evidence or is too large to review
@@ -74,13 +74,14 @@ Use it for every change that reaches trunk, including one-line fixes (small PR, 
 
 1. **What changed** — one paragraph, user-visible effect first.
 2. **Why** — `Closes #<issue>`; link the ADR if the change is class 3.
-3. **Evidence** — checkboxes with a command and exit code each; CI run URL; screenshot for visual changes (with the command that produced it).
-4. **Provenance (Q1–Q6)** — requester, run record link, model + prompt version + prompt hash, capability snapshot present (yes/no), merge approver (filled at merge), release manifest (class 3).
-5. **Orchestration** — backend tier, concurrency slot(s), cache reuse (number or `unverified`), memory writes (count + evidence), deltas written (paths).
-6. **Security and data impact** — does it touch auth, secrets, personal data, or permissions? If yes, who reviewed it.
-7. **Known limitations** — what was not tested, what is deliberately deferred, what could break.
-8. **Rollback** — the exact command or revert plan.
-9. **Checklist** — no secrets; scope matches `files_in_scope`; tests executed not merely generated; no self-approval.
+3. **Merge danger** — one-way or two-way door, plus the blast radius. Rollback says how to undo a change; merge danger says whether undoing is possible at all. A class-3 change that cannot be reverted is a one-way door and needs the owner's explicit approval, not a checklist.
+4. **Evidence** — checkboxes with a command and exit code each; CI run URL; screenshot for visual changes (with the command that produced it); one small visual (diff, tree, or pseudocode) where it beats a paragraph.
+5. **Provenance (Q1–Q6)** — requester, run record link, model + prompt version + prompt hash, capability snapshot present (yes/no), merge approver (filled at merge), release manifest (class 3).
+6. **Orchestration** — backend tier, concurrency slot(s), cache reuse (number or `unverified`), memory writes (count + evidence), deltas written (paths).
+7. **Security and data impact** — does it touch auth, secrets, personal data, or permissions? If yes, who reviewed it.
+8. **Known limitations** — what was not tested, what is deliberately deferred, what could break.
+9. **Rollback** — the exact command or revert plan.
+10. **Checklist** — no secrets; scope matches `files_in_scope`; tests executed not merely generated; no self-approval.
 
 Reviewer convention in comments: prefix `blocking:` for a defect that must be fixed, `question:` for genuine uncertainty, `nit:` for optional style. Anything else is a conversation, not a review.
 

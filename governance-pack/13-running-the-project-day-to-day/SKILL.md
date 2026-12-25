@@ -1,8 +1,8 @@
 ---
 name: 13-running-the-project-day-to-day
-description: "Runs the project on a repeatable daily and weekly rhythm: baseline, changes, verified evidence, first failed gate, next authorised action — plus a two-minute provenance test and a status format that cannot drift from the repository."
+description: "Daily rhythm: baseline, evidence, first failed gate, next authorised action — a status that cannot drift."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - daily start of work
   - weekly review

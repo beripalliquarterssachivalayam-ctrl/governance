@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 REQUIRED_SKILL_FIELDS = ("name", "description", "triggers", "inputs", "outputs", "requires", "free_tier")
+DESCRIPTION_WORD_BUDGET = 20   # a description is always loaded; see references/writing-for-agents.md
 REQUIRED_SECTIONS = (
     "Purpose",
     "When to use",
@@ -142,6 +143,10 @@ def validate_skill_text(name: str, text: str) -> list[str]:
     description = front.get("description", "")
     if not isinstance(description, str) or not (10 <= len(description) <= 1024):
         errors.append(f"{name}: description must be a string of 10-1024 characters")
+    elif len(description.split()) > DESCRIPTION_WORD_BUDGET:
+        # The description is loaded on every turn for every skill; the body carries the detail.
+        errors.append(f"{name}: description is {len(description.split())} words, over the "
+                      f"{DESCRIPTION_WORD_BUDGET}-word pointer budget")
     if not isinstance(front.get("triggers"), list) or not front.get("triggers"):
         errors.append(f"{name}: triggers must be a non-empty list")
     if not isinstance(front.get("inputs"), list) or not front.get("inputs"):
@@ -281,7 +286,12 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
         if not path.exists():
             errors.append(f"{name}: SKILL.md missing")
             continue
-        errors.extend(validate_skill_text(name, path.read_text(encoding="utf-8")))
+        skill_text = path.read_text(encoding="utf-8")
+        errors.extend(validate_skill_text(name, skill_text))
+        skill_version = parse_frontmatter(skill_text).get("version")
+        if skill_version != manifest.get("version"):
+            errors.append(f"{name}: frontmatter version {skill_version!r} does not match "
+                          f"manifest version {manifest.get('version')!r}")
 
     errors.extend(check_comparison({rel: truth_block(root / rel) for rel in TRUTH_FILES}))
 

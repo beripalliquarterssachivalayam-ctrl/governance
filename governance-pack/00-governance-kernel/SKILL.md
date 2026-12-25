@@ -1,8 +1,8 @@
 ---
 name: 00-governance-kernel
-description: "The constitution of the pack: source of truth, ownership, risk classes, evidence levels, gate model, stop conditions, and the two binding rules that every other skill must obey."
+description: "Kernel: source of truth, ownership, risk classes, evidence levels, gates, and stop conditions binding every other skill."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - project start
   - installing the pack in a repository
@@ -62,6 +62,8 @@ Record these seven answers in `GOVERNANCE.md` before the first commit. Each has 
    *Check:* the ADR exists and names the plan and the visibility.
 
 4. **Assign a risk class to the repository's first change** using `references/risk-classes.md`, and write it in the issue. The class decides which gates are mandatory. *Check:* the issue body contains `risk-class: 1|2|3`.
+
+   Every document in this pack is written to `references/writing-for-agents.md` — the pointer budget, the disclosure ladder, and the completion criteria your own skills must meet. *Check:* a new or edited skill passes `python3 scripts/validate_pack.py --root .` with no description over 20 words.
 
 5. **Declare the evidence level each gate requires.** Default: class 1 → level 2, class 2 → level 3, class 3 → level 4. Write the mapping into `GOVERNANCE.md` §4. *Check:* the table in `GOVERNANCE.md` lists all three classes with a level.
 

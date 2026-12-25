@@ -1,8 +1,8 @@
 ---
 name: 14-measuring-and-improving-the-workflow
-description: "Measures delivery honestly on a zero budget: lead time, change fail rate, recovery time, provenance completeness, and orchestration waste — with an anti-vanity rule so no metric survives without changing a decision."
+description: "Workflow metrics: lead time, change fail rate, recovery time, provenance completeness, and an anti-vanity rule."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - monthly or quarterly review
   - a metric is being quoted in a decision

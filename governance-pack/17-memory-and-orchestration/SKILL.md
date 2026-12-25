@@ -1,8 +1,8 @@
 ---
 name: 17-memory-and-orchestration
-description: "Makes multi-agent work efficient and auditable: a vendor-neutral memory contract, the immutable-to-mutable prefix law, adaptive concurrency by backend tier, compact blackboard deltas, deterministic verification, and task leases that stop duplicate work."
+description: "Memory and orchestration: a memory contract, blackboard deltas, leases, and the economics of N agents."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - more than one agent or session works on the project
   - rate limits, retries, or duplicated work appear
