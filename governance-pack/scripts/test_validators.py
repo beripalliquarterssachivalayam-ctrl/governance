@@ -565,7 +565,7 @@ class TestWholePack(unittest.TestCase):
             root = self._release_repo(tmp, tag=None)
             manifest = root / "docs" / "releases" / "v1.0.0.md"
             text = "\n".join(line for line in manifest.read_text(encoding="utf-8").splitlines()
-                               if "\`tag_commit\`" not in line) + "\n"
+                               if "`tag_commit`" not in line) + "\n"
             manifest.write_text(text, encoding="utf-8")
             errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
         self.assertTrue(any("tag_commit" in e for e in errors), errors)
