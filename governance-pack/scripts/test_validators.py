@@ -538,6 +538,16 @@ class TestWholePack(unittest.TestCase):
         self.assertTrue(any(n.startswith("PENDING:") for n in notes), notes)
         self.assertFalse(any("checked against" in n and "tag" in n for n in notes), notes)
 
+    def test_duplicate_tag_commit_row_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            tag_row = next(line for line in text.splitlines() if "`tag_commit`" in line)
+            manifest.write_text(text + tag_row + "\\n", encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("at most one tag_commit row" in e for e in errors), errors)
+
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)
