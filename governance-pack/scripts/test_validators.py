@@ -546,7 +546,7 @@ class TestWholePack(unittest.TestCase):
             tag_row = next(line for line in text.splitlines() if "`tag_commit`" in line)
             manifest.write_text(text + tag_row + "\n", encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
-        self.assertTrue(any("at most one tag_commit row" in e for e in errors), errors)
+        self.assertTrue(any("at most one" in e and "tag_commit" in e for e in errors), errors)
 
     def test_malformed_duplicate_tag_commit_row_is_not_hidden_by_valid_row(self):
         with tempfile.TemporaryDirectory() as tmp:
