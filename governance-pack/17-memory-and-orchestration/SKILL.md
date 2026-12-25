@@ -2,7 +2,7 @@
 name: 17-memory-and-orchestration
 description: "Memory and orchestration: a memory contract, blackboard deltas, leases, and the economics of N agents."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - more than one agent or session works on the project
   - rate limits, retries, or duplicated work appear
@@ -185,7 +185,7 @@ Required fields per entry: `id`, `scope`, `text`, `source_artifact`, `commit_sha
 *Plain language:* these four checks answer the only questions that matter — can a memory be traced, can a delta be resolved, did a lease prevent duplication, and is the cost claim measured?
 
 ```bash
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 python3 -c "import json;json.load(open('memory/schema.json'));print('PASS: memory schema parses')"
 grep -r "verification_command" docs/blackboard/deltas | wc -l   # every delta has one
 grep -rh "dedupe_key:" docs/blackboard/leases | sort | uniq -d   # must be empty

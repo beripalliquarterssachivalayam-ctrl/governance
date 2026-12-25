@@ -26,7 +26,13 @@ def check(root: Path) -> tuple[list[str], list[str]]:
     if not index.exists():
         return ["prompts/PROMPT_INDEX.md is missing: nothing resolves a cited prompt hash"], notes
 
-    rows = {path: digest for digest, path in ROW.findall(index.read_text(encoding="utf-8"))}
+    found = ROW.findall(index.read_text(encoding="utf-8"))
+    rows: dict[str, str] = {}
+    for digest, path in found:
+        if path in rows:
+            errors.append(f"the prompt register lists {path} more than once (duplicate row); "
+                          "a later correct row must not hide an earlier stale one")
+        rows[path] = digest
     files = {str(p.relative_to(root)) for p in (root / "prompts").rglob("*.md")
              if p.name != "PROMPT_INDEX.md"}
 
@@ -55,7 +61,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: {error}")
     if errors:
         return 1
-    print("PASS: every prompt file is registered and every registered hash matches")
+    if "prompt rows checked: 0" in notes:
+        print("PASS: no prompt files yet; the register exists and the first prompt must add a row")
+    else:
+        print("PASS: every prompt file is registered and every registered hash matches")
     return 0
 
 

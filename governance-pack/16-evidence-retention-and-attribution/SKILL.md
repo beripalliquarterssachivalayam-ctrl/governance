@@ -2,7 +2,7 @@
 name: 16-evidence-retention-and-attribution
 description: "Evidence: run records, prompt hashes, release manifests, the evidence index, and retention that outlives the vendor."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - creating the first run record
   - releasing anything
@@ -48,7 +48,7 @@ Use it when creating the first run record, before every release, when switching 
 
 1. **Create the run record from the template, before the PR is opened.** Required frontmatter: `run_id`, `requester_github_handle`, `requester_reference`, `model`, `model_version`, `prompt_path`, `prompt_hash`, `commit_sha`, `pr_number`, `risk_class`.
    *Plain language:* this is the receipt. Success is a record whose commit SHA names a commit inside this change — the head, or an ancestor of it. (A record committed with the change cannot contain the head's own hash, so ancestry, not equality, is the join.)
-   *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0.
+   *Check:* `python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0.
 
 2. **Record the action log as a compact list, not a transcript.** Files read, tools called, commands run, outputs (exit codes and result counts). No chain-of-thought, no full file dumps.
    *Check:* every claim in the PR's evidence block has a matching action-log line.
@@ -88,7 +88,7 @@ Use it when creating the first run record, before every release, when switching 
 *Plain language:* these commands prove the chain exists for the last change and for the last release.
 
 ```bash
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 sha256sum <artifact>            # compare with docs/releases/v<semver>.md
 grep -c "RUN-" docs/evidence/INDEX.md
 ```

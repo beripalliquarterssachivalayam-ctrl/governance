@@ -1,5 +1,5 @@
 {
-  "$comment": "Import via Settings → Rules → New ruleset → Import. Replace <OWNER> and the check contexts to match your workflow job names exactly. Requires a plan where rulesets are available (public repos on Free).",
+  "$comment": "Import via Settings → Rules → New ruleset → Import. Replace <OWNER> and the check contexts to match your workflow job names exactly. Requires a plan where rulesets are available (public repos on Free). Deliberately no required_linear_history rule: merge commits preserve the ancestry the provenance join resolves through; linear history would forbid them.",
   "name": "main-protection",
   "target": "branch",
   "enforcement": "active",

@@ -196,8 +196,8 @@ def check_comparison(blocks: dict[str, str | None]) -> list[str]:
         detail = ", ".join(f"{label}={h[:12]}" for label, h in hashes.items())
         errors.append(f"free-tier truth table drifted between copies: {detail}")
     sample = next(block for block in blocks.values() if block)
-    if "2026-12-25" not in sample:
-        errors.append("free-tier truth table is missing its verification date")
+    if not re.search(r"\b\d{4}-\d{2}-\d{2}\b", sample):
+        errors.append("free-tier truth table is missing its verification date (an ISO date)")
     return errors
 
 
@@ -243,6 +243,38 @@ def scan_links(root: Path) -> list[str]:
             resolved = (path.parent / target).resolve()
             if not resolved.exists():
                 errors.append(f"broken link in {path.relative_to(root)} -> {target}")
+    return errors
+
+
+SWALLOW_RE = re.compile(r"\|\|\s*true\b|continue-on-error:\s*true", re.IGNORECASE)
+USES_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.MULTILINE)
+PINNED_RE = re.compile(r"@[0-9a-f]{40}$")
+
+
+def scan_workflows(root: Path) -> list[str]:
+    """A shipped workflow must not swallow failures, and an installed one must pin its actions.
+
+    Templates carry `<40-char-sha>` placeholders by design, so pinning is enforced only on
+    workflows actually installed at the repository root; failure-swallowing is banned everywhere,
+    including templates — skill 06 has claimed this grep since long before it existed.
+    """
+    errors: list[str] = []
+    targets: list[tuple[Path, str, bool]] = []
+    for path in sorted((root / "templates").glob("*.y*ml")):
+        targets.append((path, f"templates/{path.name}", False))
+    parent = root.parent
+    if root.name == "governance-pack" and (parent / "governance-pack").resolve() == root.resolve():
+        for path in sorted((parent / ".github" / "workflows").glob("*.y*ml")):
+            targets.append((path, f".github/workflows/{path.name}", True))
+    for path, label, installed in targets:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if SWALLOW_RE.search(text):
+            errors.append(f"{label} swallows failures (`|| true` or continue-on-error) — "
+                          "a step that cannot fail turns a gate into decoration")
+        if installed:
+            for ref in USES_RE.findall(text):
+                if not PINNED_RE.search(ref):
+                    errors.append(f"{label}: action {ref} is not pinned to a full 40-char SHA")
     return errors
 
 
@@ -304,11 +336,48 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
         except json.JSONDecodeError as exc:
             errors.append(f"memory/schema.json does not parse: {exc}")
 
-    for required in ("README.md", "INSTALL.md", "memory/CONTRACT.md", "memory/README.md",
-                     "templates/run-record.md", "templates/state-delta.yaml", "templates/task-lease.yaml",
-                     "templates/release-manifest.md", "templates/ruleset-main.json"):
+    # Every artifact INSTALL.md copies into an adopter's repository, plus the pack's own documents.
+    # (Skill 02 named README/CONTRIBUTING/SECURITY templates for years before they existed; the
+    # required list must cover the install contract, not a subset of it.)
+    for required in ("README.md", "INSTALL.md", "AUDIT.md", "PROVENANCE.md", "CHANGELOG.md",
+                     "memory/CONTRACT.md", "memory/README.md", "memory/schema.json",
+                     "scripts/README.md",
+                     "templates/AGENTS.md", "templates/CODEOWNERS", "templates/CONTRIBUTING.md",
+                     "templates/GOVERNANCE.md", "templates/PROBLEM_SPEC.md", "templates/PROMPT_INDEX.md",
+                     "templates/README.md", "templates/SECURITY.md", "templates/SYSTEM_CHARTER.md",
+                     "templates/TOOL_SCHEMA.json", "templates/adr-template.md",
+                     "templates/blackboard-README.md", "templates/challenge-review.md",
+                     "templates/ci-quality-gate.yml", "templates/evidence-INDEX.md",
+                     "templates/prompt-template.md", "templates/pull-request-template.md",
+                     "templates/release-manifest.md", "templates/review-checklist.md",
+                     "templates/ruleset-main.json", "templates/ruleset-snapshot.md",
+                     "templates/run-record.md", "templates/state-delta.yaml", "templates/task-lease.yaml"):
         if not (root / required).exists():
             errors.append(f"required artifact missing: {required}")
+    for script in ("validate_pack.py", "provenance_gate.py", "check_blackboard.py", "check_doc_paths.py",
+                   "check_prompt_index.py", "check_release_manifest.py", "test_validators.py"):
+        if not (root / "scripts" / script).exists():
+            errors.append(f"required artifact missing: scripts/{script}")
+    for json_path in sorted((root / "templates").glob("*.json")):
+        try:
+            json.loads(json_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"templates/{json_path.name} does not parse as JSON: {exc}")
+    scripts_readme = root / "scripts" / "README.md"
+    if scripts_readme.exists() and (root / "scripts").is_dir():
+        readme_text = scripts_readme.read_text(encoding="utf-8")
+        for module in sorted(p.stem for p in (root / "scripts").glob("*.py") if not p.name.startswith("test_")):
+            if module not in readme_text:
+                errors.append(f"scripts/README.md does not list scripts/{module}.py "
+                                "(the document that lists the checks must not drift from them)")
+    version_re = re.compile(r"\*\*Version (\d+\.\d+\.\d+)\*\*")
+    for label, readme in (("README.md", root / "README.md"),
+                          ("repository README.md", root.parent / "README.md")):
+        if readme.exists():
+            found = version_re.search(readme.read_text(encoding="utf-8"))
+            if found and found.group(1) != manifest.get("version"):
+                errors.append(f"{label} says version {found.group(1)} but manifest.json says "
+                              f"{manifest.get('version')} (one version, everywhere it is stated)")
 
     scripts_dir = root / "scripts"
     suite = scripts_dir / "test_validators.py"
@@ -331,6 +400,7 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
         errors.append(f"manifest declares license {manifest.get('license')!r} but LICENSE does not contain it")
 
     errors.extend(scan_vendors(root))
+    errors.extend(scan_workflows(root))
     errors.extend(scan_links(root))
     errors.extend(scan_secrets(root))
 

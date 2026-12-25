@@ -1,9 +1,17 @@
-# Default owner for every path. Replace @OWNER with the accountable human's handle.
+# CODEOWNERS — replace one handle everywhere; the last matching pattern wins.
+# Broadest pattern first, then the evidence mechanism explicitly: changes to the gates,
+# the checks, or the records they produce are class 3 and always the owner's review.
 * @beripalliquarterssachivalayam-ctrl
-
-# The evidence mechanism: changes here are class 3 (references/risk-classes.md rule 4).
-/governance-pack/scripts/ @beripalliquarterssachivalayam-ctrl
-/docs/agent-runs/ @beripalliquarterssachivalayam-ctrl
-/docs/releases/ @beripalliquarterssachivalayam-ctrl
+/GOVERNANCE.md @beripalliquarterssachivalayam-ctrl
+/AGENTS.md @beripalliquarterssachivalayam-ctrl
+/SCOPE.md @beripalliquarterssachivalayam-ctrl
+/governance-pack/ @beripalliquarterssachivalayam-ctrl
+/.github/ @beripalliquarterssachivalayam-ctrl
 /prompts/ @beripalliquarterssachivalayam-ctrl
-/.github/workflows/ @beripalliquarterssachivalayam-ctrl
+/docs/decisions/ @beripalliquarterssachivalayam-ctrl
+/docs/releases/ @beripalliquarterssachivalayam-ctrl
+/docs/evidence/ @beripalliquarterssachivalayam-ctrl
+/docs/prefix/ @beripalliquarterssachivalayam-ctrl
+/docs/agent-runs/ @beripalliquarterssachivalayam-ctrl
+/docs/blackboard/ @beripalliquarterssachivalayam-ctrl
+/memory/ @beripalliquarterssachivalayam-ctrl

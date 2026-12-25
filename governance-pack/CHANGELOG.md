@@ -2,6 +2,32 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] — 2026-12-25
+
+Production-readiness sweep, tests first. Every defect below was found by attacking the shipped checks and instructions, not by re-reading them; each fix lands with a negative control (59 tests, was 39). Decision record: `docs/decisions/ADR-0006` in the adopting repository.
+
+### Added
+
+- **`validate_pack.py` now enforces claims it previously only made**: every artifact `INSTALL.md` copies is required (skill 02 named three templates for years before they existed); every `templates/*.json` must parse; `scripts/README.md` must list every script; a README stating a version must state the manifest's version; shipped workflow templates must not swallow failures (`|| true`, `continue-on-error`), and installed workflows must pin actions to full SHAs. The free-tier date check accepts any ISO verification date instead of one hard-coded day.
+
+### Changed — checks fail closed where they passed vacuously
+
+- **`check_release_manifest.py`**: a missing tag is now a failure with the remedy (`git fetch --unshallow --tags`), not a note under a PASS line that claimed tag reproduction. `--allow-pending-tags` exists only for pull-request CI (a manifest precedes its tag by construction) and prints `PASS-WITH-PENDING`. The Tag row must name the manifest's own release. This closes the unresolved item recorded in the v1.6.1 run record.
+- **`check_blackboard.py`** fails when either blackboard folder is missing, and **`check_doc_paths.py`** when pointed at a directory with no markdown: absence is not success.
+- **`check_doc_paths.py`** sweeps bare paths in install code blocks (`cp governance-pack/templates/…`), not only backticked tokens — the form the dead-instruction defects actually took. Historical documents (this changelog, the v3 analysis) are excluded by lowercased name; the previous case-sensitive exclusion never matched `CHANGELOG.md`.
+- **`provenance_gate.py`**: `captured_at` is required, an empty Verification table fails, `pr_number` must be an integer (`7.5` no longer passes as PR 7), and a missing `--record` file is usage error 2, not a traceback. The `--allow-missing-record-if-docs-only` bypass is **removed**: the shipped CI template wired it unconditionally, passing changes with no run record at all.
+- **`check_prompt_index.py`** rejects duplicate register rows (a later correct row hid a stale one).
+- **CI template**: no `|| true` on any step; placeholder steps fail closed with instructions instead of passing (`echo "no linter configured yet"` was a gate that could not fail); actions ship pre-pinned to full SHAs; the config-validate step checks paths that exist after install; the provenance job has Python set up and no record bypass.
+
+### Fixed
+
+- **`INSTALL.md` step 3 failed verbatim**: `cp … .github/workflows/ci.yml` targeted a directory the instructions never created. The documented placeholder grep also missed `<40-char-sha>` (starts with a digit).
+- **The ruleset template required linear history**, forbidding the merge commits the provenance join is built on (skill 04). Removed, with the reason in the file; skill 07's example and matrix corrected to match.
+- **Commands in skills/snippets used pack-relative `scripts/…` paths** that do not exist from an installed repository root; standardised on `governance-pack/scripts/…`.
+- **Repository settings contradicted the docs**: this repository is private on Free (docs said public), so rulesets do not apply — now recorded in `docs/evidence/ruleset-snapshot.md` with the verified API values, and squash/rebase being enabled is an owned risk with the exact owner action.
+- **Version and count drift**: root `README.md` said 1.6.0 against manifest 1.6.1; five documents disagreed on whether there were four, five, six or seven checks. One count (seven), enforced where a script can enforce it.
+- **Removed `agents-proposed.zip`** (171,839 bytes of unscannable binary in a pack whose rules say explainable-from-the-repo): hash and contents recorded in `ANALYSIS-agents-proposed-v3.md`, recoverable from git history.
+
 ## [1.6.1] — 2026-12-25
 
 ### Added

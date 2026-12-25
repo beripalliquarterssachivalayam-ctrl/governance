@@ -2,7 +2,7 @@
 name: 01-agent-ready-engineering-culture
 description: "Agent-ready culture: durable context, explicit boundaries, correction from evidence, and a ratchet from mistake to rule."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - first week of a project
   - an agent repeated the same mistake
@@ -78,7 +78,7 @@ Use it at project start, after any repeated agent mistake, before hiring or onbo
 ```bash
 test -f AGENTS.md && test -f GOVERNANCE.md && echo "PASS: contract files present"
 grep -c "|" GOVERNANCE.md   # ratchet rows exist
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 ```
 
 Minimum evidence level: **1**. First failed condition: a ratchet row with no named check, or a cold-reader question that needs a human to answer it verbally.

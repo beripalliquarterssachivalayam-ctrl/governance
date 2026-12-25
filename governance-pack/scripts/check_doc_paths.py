@@ -17,7 +17,10 @@ import re
 import sys
 from pathlib import Path
 
-PATH_TOKEN = re.compile(r"`((?:templates|references|scripts|memory)/[A-Za-z0-9_.\-/]+)`")
+# Backticked or not: install instructions live in code blocks (`cp governance-pack/templates/x.md …`),
+# and a check that only reads backticks cannot see a dead copy instruction — the defect class this
+# script exists to own. The optional governance-pack/ prefix is stripped before resolving.
+PATH_TOKEN = re.compile(r"(?:governance-pack/)?((?:templates|references|scripts|memory)/[A-Za-z0-9_.\-/]+)")
 # Capture to end of line: a file name contains a dot, so the sentence period is not a safe stop.
 COPY_LIST = re.compile(r"Copy from `templates/`:\s*([^\n]+)", re.IGNORECASE)
 BARE = re.compile(r"`([A-Za-z0-9_.-]+\.(?:md|ya?ml|json|py))`")
@@ -33,12 +36,24 @@ def _resolves(root: Path, token: str, source: Path) -> bool:
 def check(root: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     notes: list[str] = []
+    # Historical documents describe paths that existed in their own era (the v3 analysis names
+    # scripts this pack deleted on purpose); they are records, not instructions. Excluded by
+    # lowercased name — the previous case-sensitive comparison never matched CHANGELOG.md.
+    historical = {"changelog.md", "analysis-agents-proposed-v3.md"}
     docs = [p for p in root.rglob("*.md")
-            if p.name != "changelog.md" and "examples" not in p.parts and "__pycache__" not in p.parts]
+            if p.name.lower() not in historical and "examples" not in p.parts and "__pycache__" not in p.parts]
+    if not docs:
+        return [f"no markdown documents found under {root}: pointing this check at the wrong "
+                "directory must fail, not pass with zero paths checked"], notes
     checked = 0
     for doc in sorted(docs):
         text = doc.read_text(encoding="utf-8")
-        for token in PATH_TOKEN.findall(text):
+        seen: set[str] = set()
+        for raw in PATH_TOKEN.findall(text):
+            token = raw.rstrip(".,;:)/")
+            if not token or token in seen:
+                continue
+            seen.add(token)
             checked += 1
             if not _resolves(root, token, doc):
                 errors.append(f"{doc.relative_to(root)}: `{token}` does not exist")

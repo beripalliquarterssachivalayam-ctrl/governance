@@ -24,7 +24,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    ```bash
    git switch -c chore/install-governance-pack
    cp -r /path/to/governance-pack ./governance-pack
-   git add governance-pack && git commit -m "chore: install governance pack v1.6.1"
+   git add governance-pack && git commit -m "chore: install governance pack v1.7.0"
    ```
    *Success:* the directory is committed and `git status` is clean.
 
@@ -48,23 +48,24 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    cp governance-pack/LICENSE ./LICENSE
    ```
 
-   *Trial result (2026-12-25):* this block, run verbatim in an empty repository, produced a tree where all five checks pass. The `cp -r governance-pack/.github` line that used to sit here copied nothing — the pack ships its workflows as templates, not as a ready-made `.github/` — and was removed rather than left to fail silently every time.
+   *Trial result (2026-12-25, pack v1.7.0):* steps 1–3 of path A run verbatim in an empty repository exit 0 (10 files under `docs prompts memory`, counting `docs/agent-runs/.gitkeep`), and the six checks of step 5 that do not need a PR all pass; the provenance gate correctly fails there until a first PR and run record exist. Two defects this trial class has caught historically, both fixed at the root rather than in the trial notes: a `cp` into `.github/workflows/` whose directory was never created (v1.7.0), and a `cp -r governance-pack/.github` that copied nothing because the pack ships workflows as templates (v1.6.0). `check_doc_paths.py` now sweeps install code blocks, not only backticked paths, so this class is a script's job.
    *Success:* `find docs prompts memory -maxdepth 2 -type f | wc -l` is at least 8.
 
 3. **Create the GitHub-side files.**
    ```bash
-   mkdir -p .github/ISSUE_TEMPLATE
+   mkdir -p .github/ISSUE_TEMPLATE .github/workflows
    cp governance-pack/templates/pull-request-template.md .github/pull_request_template.md
    cp governance-pack/templates/task.yml .github/ISSUE_TEMPLATE/task.yml
    cp governance-pack/templates/ci-quality-gate.yml .github/workflows/ci.yml
    cp governance-pack/templates/CODEOWNERS ./CODEOWNERS
    touch .gitkeep docs/agent-runs/.gitkeep docs/blackboard/deltas/.gitkeep docs/blackboard/leases/.gitkeep
    ```
-   Then edit `CODEOWNERS` (replace `@OWNER`), `ci.yml` (replace `<...>` commands and pin each action to a full SHA), and `GOVERNANCE.md` (owner, plan, visibility, date).
+   Then edit `CODEOWNERS` (replace `@OWNER`), `ci.yml` (replace or deliberately delete every step marked `REPLACE` — they fail closed until you do; the actions ship pre-pinned to full SHAs, re-resolve them with the `gh api` command in the file header when you upgrade), and `GOVERNANCE.md` (owner, plan, visibility, date).
 
    *Success:* every `<angle bracket>` placeholder is gone from the files you edited. Check with:
    ```bash
-   grep -rn "<[a-z]" AGENTS.md GOVERNANCE.md CODEOWNERS .github/workflows/ci.yml || echo "no placeholders left"
+   grep -rn "<[a-zA-Z0-9]" AGENTS.md GOVERNANCE.md CODEOWNERS README.md .github/workflows/ci.yml || echo "no placeholders left"
+   grep -n "@OWNER" CODEOWNERS && echo "replace @OWNER with the real handle"
    ```
 
 4. **Protect `main` where the plan allows it.**
@@ -81,7 +82,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    python3 governance-pack/scripts/check_release_manifest.py --root .       # each release digest reproduces from its tag
    python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>   # once a PR exists
    ```
-   Wire the first four into CI (`.github/workflows/ci.yml`): a check a human has to remember is a check that stops happening.
+   Wire the first six into CI (`.github/workflows/ci.yml`): a check a human has to remember is a check that stops happening. The seventh needs a PR to join against.
 
 6. **Do the first real change through the gates.** Pick something small but real, class 1 or 2: an issue from the task form, a branch, a run record, a PR with the evidence block, a review, a merge, and — if it is a release — a manifest. The first change is the training run; do not skip it because it is small.
 
@@ -105,7 +106,7 @@ The agent can read but not write. You are the hands.
    orchestration / not checked, then "Skipped / not checked: … · Residual risk: …".
    ```
 
-3. After each agent turn, save each block to its path, then run the checks yourself:
+3. After each agent turn, save each block to its path, then run the checks yourself — all six from step 5 of path A, plus the gate once a PR exists:
    ```bash
    python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
    ```

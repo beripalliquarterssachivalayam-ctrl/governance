@@ -2,7 +2,7 @@
 name: 02-repository-setup-for-agents
 description: "Repository setup: the files an agent needs, where provenance and orchestration write, and the clean-checkout test."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - new repository
   - adopting an existing repository
@@ -41,7 +41,7 @@ Use it when creating a repository, adopting one, or when an agent had to be told
 | R1 | What is the one command that installs, and the one that tests? | whatever the project already uses, written verbatim in `AGENTS.md` | Owner | `AGENTS.md` §Commands lists both, and they exit 0 on a clean clone |
 | R2 | Where does evidence live? | `docs/agent-runs/`, `docs/blackboard/`, `docs/releases/`, `docs/evidence/`, `prompts/` | Owner | folders exist with a `README.md` or `.gitkeep` |
 | R3 | What may an agent read but not write? | `GOVERNANCE.md`, `.github/`, `docs/releases/`, `main` | Owner | `CODEOWNERS` names the Owner for those paths |
-| R4 | Which settings are enforced by GitHub, and which by the Owner? | enforced where the plan allows; manual sign-off where it does not | Owner | `docs/decisions/ADR-0001-repository-visibility.md` records which |
+| R4 | Which settings are enforced by GitHub, and which by the Owner? | enforced where the plan allows; manual sign-off where it does not | Owner | the next ADR in `docs/decisions/` records plan + visibility + date, and `docs/evidence/ruleset-snapshot.md` holds the verified settings |
 
 ## 4. Procedure
 
@@ -49,9 +49,9 @@ Use it when creating a repository, adopting one, or when an agent had to be told
    *Plain language:* you are putting the standard files in place so both people and agents know where to look. Success looks like nine files at their standard paths with no placeholders left.
    *Check:* `for f in AGENTS.md GOVERNANCE.md README.md CONTRIBUTING.md SECURITY.md CODEOWNERS; do test -f "$f" || echo "MISSING $f"; done`
 
-2. **Create the evidence and orchestration folders.** `docs/agent-runs/`, `docs/blackboard/leases/`, `docs/releases/`, `docs/evidence/`, `docs/decisions/`, `docs/prefix/`, `prompts/<yyyy-mm>/`, `memory/`. Each gets a one-paragraph `README.md` saying what belongs there and who writes it.
-   *Plain language:* each drawer gets a label so nothing is filed in the wrong place. Success is a folder with a short explanation next to it.
-   *Check:* `find docs prompts memory -maxdepth 2 -name README.md | wc -l` is at least 7.
+2. **Create the evidence and orchestration folders.** `docs/agent-runs/`, `docs/blackboard/leases/`, `docs/releases/`, `docs/evidence/`, `docs/decisions/`, `docs/prefix/`, `prompts/<yyyy-mm>/`, `memory/`. The two folders with a named reader contract get a `README.md` (`docs/blackboard/README.md` from `templates/blackboard-README.md`, `memory/README.md` from the pack's memory folder); the rest are empty evidence homes until their first record, marked with `.gitkeep` where the tool needs it. Empty decorated folders are theatre (see §8).
+   *Plain language:* each drawer exists before anything needs filing, and the two with standing rules carry them in place. Success is every folder present and both READMEs in place.
+   *Check:* `for d in docs/agent-runs docs/blackboard/deltas docs/blackboard/leases docs/releases docs/evidence docs/decisions docs/prefix prompts memory; do test -d "$d" || echo "MISSING $d"; done` prints nothing, and `find docs prompts memory -maxdepth 2 -name README.md | wc -l` is at least 2.
 
 3. **Fill `AGENTS.md` with the six mandatory blocks:** purpose, architecture map, authoritative files (and their precedence), prohibited operations, exact commands, completion-evidence requirements.
    *Plain language:* this is the note you would give a new engineer on day one. Success is that all six headings exist and none is empty.
@@ -107,7 +107,7 @@ Settings that matter, and why: default branch protection (skill 07), a merge str
 *Plain language:* these commands prove the layout exists; the first one prints every missing required file.
 
 ```bash
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 for f in AGENTS.md GOVERNANCE.md README.md CONTRIBUTING.md SECURITY.md CODEOWNERS .github/pull_request_template.md; do test -e "$f" || echo "MISSING $f"; done
 ```
 

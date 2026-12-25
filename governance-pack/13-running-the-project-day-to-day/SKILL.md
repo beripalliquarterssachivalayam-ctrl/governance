@@ -2,7 +2,7 @@
 name: 13-running-the-project-day-to-day
 description: "Daily rhythm: baseline, evidence, first failed gate, next authorised action — a status that cannot drift."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - daily start of work
   - weekly review
@@ -92,7 +92,7 @@ main @ <sha> · last release v0.3.0 · failing checks: none
 
 ## Verification evidence
 - `pytest -q` → 34 passed (CI run <url>)
-- `python3 scripts/provenance_gate.py --pr 57` → exit 0
+- `python3 governance-pack/scripts/provenance_gate.py --pr 57` → exit 0
 
 ## Blockers / risks
 - #58 blocked on Owner decision: token scope (class 3)
@@ -117,7 +117,7 @@ gh run list --limit 5 --json conclusion,displayTitle
 
 ```bash
 ls docs/status | tail -3
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 ```
 
 Minimum evidence level: **2**. First failed condition: a status claim with no command or SHA behind it, or a two-minute test that requires private context.

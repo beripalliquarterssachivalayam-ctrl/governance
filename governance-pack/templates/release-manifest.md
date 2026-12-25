@@ -7,9 +7,10 @@
 | Field | Value |
 |---|---|
 | Tag | `v<semver>` |
-| Commit SHA | `<40-char sha on main>` |
+| `source_commit` (what the digest covers) | `<40-char sha of the last commit that changed the artifact>` |
 | Artifact | `<dist/<name>-<version>.<ext>>` |
 | Artifact digest (sha256) | `<sha256>` |
+| Reproduce | `<one command a reader can run at the tag, e.g. git ls-tree -r <tag>:<path> \| sha256sum>` |
 | Build identity | `<workflow run URL / local build command>` |
 | Ruleset snapshot | `docs/evidence/ruleset-<yyyy-mm-dd>.json` (or "n/a — plan does not support rulesets") |
 | SBOM reference | `<path or "not produced — reason">` |
@@ -32,7 +33,7 @@
 | Check | Command | Result |
 |---|---|---|
 | tests | `<command>` | <n> passed, exit 0 |
-| provenance | `python3 scripts/provenance_gate.py ...` | exit 0 |
+| provenance | `python3 governance-pack/scripts/provenance_gate.py ...` | exit 0 |
 | secrets | `gitleaks ...` | exit 0 |
 
 ## Known limitations

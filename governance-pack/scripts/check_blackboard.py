@@ -48,7 +48,8 @@ def check_deltas(root: Path) -> list[str]:
     errors: list[str] = []
     folder = root / "docs" / "blackboard" / "deltas"
     if not folder.is_dir():
-        return errors
+        return [f"docs/blackboard/deltas/ is missing: the blackboard is not installed here, "
+                "so 'no delta problems' would be vacuous (see INSTALL.md step 2)"]
     for path in sorted(folder.glob("*.y*ml")):
         text = path.read_text(encoding="utf-8")
         if len(text) > MAX_DELTA_CHARS:
@@ -78,7 +79,8 @@ def check_leases(root: Path) -> list[str]:
     errors: list[str] = []
     folder = root / "docs" / "blackboard" / "leases"
     if not folder.is_dir():
-        return errors
+        return [f"docs/blackboard/leases/ is missing: the blackboard is not installed here, "
+                "so 'no duplicate leases' would be vacuous (see INSTALL.md step 2)"]
     active: dict[str, str] = {}
     for path in sorted(folder.glob("*.y*ml")):
         data = parse_flat_yaml(path.read_text(encoding="utf-8"))

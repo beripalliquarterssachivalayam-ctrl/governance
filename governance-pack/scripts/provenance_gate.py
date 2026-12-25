@@ -121,10 +121,10 @@ def check_record(path: Path, root: Path, pr: int | None, commit_sha: str | None)
             errors.append(f"commit_sha {sha} could not be verified against the head SHA {commit_sha} (no git history)")
     if pr is not None and front.get("pr_number"):
         try:
-            if int(float(front["pr_number"])) != int(pr):
+            if int(front["pr_number"]) != int(pr):
                 errors.append(f"pr_number {front['pr_number']} does not match the PR under test {pr}")
         except ValueError:
-            errors.append(f"pr_number is not a number: {front['pr_number']!r}")
+            errors.append(f"pr_number is not an integer: {front['pr_number']!r}")
 
     risk = front.get("risk_class", "")
     if risk and risk not in RISK_CLASSES:
@@ -155,8 +155,12 @@ def check_record(path: Path, root: Path, pr: int | None, commit_sha: str | None)
             if not value or PLACEHOLDER_RE.search(value):
                 errors.append(f"Q6 incomplete: credential scope is empty or placeholder ({value!r})")
         captured = re.search(r"\|\s*captured_at\s*\|\s*([^|]*)\|", snapshot, re.IGNORECASE)
-        if captured and PLACEHOLDER_RE.search(captured.group(1)):
-            errors.append("Q6 invalid: captured_at is a placeholder (snapshots are captured before the run)")
+        if not captured:
+            errors.append("Q6 missing: capability snapshot has no 'captured_at' row "
+                          "(a snapshot that cannot say when it was taken cannot prove it was taken first)")
+        elif not captured.group(1).strip() or PLACEHOLDER_RE.search(captured.group(1)):
+            errors.append("Q6 invalid: captured_at is empty or a placeholder "
+                          "(snapshots are captured before the run)")
 
     if front.get("reconstructed", "").lower() in {"true", "yes"} and risk in {"2", "3"}:
         errors.append("a reconstructed run record is a compensating control, not evidence; it may not carry class 2/3")
@@ -170,6 +174,16 @@ def check_record(path: Path, root: Path, pr: int | None, commit_sha: str | None)
     verification = section(text, "Verification")
     if not verification:
         errors.append("verification section missing: a run record must link claims to commands")
+    else:
+        rows = [line for line in verification.splitlines() if line.strip().startswith("|")]
+        data_rows = []
+        for line in rows[1:]:  # skip the header row
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cells and not all(set(c) <= set("-: ") for c in cells if c) and any(cells):
+                data_rows.append(line)
+        if not data_rows:
+            errors.append("verification section has no data rows: a heading above an empty table "
+                          "links no claim to any command")
 
     info["action_rows"] = len(re.findall(r"^\|\s*\d+", action_log, re.MULTILINE))
     return errors, info
@@ -185,8 +199,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pr", type=int, default=None, help="pull request number under test")
     parser.add_argument("--commit-sha", default=None, help="head commit SHA under test")
     parser.add_argument("--record", default=None, help="check one record file directly")
-    parser.add_argument("--allow-missing-record-if-docs-only", action="store_true",
-                        help="permit a missing record when the caller asserts a docs-only change")
     parser.add_argument("--expect-fail", action="store_true",
                         help="self-test mode: succeed only if the gate reports a failure")
     args = parser.parse_args(argv)
@@ -196,6 +208,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"usage error: {root} is not a directory", file=sys.stderr)
         return 2
 
+    if args.record and not Path(args.record).exists():
+        print(f"usage error: record does not exist: {args.record}", file=sys.stderr)
+        return 2
     candidates = [Path(args.record)] if args.record else find_records(root)
     errors: list[str] = []
     checked: list[dict] = []
@@ -204,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     selected: list[Path] = []
     skipped: list[str] = []
     for candidate in candidates:
+        if not candidate.exists():
+            errors.append(f"record does not exist: {candidate}")
+            continue
         front = parse_frontmatter(candidate.read_text(encoding="utf-8"))
         recorded = front.get("commit_sha", "")
         if head and not args.record and recorded:
@@ -214,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         peer_pr = front.get("pr_number", "")
         if args.pr is not None and peer_pr:
             try:
-                if int(float(peer_pr)) != int(args.pr):
+                if int(peer_pr) != int(args.pr):
                     skipped.append(f"{candidate.name} is evidence for PR {peer_pr}, not PR {args.pr}")
                     continue
             except ValueError:
@@ -222,9 +240,9 @@ def main(argv: list[str] | None = None) -> int:
         selected.append(candidate)
 
     if not selected:
-        if args.allow_missing_record_if_docs_only:
-            print("WARN: no run record found; caller asserted a docs-only change (level 1 ceiling)")
-            return 1 if args.expect_fail else 0
+        # No caller-asserted bypass: the flag that used to live here was wired into the shipped
+        # CI template unconditionally, which made the provenance job pass a change with no record
+        # at all. Every change ships a record (AGENTS.md §5), class 1 included. Removed in v1.7.0.
         errors.append("no run record found in docs/agent-runs/ for this change")
 
     for record in selected:

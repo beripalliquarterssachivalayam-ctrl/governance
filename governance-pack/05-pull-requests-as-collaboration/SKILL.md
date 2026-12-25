@@ -2,7 +2,7 @@
 name: 05-pull-requests-as-collaboration
 description: "Pull requests: the single evidence container — what changed, how it was verified, provenance, and the small-PR rule."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - opening or updating a pull request
   - a PR lacks evidence or is too large to review
@@ -56,7 +56,7 @@ Use it for every change that reaches trunk, including one-line fixes (small PR, 
    *Check:* every checkbox under Evidence has either a command + exit code or an explicit `not run: <reason>`.
 
 4. **Complete the Provenance block.** Link the run record, the requester, the prompt version and hash, and state whether the capability snapshot is present.
-   *Check:* the run record linked in the PR has a `commit_sha` that is the head SHA or an ancestor of it (`python3 scripts/provenance_gate.py --pr <n> --commit-sha <head>` proves the ancestry).
+   *Check:* the run record linked in the PR has a `commit_sha` that is the head SHA or an ancestor of it (`python3 governance-pack/scripts/provenance_gate.py --pr <n> --commit-sha <head>` proves the ancestry).
 
 5. **Complete the Orchestration block.** Backend tier, concurrency used, cache reuse (a number or `unverified`), memory writes made, blackboard deltas written.
    *Plain language:* this records how the work was run, so cost and duplication can be measured later. Success is no blank field, and no optimistic claim where measurement was impossible.
@@ -91,7 +91,7 @@ Reviewer convention in comments: prefix `blocking:` for a defect that must be fi
 
 ```bash
 gh pr view <n> --json body,headRefOid,reviewDecision
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha "$(gh pr view <n> --json headRefOid --jq .headRefOid)"
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha "$(gh pr view <n> --json headRefOid --jq .headRefOid)"
 ```
 
 Minimum evidence level: **3**. First failed condition: a claim in the Evidence block with no command, or a provenance field that does not resolve.
