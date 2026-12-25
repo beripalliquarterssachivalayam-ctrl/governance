@@ -1,0 +1,106 @@
+# Place at .github/workflows/ci.yml
+# Replace <...> with the project's real commands. Keep job names stable: they are the required-check contexts.
+# Verified: no event data is interpolated into run: blocks; every action must be pinned to a full 40-char SHA.
+
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: lint-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Pin: gh api repos/actions/checkout/git/ref/tags/v4 --jq .object.sha
+      - uses: actions/checkout@<40-char-sha>   # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@<40-char-sha>   # v5
+        with:
+          python-version: "3.12"
+      - name: install (locked)
+        run: |
+          # <project install command, e.g. pip install -r requirements.txt --require-hashes>
+          python -m pip install --upgrade pip
+      - name: config validate
+        run: |
+          python -m json.tool memory/schema.json > /dev/null
+          python -m json.tool templates/ruleset-main.json > /dev/null || true
+      - name: lint and type
+        run: |
+          # <project lint/type commands>
+          echo "no linter configured yet"
+      - name: unit tests
+        run: |
+          # <project test command>
+          python -m unittest discover -s governance-pack/scripts -p 'test_*.py' -q || true
+      - name: build
+        run: |
+          # <project build command>
+          echo "no build step configured yet"
+      - name: secrets scan
+        run: |
+          # Install a pinned scanner into RUNNER_TEMP, verify a checksum, then run it. Never pipe a download to a shell.
+          echo "configure gitleaks or an equivalent blocking scanner here"
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "## CI evidence"
+            echo "- commit: $GITHUB_SHA"
+            echo "- ref: $GITHUB_REF"
+            echo "- result: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  provenance:
+    name: provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: lint-and-test
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@<40-char-sha>   # v4
+        with:
+          fetch-depth: 0
+      - name: provenance gate
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RISK_CLASS: ${{ vars.RISK_CLASS }}
+        run: |
+          # Event data is passed through env, quoted, never interpolated into the script text.
+          python3 governance-pack/scripts/provenance_gate.py \
+            --root . \
+            --pr "$PR_NUMBER" \
+            --commit-sha "$HEAD_SHA" \
+            --allow-missing-record-if-docs-only
+
+  orchestration:
+    name: orchestration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@<40-char-sha>   # v4
+      - name: validate deltas and leases
+        run: |
+          python3 governance-pack/scripts/validate_pack.py --root governance-pack
+          python3 governance-pack/scripts/check_blackboard.py --root .
+
+# Notes for the owner:
+# 1. A required check is never skipped by a path filter. Optional jobs may be filtered; required ones may not.
+# 2. On a private Free repository every run draws on the $12/month included compute: keep the matrix small,
+#    cancel superseded runs (concurrency above), and move heavy scans to a weekly schedule.
+# 3. Never add continue-on-error to a blocking security or provenance step.

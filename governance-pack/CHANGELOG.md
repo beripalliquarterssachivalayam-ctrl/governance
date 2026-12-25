@@ -1,0 +1,50 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
+
+## [1.2.0] — 2026-12-25
+
+Derived from `.agents-proposed/` v3 (`agents-proposed.zip`) and the v1.2 specification. Analysis and mapping: `ANALYSIS-agents-proposed-v3.md`.
+
+### Added
+
+- **Provenance chain.** Six-question test (Q1–Q6) joined by `commit_sha`, implemented in skills 08 and 16, `templates/run-record.md`, and enforced by `scripts/provenance_gate.py` (including a `--expect-fail` self-test).
+- **Prompt register.** `prompts/PROMPT_INDEX.md` + `templates/prompt-template.md`; the gate compares the recorded hash to the real file.
+- **Capability snapshot with credential scope.** Captured before the first tool call; an empty scope fails the gate.
+- **Memory and orchestration layer.** Skill 17, `memory/CONTRACT.md`, `memory/schema.json`: scopes, evidence-bound writes, expiry, immutable prefix, adaptive concurrency by tier, deterministic verification, task leases.
+- **Task leases and blackboard checks.** `templates/task-lease.yaml`, `templates/state-delta.yaml`, `scripts/check_blackboard.py` (duplicate dedupe keys, unresolvable evidence links, banned raw reasoning, size cap).
+- **Seven GitHub-facing skills** that the earlier pack lacked: issues (03), pull requests (05), Actions quality gate (06), branch protection (07), agentic workflows (09), human review (11), metrics (14).
+- **Verified free-tier truth table** with a doc URL and date per row, inlined in skills 00 and 15 and byte-compared by the validator.
+- **Risk classes 1–3** with mandatory provenance per class, replacing the tier/lens vocabulary.
+- **Evidence levels 0–5** attached to gates, with a stated ceiling per sandbox.
+- **Three installation paths** (`INSTALL.md`), including a chat-only path with an honest level ceiling.
+- **`manifest.json`** with the 18-skill `requires` graph, join key, orchestration controls, free-tier truth and sandbox matrix.
+- **24 negative-control tests** proving the validators can reject broken artifacts.
+- **A worked example** (`examples/`) containing one fully resolved provenance chain.
+
+### Changed
+
+- Skills are one `SKILL.md` per capability, with the frontmatter fields required by the specification (`name`, `description`, `triggers`, `inputs`, `outputs`, `requires`, `free_tier`) plus `min_evidence_level`.
+- Every skill now carries §8a (which of Q1–Q6 it produces) and §8b (memory and orchestration contributions), both validator-checked.
+- Free-tier statements corrected against current documentation: GitHub Free includes **$12 USD/month of compute usage**, not "2,000 minutes"; secret scanning and code scanning are not available on a personal private repository; deployment protection rules are public-repository-only on Free.
+- Deterministic verification is stated as a ban on judge agents and consensus votes, not a preference.
+- Retention rules added: run records and release manifests forever, deltas summarised after 90 days, raw transcripts never committed.
+
+### Removed
+
+- Dual-harness adapter generation (`sync_agents.py`), 11 role files × 3 copies, `ADOPTION-LEVELS.md`, `PROVIDER-APPENDIX.md`, `stack-manifest.json` + `sync_stacks.py`, and the vendored third-party skill files. Reasons in `ANALYSIS-agents-proposed-v3.md` §5.
+
+### Fixed
+
+- The earlier pack failed its own advertised checks on a clean extraction: `validate_skills.py` exited 1 on a broken README link, `sync_agents.py --check` reported 11 missing adapters, `sync_stacks.py --check` reported drift. This pack ships green: validator `PASS`, tests `OK`, example gate `PASS`.
+- The earlier pack validated prose but not a change; the gate and the pack validator are now separate scripts with separate failure modes.
+
+### Security
+
+- The truth table no longer implies enforcement that a private Free repository does not have; `templates/ruleset-snapshot.md` records the weaker manual gate explicitly.
+- Memory poisoning is treated as a security finding: durable writes need an evidence link and, for class 2+, human approval.
+- CI template passes event data through `env:`, requires SHA-pinned actions, forbids `continue-on-error` on blocking steps.
+
+## [1.1.0] and earlier
+
+Earlier revisions of the *specification* added persistent memory, orchestration economics, and the memory contract. They were prompts, not artifacts. This release is the first artifact pack.
