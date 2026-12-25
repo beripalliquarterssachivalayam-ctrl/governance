@@ -23,10 +23,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-DIGEST = re.compile(r"Artifact digest \\\\(sha256\\\\)\\\\s*\\\\|\\\\s*\\\\x60([0-9a-f]{64})\\\\x60")
-SOURCE = re.compile(r"\\\\x60source_commit\\\\x60[^|]*\\\\|\\\\s*\\\\x60([0-9a-f]{40})\\\\x60")
-TAG_COMMIT = re.compile(r"\\\\x60tag_commit\\\\x60[^|]*\\\\|\\\\s*\\\\x60([0-9a-f]{40})\\\\x60")
-TAG = re.compile(r"^\\\\| Tag \\\\|\\\\s*\\\\x60(v[0-9]+\\\\.[0-9]+\\\\.[0-9]+)\\\\x60", re.MULTILINE)
+DIGEST = re.compile(r"Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60")
+SOURCE = re.compile(r"\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60")
+TAG_COMMIT = re.compile(r"\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60")
+TAG = re.compile(r"^\| Tag \|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60", re.MULTILINE)
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
