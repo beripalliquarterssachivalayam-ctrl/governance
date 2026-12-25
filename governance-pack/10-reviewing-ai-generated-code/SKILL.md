@@ -2,7 +2,7 @@
 name: 10-reviewing-ai-generated-code
 description: "Reviewing AI code: behaviour before style, invented-API and silent-fallback traps, provenance read from records."
 license: MIT
-version: "1.4.0"
+version: "1.5.0"
 triggers:
   - reviewing a diff written by an AI agent
   - an agent's change looks reasonable but does not work

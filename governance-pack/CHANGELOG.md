@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] — 2026-12-25
+
+Production-readiness pass. The pack now ships everything it demands of an adopter, and three new checks make the claims about itself mechanical.
+
+### Added
+
+- **`LICENSE`** (MIT) at the repository root and inside the pack, byte-compared by `validate_pack.py` — a pack whose skills say `license: MIT` and which ships no licence is a claim without an artefact.
+- **`prompts/PROMPT_INDEX.md`** and **`scripts/check_prompt_index.py`**: every prompt file listed, every listed hash equal to the real one. The register was required by skill 16 and by the self-audit, and did not exist; it now cannot drift, because CI fails when it does.
+- **`scripts/check_prompt_index.py`** ships with two negative controls (unregistered file, stale hash), in line with the rule that a rule without a test that can fail is a suggestion.
+
+### Fixed
+
+- **A committed run record carried the sandbox's absolute path.** Environment detail is not part of the evidence; replaced with "the checkout root only".
+- **The self-audit quoted a stale test count** (24) and a command that no longer reflects what runs. The table now quotes the numbers produced by the commands in this release.
+- **A merged change had no run record** (the evidence correction). Remediated with a record explicitly marked `reconstructed: true` and capped at evidence level 0–1 rather than backdated.
+
+### Changed
+
+- **The pack is installed on this repository**, closing the "not yet installed on itself" item carried since 1.2.0: `AGENTS.md`, `GOVERNANCE.md`, `SCOPE.md`, `.github/pull_request_template.md`, `.github/review-checklist.md`, `docs/status/`, `docs/releases/`. `GOVERNANCE.md` records the two deliberate deviations (merge commits instead of squash, head branch kept) so they are decisions rather than folklore.
+
 ## [1.4.0] — 2026-12-25
 
 Three disciplines the pack was asserting but not enforcing, each landed where the behaviour lives rather than in a fifth document.

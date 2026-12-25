@@ -33,14 +33,18 @@ Run before emitting this pack. Every "yes" below points at a file or a command t
 
 ## Verification actually run for this pack
 
+Every row was run in the session that wrote this table (2026-12-25, at v1.5.0). A previous run is not evidence, so the counts are the ones these commands produced, not the ones an earlier version printed.
+
 | Command | Result |
 |---|---|
-| `python3 scripts/validate_pack.py --root governance-pack` | `PASS: pack is complete and internally consistent` (18 skills, 3 truth-table copies compared) |
-| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 24 tests … OK` |
-| `python3 scripts/provenance_gate.py --root governance-pack/examples --pr 1 --commit-sha a37d31f…` | `PASS: provenance chain resolves for this change` |
-| `python3 scripts/check_blackboard.py --root governance-pack/examples` | `PASS: blackboard deltas resolve and no duplicate leases are active` |
+| `python3 governance-pack/scripts/validate_pack.py --root governance-pack` | `PASS: pack is complete and internally consistent` — notes: 18 skills, 3 truth-table copies, 2 licence copies |
+| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 35 tests … OK` |
+| `python3 governance-pack/scripts/check_prompt_index.py --root .` | `PASS: every prompt file is registered and every registered hash matches` — 4 rows |
+| `python3 governance-pack/scripts/provenance_gate.py --root governance-pack/examples --pr 1 --commit-sha a37d31f…` | `PASS: provenance chain resolves for this change` |
+| `python3 governance-pack/scripts/check_blackboard.py --root governance-pack/examples` | `PASS: blackboard deltas resolve and no duplicate leases are active` |
 | deliberate break: one character changed in `examples/prompts/2026-12/impl-0001.md` | gate fails with `Q3 broken: prompt_hash … != actual …` — the gate can fail |
-| `python3 scripts/provenance_gate.py --root . --pr 0 --commit-sha deadbeef --expect-fail` | `PASS: the gate correctly reported a failure (self-test)` |
+| `python3 governance-pack/scripts/provenance_gate.py --root governance-pack/examples --pr 0 --commit-sha deadbeef --expect-fail` | `PASS: the gate correctly reported a failure (self-test)` |
+| `python3 governance-pack/scripts/provenance_gate.py --root . --pr 4 --commit-sha 835a5bf` | `PASS` — a merged change that had no record now resolves, at evidence level 0–1 (reconstructed) |
 
 ## Known weaknesses (not hidden)
 
@@ -50,3 +54,6 @@ Run before emitting this pack. Every "yes" below points at a file or a command t
 4. **Chat-only sessions cannot reach level 3.** The pack caps and labels them instead of pretending otherwise.
 5. **The free-tier table ages.** It carries a verification date and a 180-day re-verify; a stale table is still better than an unstated assumption, but it is not current.
 6. **This pack has not been run on a real project end to end** in this session. Its scripts and example chain pass; its social claims (that teams will follow it) are untested.
+7. **There is one human, so there is no second reviewer.** Class-3 approvals here are a recorded owner grant, not a second opinion. `GOVERNANCE.md` §5 says so; nothing in the pack can fix it.
+8. **`delete_branch_on_merge` is off in this repository** while skill 04 recommends deleting head branches. The deviation is deliberate — the branch is an agent session's workspace — and recorded in `GOVERNANCE.md` §5 rather than left as a silent inconsistency.
+9. **The licence duplicated in two files is duplication.** It is byte-compared by the validator, which is the same trade the truth table makes: duplication with a drift check beats a missing artefact.

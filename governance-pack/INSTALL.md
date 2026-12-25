@@ -24,7 +24,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    ```bash
    git switch -c chore/install-governance-pack
    cp -r /path/to/governance-pack ./governance-pack
-   git add governance-pack && git commit -m "chore: install governance pack v1.4.0"
+   git add governance-pack && git commit -m "chore: install governance pack v1.5.0"
    ```
    *Success:* the directory is committed and `git status` is clean.
 

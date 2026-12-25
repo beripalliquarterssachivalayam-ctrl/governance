@@ -63,6 +63,9 @@ jobs:
       - name: this repository's blackboard
         run: python3 governance-pack/scripts/check_blackboard.py --root .
 
+      - name: prompt register matches the prompt files
+        run: python3 governance-pack/scripts/check_prompt_index.py --root .
+
       - name: evidence summary
         if: always()
         run: |

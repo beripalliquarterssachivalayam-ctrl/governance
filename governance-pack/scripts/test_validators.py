@@ -20,6 +20,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import check_blackboard  # noqa: E402
+import check_prompt_index  # noqa: E402
 import provenance_gate  # noqa: E402
 import validate_pack  # noqa: E402
 
@@ -421,6 +422,38 @@ class TestWholePack(unittest.TestCase):
             (copy / "scripts" / "untested_rule.py").write_text("print('rule')\n", encoding="utf-8")
             errors, _ = validate_pack.validate(copy)
         self.assertTrue(any("untested_rule.py is not imported by the test suite" in e for e in errors), errors)
+
+    def test_missing_licence_is_reported(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            (copy / "LICENSE").unlink()
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("LICENSE is missing from the pack" in e for e in errors), errors)
+
+    def test_prompt_index_catches_an_unregistered_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prompts").mkdir()
+            (root / "prompts" / "PROMPT_INDEX.md").write_text(
+                "# register\n\n| hash | path |\n|---|---|\n", encoding="utf-8")
+            prompt = root / "prompts" / "p.md"
+            prompt.write_text("# prompt\n", encoding="utf-8")
+            errors, _ = check_prompt_index.check(root)
+        self.assertTrue(any("is not in the prompt register" in e for e in errors), errors)
+
+    def test_prompt_index_catches_a_stale_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prompts").mkdir()
+            prompt = root / "prompts" / "p.md"
+            prompt.write_text("# prompt\n", encoding="utf-8")
+            (root / "prompts" / "PROMPT_INDEX.md").write_text(
+                "# register\n\n| hash | path |\n|---|---|\n| `" + "0" * 64 + "` | `prompts/p.md` |\n",
+                encoding="utf-8")
+            errors, _ = check_prompt_index.check(root)
+        self.assertTrue(any("!= actual" in e for e in errors), errors)
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
