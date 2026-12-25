@@ -81,7 +81,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    python3 governance-pack/scripts/check_release_manifest.py --root .       # each release digest reproduces from its tag
    python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>   # once a PR exists
    ```
-   Wire the first four into CI (`.github/workflows/ci.yml`): a check a human has to remember is a check that stops happening.
+   Wire every applicable check into CI (`.github/workflows/ci.yml`), including the provenance gate and release-manifest check. For release verification, the checkout must fetch full history and all tags; a missing tag is a hard failure. The provenance gate must run with the PR number and head SHA once the PR exists. Keep the clean-room trial separate: it verifies the copy/install path, not the release or PR provenance chain.
 
 6. **Do the first real change through the gates.** Pick something small but real, class 1 or 2: an issue from the task form, a branch, a run record, a PR with the evidence block, a review, a merge, and — if it is a release — a manifest. The first change is the training run; do not skip it because it is small.
 
