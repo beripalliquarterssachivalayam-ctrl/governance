@@ -100,7 +100,7 @@ python3 governance-pack/scripts/provenance_gate.py --root . --pr 0 --commit-sha 
 
 ## Wiring into CI
 
-`templates/ci-quality-gate.yml` runs the unit tests and config validation in the fast job, `provenance_gate.py` plus `check_prompt_index.py` in the provenance job, and `validate_pack.py`, `check_blackboard.py` and `check_doc_paths.py` in the orchestration job. This repository's own workflow additionally runs `check_release_manifest.py` — strict on pushes to `main`, `--allow-pending-tags` on pull requests. The provenance job passes event data through `env:` and quotes it — never interpolate `${{ github.event.* }}` into a `run:` block, or issue titles become shell input.
+`templates/ci-quality-gate.yml` runs the unit tests and config validation in the fast job, `provenance_gate.py` plus `check_prompt_index.py` in the provenance job, and `validate_pack.py`, `check_blackboard.py` and `check_doc_paths.py` in the orchestration job. This repository's own workflow additionally runs `check_release_manifest.py` — strict on pushes to `main`, `--allow-pending-tags` on pull requests. The provenance job passes event data through `env:` and quotes it — never interpolate `${{ github.event.* }}` into a `run:` block, or issue titles become shell input. Release PRs use a two-stage binding: the tag may be pending before merge; after the tag is created, a docs-only commit must add its exact `tag_commit` SHA. Push validation is strict.
 
 ## Extending
 
