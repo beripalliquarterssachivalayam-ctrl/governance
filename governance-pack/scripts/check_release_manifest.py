@@ -143,10 +143,10 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token; additional versions are ambiguous")
         tag_value_match = re.fullmatch(r"`(v[0-9]+\.[0-9]+\.[0-9]+)`(?:\s+[^`]*)?", tag_name) if tag_name else None
         tag_version = tag_value_match.group(1) if tag_value_match else ""
-        if tag_name and not tag_value_match:
-            errors.append(f"{manifest.name}: Tag value must begin with one backticked version and may contain plain explanatory text only")
+        if tag_name and (not tag_value_match or len(VERSION_TOKEN.findall(tag_name)) != 1):
+            errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token")
         if tag_version and tag_version != manifest.stem:
-            errors.append(f"{manifest.name}: Tag row names {tag_version}; manifest filename is {manifest.stem}")
+            errors.append(f"{manifest.name}: Tag row names {tag_version}, but the file is {manifest.stem}")
         if tag_binding != "PENDING" and tag_binding and not SHA40.fullmatch(tag_binding):
             errors.append(f"{manifest.name}: tag_commit must be a full 40-character lowercase SHA or literal PENDING")
 
