@@ -205,3 +205,14 @@
 | Transcripts, screenshots, full third-party documents | never committed | commit the hash and the reference instead | privacy, size, licence |
 
 Owner of this policy: @beripalliquarterssachivalayam-ctrl · Last reviewed: 2026-12-25
+
+### 2026-12-26 — PR #11 release identity correction (current review session)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | stale PR #11 success claim | inspect run `51851255389` on head `b5e2d674…` | **FAIL** — 77 tests, 9 failures; later commits are not covered by this result | Actions run `51851255389` |
+| 2026-12-26 | release checker/parser revisions | GitHub file/commit APIs | committed to PR branch; runtime validation **pending** | PR #11 |
+| 2026-12-26 | tag-event lifecycle | inspect workflow and checker source | intermediate mode committed; integration test **pending** | PR #11 |
+| 2026-12-26 | external independent review | reviewer/runtime availability | **PENDING** — no independent review performed | `docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md` |
+
+Corrections: the previous run record and blackboard delta cited a 71-test green result on an older head. That result is superseded for the present patch set and must not be used as evidence of this head. The current code remains unverified until Actions completes on the exact head.
