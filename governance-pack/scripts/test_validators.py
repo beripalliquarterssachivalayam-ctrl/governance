@@ -506,7 +506,7 @@ class TestWholePack(unittest.TestCase):
             git = lambda *a: subprocess.run(
                 ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
                 capture_output=True, text=True, check=True).stdout.strip()
-            (root / "docs" / "later.md").write_text("later docs only\\n", encoding="utf-8")
+            (root / "docs" / "later.md").write_text("later docs only\n", encoding="utf-8")
             git("add", "-A")
             git("commit", "-qm", "docs-only descendant")
             git("tag", "-f", "v1.0.0")
@@ -522,7 +522,7 @@ class TestWholePack(unittest.TestCase):
             git("checkout", "--orphan", "other-history")
             git("rm", "-rf", ".")
             (root / "governance-pack").mkdir()
-            (root / "governance-pack" / "a.md").write_text("a\\n", encoding="utf-8")
+            (root / "governance-pack" / "a.md").write_text("a\n", encoding="utf-8")
             git("add", "-A")
             git("commit", "-qm", "unrelated history with identical subtree")
             git("tag", "-f", "v1.0.0")
@@ -544,7 +544,7 @@ class TestWholePack(unittest.TestCase):
             manifest = root / "docs" / "releases" / "v1.0.0.md"
             text = manifest.read_text(encoding="utf-8")
             tag_row = next(line for line in text.splitlines() if "`tag_commit`" in line)
-            manifest.write_text(text + tag_row + "\\n", encoding="utf-8")
+            manifest.write_text(text + tag_row + "\n", encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("at most one tag_commit row" in e for e in errors), errors)
 
@@ -553,7 +553,7 @@ class TestWholePack(unittest.TestCase):
             root = self._release_repo(tmp, tag="v1.0.0")
             manifest = root / "docs" / "releases" / "v1.0.0.md"
             text = manifest.read_text(encoding="utf-8")
-            text += "| `tag_commit` (duplicate malformed row) | not-a-sha |\\n"
+            text += "| `tag_commit` (duplicate malformed row) | not-a-sha |\n"
             manifest.write_text(text, encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("tag_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
@@ -563,7 +563,7 @@ class TestWholePack(unittest.TestCase):
             root = self._release_repo(tmp, tag="v1.0.0")
             manifest = root / "docs" / "releases" / "v1.0.0.md"
             text = manifest.read_text(encoding="utf-8")
-            text += "| `source_commit` (duplicate malformed row) | shortsha |\\n"
+            text += "| `source_commit` (duplicate malformed row) | shortsha |\n"
             manifest.write_text(text, encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("source_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
