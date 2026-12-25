@@ -21,9 +21,15 @@ python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v
 # 3. See a fully resolved provenance chain in miniature
 python3 governance-pack/scripts/provenance_gate.py --root governance-pack/examples --pr 1 \
   --commit-sha a37d31f956abd28ce3803eccd11ab79cdd7fb68e
+
+# 4. Validate paths, prompt index, blackboard and release references in a full clone
+python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
+python3 governance-pack/scripts/check_prompt_index.py --root .
+python3 governance-pack/scripts/check_blackboard.py --root .
+python3 governance-pack/scripts/check_release_manifest.py --root .
 ```
 
-All three should end in `PASS` / `OK`. If one fails, the pack — not your project — is wrong.
+All commands should end in `PASS` / `OK`. The full-clone checks need repository files and Git history/tags; CI fetches full history and tags. A missing release tag is a failure, not a skipped check.
 
 Then read `00-governance-kernel/SKILL.md`, and follow `INSTALL.md` for your situation.
 
@@ -67,7 +73,8 @@ governance-pack/
 │                                     # release manifest, prompt register, checklist
 ├── memory/                           # memory contract, policy, JSON schema
 ├── scripts/                          # validate_pack.py · provenance_gate.py · check_blackboard.py
-│                                     # + negative-control tests
+│                                     # check_doc_paths.py · check_prompt_index.py · check_release_manifest.py
+│                                     # + test_validators.py (negative-control suite)
 └── examples/                         # one merged change, every artifact, gates passing
 ```
 
@@ -92,4 +99,4 @@ The earlier draft of this specification claimed "2,000 Actions minutes/month" on
 
 ## 7. Licence and reuse
 
-MIT — `LICENSE` at the repository root and `governance-pack/LICENSE`, byte-compared by the validator so the two copies cannot drift. Copy the artifacts into your repository, edit the placeholders, keep the rules you can enforce, and delete what you cannot maintain. A rule nobody follows is worse than no rule, because it teaches readers to ignore the file.
+MIT — `LICENSE` at the repository root and `governance-pack/LICENSE`, byte-compared by the validator so the two copies cannot drift. Copy the artifacts into your repo, edit the placeholders, keep the rules you can enforce, and delete what you cannot maintain. A rule nobody follows is worse than no rule, because it teaches readers to ignore the file.
