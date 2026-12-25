@@ -40,7 +40,7 @@ Use it for every change. Use its conflict rules when integration starts to hurt.
 | B2 | How is a branch named? | `task/<issue-number>-<short-slug>` | implementer | branch name matches the issue it closes |
 | B3 | What is the maximum branch lifetime? | 2 working days, or 400 changed lines, whichever comes first | Owner | PR opened as draft on day 1; a stale branch is a review finding |
 | B4 | Who may own a branch? | exactly one human or one agent, recorded in a task lease | Owner | `docs/blackboard/leases/LEASE-<task>.yaml` |
-| B5 | How do changes land? | squash merge, one commit per PR, head branch auto-deleted | Owner | repository merge settings |
+| B5 | How do changes land? | merge commits by default; squash only if you accept that the provenance chain closes at the pull request instead of on `main` (see skill 16 and the reasoning in step 5) | Owner | repository merge settings, recorded in `GOVERNANCE.md` |
 | B6 | What if a merge queue is unavailable? | serialized merge: one PR merged at a time by the Owner, in a stated order | Owner | merge order recorded in the PR or the daily note |
 
 ## 4. Procedure
@@ -60,8 +60,8 @@ Use it for every change. Use its conflict rules when integration starts to hurt.
    *Plain language:* you are keeping your work on top of the latest shared state so surprises arrive early and small.
    *Check:* `git log --oneline main..HEAD` shows only your commits; `git merge-base --is-ancestor main HEAD` exits 0.
 
-5. **Merge only when the gate passes.** Squash merge, delete the head branch, and record the resulting SHA. If the PR contains more than one logical change, split it before merging (skill 05).
-   *Check:* `git log --oneline -1 main` shows a squash commit whose message references the issue; `gh pr view --json mergeCommit` shows the same SHA.
+5. **Merge only when the gate passes.** Use a **merge commit** if your records are joined by commit ancestry: squash and rebase discard or rewrite the commits a run record cites, so the provenance gate would fail on `main` exactly where an auditor looks. Delete the head branch, and record the resulting SHA. If the PR contains more than one logical change, split it before merging (skill 05).
+   *Check:* `git log --oneline -1 main` shows a commit whose message references the issue; `gh pr view --json mergeCommit` shows the same SHA; if you join by ancestry, `git merge-base --is-ancestor <record commit_sha> main` exits 0.
 
 6. **Release the lease in the same commit path as the merge.** Either mark `released_at` and `reason: completed`, or, if abandoning, `reason: verified-failure` with the failing check.
    *Check:* no lease file older than 24 hours remains without a `released_at` or an `expires_at` in the future.
@@ -71,7 +71,7 @@ Use it for every change. Use its conflict rules when integration starts to hurt.
 
 ## 5. GitHub mechanics
 
-- **Merge settings:** allow squash merge only; disable merge commits and rebase merges (one change, one SHA); enable auto-delete of head branches. Rationale: the join key stays unambiguous.
+- **Merge settings:** allow merge commits if run records are joined by commit ancestry; disable rebase merges either way (they rewrite every cited SHA). Squash is safe only when the chain is allowed to close at the pull request. Enable auto-delete of head branches. Rationale: an attribution rule that stops resolving on `main` is worse than a busier history.
 - **Merge queue:** availability depends on plan and repository type — verify in *Settings → General → Pull Requests* before relying on it. If present, require it on `main`; it re-tests each PR against post-merge trunk automatically. If absent, use the serialized rule in step 7 and record it in `GOVERNANCE.md`.
 - **Branch naming convention:** `task/<issue>-<slug>` for work, `fix/<issue>-<slug>` for defects, `hotfix/<incident>` only during containment. Never `main2`, `backup`, `tmp`, or a person's name.
 - **Stale branch triage:** anything with no commits for 3 working days is either closed or split into smaller issues. The record of the decision goes in the PR, not in a chat.
@@ -105,7 +105,8 @@ Named human who accepts residual risk: the **Owner**.
 | Zombie branch | a branch older than a week keeps conflicting | 3-day stale triage; branch lifetime budget in `GOVERNANCE.md` |
 | Duplicate work | two agents produce conflicting patches for one task | lease file per task with a unique dedupe key; CI check for duplicate keys |
 | Merge-train failure | trunk breaks after a "green" merge | require the check run whose `head_sha` equals trunk tip; rebase before merge |
-| Attribution loss | one PR contains five unrelated changes, one SHA | squash-only + the small-PR rule in skill 05 |
+| Attribution lost at merge | records resolve in the PR but not on `main` | merge commits when the join is by ancestry; the post-merge CI run is the proof |
+| Attribution loss | one PR contains five unrelated changes, one SHA | one logical change per PR (skill 05) |
 | Force-push over review | reviewer comments vanish after a force-push | allow force-push only to your own un-reviewed branch; required reviews reset on force-push |
 
 ## 8a. Provenance contributions

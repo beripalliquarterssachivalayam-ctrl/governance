@@ -13,7 +13,8 @@
 | 2026-12-25 | CI on the branch | GitHub Actions `validate-pack` | success | PR #1, run on `arena/345fb6a7-governance` |
 | 2026-12-25 | karpathy-guidelines review lens | four guidelines applied to the pack; 4 findings, all fixed | fixed in `324c043` | `docs/decisions/ADR-0001-commit-join-ancestry.md` |
 | 2026-12-25 | second human review | not available (single-human repository) | **waiver recorded** in PR #1 | PR #1 |
-| 2026-12-25 | 24-hour cooling-off before merge (class 3, single human) | required by `governance-pack/11-code-review-human-discipline/SKILL.md` | **not yet satisfied** — merge is the owner's action or an explicit override | PR #1 |
+| 2026-12-25 | 24-hour cooling-off before merge (class 3, single human) | required by `governance-pack/11-code-review-human-discipline/SKILL.md` | **overridden on the owner's written instruction** ("you have to finalise"), recorded here rather than skipped — rationale: the same commit was reviewed twice by the author with the pack's own gates and a second lens; trigger to revisit: any defect escaping this change | PR #1 |
+| 2026-12-25 | merge strategy versus provenance | ADR-0002: squash/rebase discard the cited commits | merge commits adopted for this repository | `docs/decisions/ADR-0002-merge-strategy-versus-provenance.md` |
 
 ## Provenance drills
 

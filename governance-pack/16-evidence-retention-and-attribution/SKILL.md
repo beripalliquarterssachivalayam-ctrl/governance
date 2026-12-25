@@ -76,6 +76,7 @@ Use it when creating the first run record, before every release, when switching 
 ## 5. GitHub mechanics
 
 - **Run record location and name:** `docs/agent-runs/RUN-<yyyy-mm-dd>-<short-id>.md`. The short id appears in the PR body so the join is one grep away.
+- **The chain must still resolve after merge.** A squash or rebase merge discards or rewrites the commits a record cites, so the record resolves inside the pull request and nowhere else — and `main` is where an auditor looks. If you join by ancestry, land with merge commits; if you prefer squash, write the trade-off in `GOVERNANCE.md` and accept that the chain closes at the pull request. Reasoning: `docs/decisions/ADR-0002` in any repository that adopted this pack, or skill 04 step 5.
 - **Prompt register:** `prompts/PROMPT_INDEX.md` columns: `hash | path | version | purpose | created | supersedes`.
 - **Release manifest:** `docs/releases/v<semver>.md`, committed before the tag is pushed; the tag message references the manifest path.
 - **Actions logs are supporting evidence.** They are prunable, expire, and disappear with the repository. The committed record is primary; if a workflow is the only place a command ran, the workflow must write the result into a committed file.

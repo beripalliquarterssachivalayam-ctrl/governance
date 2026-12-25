@@ -60,7 +60,7 @@ Use it when creating a repository, adopting one, or when an agent had to be told
 4. **Copy the immutable prefix artifacts.** `docs/prefix/SYSTEM_CHARTER.md`, `docs/prefix/TOOL_SCHEMA.json`, `docs/prefix/PROBLEM_SPEC.md` from `templates/`. These are the tokens an orchestrator places at the front of every agent context and never rewrites (skill 17).
    *Check:* `python3 -m json.tool docs/prefix/TOOL_SCHEMA.json > /dev/null && echo "PASS: valid JSON"`.
 
-5. **Set the repository settings that matter.** Default branch `main`; squash merge allowed; auto-delete head branches; Actions default token permissions read-only; allow Actions to create and approve pull requests **off**; Dependabot alerts on; secret scanning on where the plan provides it.
+5. **Set the repository settings that matter.** Default branch `main`; merge commits allowed, squash only if you accept that the provenance chain closes at the pull request (skill 16); auto-delete head branches; Actions default token permissions read-only; allow Actions to create and approve pull requests **off**; Dependabot alerts on; secret scanning on where the plan provides it.
    *Plain language:* these are the switches that stop an agent from merging its own work. Success is every switch matching the list.
    *Check:* screenshot or record the settings page in `docs/evidence/INDEX.md` with the date (an evidence entry, not a claim).
 
@@ -100,7 +100,7 @@ Use it when creating a repository, adopting one, or when an agent had to be told
 └── src/ or the project's own layout
 ```
 
-Settings that matter, and why: default branch protection (skill 07), squash-only merging (keeps one change per commit and one commit per SHA for the join), auto-delete of head branches (prevents zombie branches), read-only default `GITHUB_TOKEN` (limits blast radius), Actions forbidden from approving PRs (blocks self-approval), Dependabot alerts (free on all plans).
+Settings that matter, and why: default branch protection (skill 07), a merge strategy that keeps the join resolvable on `main` (merge commits if you join by ancestry; squash and rebase discard the cited SHAs), auto-delete of head branches (prevents zombie branches), read-only default `GITHUB_TOKEN` (limits blast radius), Actions forbidden from approving PRs (blocks self-approval), Dependabot alerts (free on all plans).
 
 ## 6. Verification
 
