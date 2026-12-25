@@ -532,6 +532,21 @@ class TestWholePack(unittest.TestCase):
         self.assertTrue(any("tag_commit" in e for e in errors), errors)
         self.assertTrue(any("not an ancestor" in e for e in errors), errors)
 
+    def test_git_tag_lookup_failure_is_not_misreported_as_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            original_git = check_release_manifest._git
+
+            def fail_tag_lookup(git_root, *args):
+                if args and args[0] == "show-ref":
+                    return 127, ""
+                return original_git(git_root, *args)
+
+            with mock.patch("check_release_manifest._git", side_effect=fail_tag_lookup):
+                errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertTrue(any("Git could not determine" in e for e in errors), errors)
+        self.assertFalse(any(n.startswith("PENDING:") for n in notes), notes)
+
     def test_pending_tag_note_does_not_claim_tag_was_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag=None)
