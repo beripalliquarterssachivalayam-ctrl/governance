@@ -9,6 +9,7 @@ name: validate-pack
 on:
   push:
     branches: [main, "arena/**"]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -80,11 +81,17 @@ jobs:
       - name: release digests reproduce from their tags
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          # A manifest written in a PR precedes its tag by construction, so PR runs may report
-          # PENDING; a push to main must verify against a tag that exists (fetch-depth: 0 above).
+          # PRs may verify source trees while a future tag is absent. A tag push is an
+          # intermediate gate: it verifies the actual tag target and tree, but the manifest
+          # cannot yet contain that target SHA because the target commit already exists.
+          # The subsequent docs-only main push binds tag_commit and runs strict verification.
           if [ "$EVENT_NAME" = "pull_request" ]; then
             python3 governance-pack/scripts/check_release_manifest.py --root . --allow-pending-tags
+          elif [ "$REF_TYPE" = "tag" ]; then
+            python3 governance-pack/scripts/check_release_manifest.py --root . --allow-tag-event "$REF_NAME"
           else
             python3 governance-pack/scripts/check_release_manifest.py --root .
           fi
