@@ -16,17 +16,19 @@ PR #9 had implemented parts of exact tag identity on a parallel v1.6.2 branch, b
 
 1. Every release manifest has exactly one valid 64-character SHA-256 digest row, exactly one full 40-character `source_commit` row, and exactly one semver Tag row whose version matches the manifest filename.
 2. Identity-label rows are counted before accepting parsed values. Duplicate or malformed rows fail; a later well-formed row cannot hide an earlier malformed duplicate.
-3. Before the tag exists, a release PR may omit the `tag_commit` binding and use `--allow-pending-tags`. The result must be `PASS-WITH-PENDING` and must explicitly say the tag target and tagged-tree checks are still pending. It must not say the tag was checked.
-4. Once a tag exists, a full 40-character `tag_commit` row is mandatory, including when the caller supplied `--allow-pending-tags`. Its value must exactly equal `git rev-parse refs/tags/<tag>^{commit}`.
+3. Before the tag exists, a release PR must contain one explicit `tag_commit` row with literal `PENDING`; `--allow-pending-tags` may report only `PASS-WITH-PENDING` after checking the source commit and source-tree digest. It must say the tag target and tagged-tree checks remain unverified.
+4. Once a tag exists, ordinary strict validation requires a full 40-character `tag_commit` row equal to `git rev-parse refs/tags/<tag>^{commit}`. The one explicitly named `--allow-tag-event <tag>` mode is permitted only for the exact tag-push event while the manifest still says `PENDING`; it validates the actual tag target, tagged-tree digest, and source ancestry, and reports `PASS-TAG-EVENT`, never final release verification.
 5. When the tag exists, CI verifies all three release identity legs: the declared digest at `source_commit`, the same digest at the tagged tree, and `source_commit` as an ancestor of the tag target.
 6. Git command failures and timeouts fail closed as validation errors; they do not produce a traceback or success-shaped output.
 7. Published tags are never moved to make a check pass. Existing release manifests are bound to the exact tag targets currently returned by GitHub. No tag is created or changed by this PR.
 
 ## Two-stage release procedure
 
-**Phase A — release PR:** prepare the manifest with its full source SHA and digest; leave `tag_commit` as `PENDING`. Pull-request CI may report only `PASS-WITH-PENDING` while that release tag does not exist.
+**Phase A — release PR:** prepare the manifest with its full source SHA and digest and an explicit `tag_commit = PENDING` row. Pull-request CI may report only `PASS-WITH-PENDING` while that release tag does not exist.
 
-**Phase B — after merge:** create the tag at the intended release commit. Immediately add its exact 40-character target SHA to the manifest in a docs-only follow-up commit. Strict push CI must then pass. If the tag exists but the exact binding is absent, malformed or different, validation fails.
+**Phase B — tag event:** after the PR is merged, create the tag at the intended release commit. The `v*` tag-push workflow runs `--allow-tag-event <tag>`; it requires a matching manifest, confirms that the tag resolves to a commit, reproduces the declared digest from the tagged tree, and proves source ancestry. It reports `PASS-TAG-EVENT`, which is explicitly intermediate and not complete release binding.
+
+**Phase C — binding push:** replace `PENDING` with the exact 40-character tag target SHA in a docs-only commit on `main`. The normal strict push workflow must pass with no pending exception. A missing or mismatched binding then fails. No published tag is moved to satisfy CI.
 
 This sequence avoids trying to put a merge commit's SHA inside a file that must be committed before that merge commit exists.
 
@@ -41,7 +43,8 @@ This sequence avoids trying to put a merge commit's SHA inside a file that must 
 | Tag moved to unrelated history with identical pack tree | exact target mismatch and source ancestry failure |
 | Tag tree differs from declared artifact | tagged-tree digest mismatch |
 | Source tree differs from declared artifact | source-tree digest mismatch |
-| Tag absent during release PR | explicit `PENDING` only after Git's missing-ref exit code 1; not a verified result |
+| Tag absent during release PR | explicit `PENDING` only after Git's missing-ref exit code 1; source-only `PASS-WITH-PENDING` |
+| Tag just pushed, binding still pending | exact tag-event mode verifies resolved target, tagged digest and ancestry; `PASS-TAG-EVENT` only |
 | Tag exists but manifest omits its target | hard failure, even in pending mode |
 | Git invocation unavailable, times out, or returns an unexpected tag-lookup error | fail-closed error; only missing-ref exit 1 may be pending |
 
@@ -58,7 +61,7 @@ This sequence avoids trying to put a merge commit's SHA inside a file that must 
 
 - A manifest now identifies the full source commit, exact release tag target, and content digest as separate values.
 - The checker proves identity and consistency; it does not prove that the artifact contents are correct or safe.
-- The pre-tag PR window remains deliberate. It cannot prove the future tag target until the tag exists; strict push CI is the post-tag gate.
+- The pre-tag PR window is source-only by design. Tag-event CI verifies the concrete tag and tagged tree; the following strict `main` push closes the lifecycle by checking the committed exact tag target.
 - Git tags are mutable refs. The exact `tag_commit` makes a move detectable on the next verification, but it does not itself prevent a user with direct write permission from moving a tag.
 - This repository is private on GitHub Free and repository rulesets return HTTP 403. CI is not a server-enforced protection against direct writes. The limitation and compensating controls remain in `GOVERNANCE.md` and `docs/evidence/ruleset-snapshot.md`.
 - No second human or independent model is available in this review environment. The accompanying challenge record is a same-model adversarial pass, not independent approval.
