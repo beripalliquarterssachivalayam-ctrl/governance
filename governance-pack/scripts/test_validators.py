@@ -524,6 +524,44 @@ class TestWholePack(unittest.TestCase):
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("does not reproduce from tag" in e for e in errors), errors)
 
+    def test_release_tag_must_point_to_a_merge_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+            self.assertEqual(errors, [], msg="valid release tag should pass")
+            # Add a docs-only commit after the tag, then move the tag to it. The subtree digest
+            # remains identical, but ADR-0004 requires the release tag to identify the merge commit.
+            git = lambda *a: subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                capture_output=True, text=True, check=True).stdout.strip()
+            (root / "docs").mkdir(exist_ok=True)
+            (root / "docs" / "later.md").write_text("docs only\\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-qm", "docs only")
+            git("tag", "-f", "v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+            self.assertTrue(any("tagged commit is not the source commit or its descendant" in e
+                                for e in errors), errors)
+
+    def test_source_commit_must_be_an_ancestor_of_release_tag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            # Create a diverging commit with the same pack contents and move the tag to it.
+            git = lambda *a: subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                capture_output=True, text=True, check=True).stdout.strip()
+            tag_commit = git("rev-parse", "v1.0.0")
+            git("checkout", "--orphan", "other-history")
+            git("rm", "-rf", ".")
+            (root / "governance-pack").mkdir()
+            (root / "governance-pack" / "a.md").write_text("a\\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-qm", "unrelated tree with same subtree")
+            git("tag", "-f", "v1.0.0")
+            errors, _ = check_release_manifest.check(root)
+            self.assertTrue(any("tagged commit is not the source commit or its descendant" in e
+                                for e in errors), errors)
+
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)
