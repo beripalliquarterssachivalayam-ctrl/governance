@@ -210,7 +210,7 @@ Owner of this policy: @beripalliquarterssachivalayam-ctrl · Last reviewed: 2026
 
 | Date | What | Command / check | Result | Link |
 |---|---|---|---|---|
-| 2026-12-26 | stale PR #11 success claim | inspect run `51851255389` on head `b5e2d674…` | **FAIL** — 77 tests, 9 failures; later commits are not covered by this result | Actions run `51851255389` |
+| 2026-12-26 | latest PR #11 CI result | inspect run `51854257582` on exact head `67c8bdcb…` | **FAIL** — 79 tests, 13 failures; output contains Tag-cell message absent from checker blob at exact head; reproducibility hold | Actions run `51854257582` |
 | 2026-12-26 | release checker/parser revisions | GitHub file/commit APIs | committed to PR branch; runtime validation **pending** | PR #11 |
 | 2026-12-26 | tag-event lifecycle | inspect workflow and checker source | intermediate mode committed; integration test **pending** | PR #11 |
 | 2026-12-26 | external independent review | reviewer/runtime availability | **PENDING** — no independent review performed | `docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md` |
