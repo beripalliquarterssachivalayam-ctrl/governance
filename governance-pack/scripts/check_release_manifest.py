@@ -139,12 +139,11 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             errors.append(f"{manifest.name}: Artifact digest must be exactly 64 lowercase hexadecimal characters")
         if source_sha and not SHA40.fullmatch(source_sha):
             errors.append(f"{manifest.name}: source_commit must be a full 40-character lowercase hexadecimal SHA")
-        if tag_name and (not tag_name.startswith("`") or len(VERSION_TOKEN.findall(tag_name)) != 1):
-            errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token; additional versions are ambiguous")
-        tag_value_match = re.match(r"^`(v[0-9]+\.[0-9]+\.[0-9]+)`(?:\s+.*)?$", tag_name) if tag_name else None
-        tag_version = tag_value_match.group(1) if tag_value_match else ""
-        if tag_name and (not tag_value_match or len(VERSION_TOKEN.findall(tag_name)) != 1):
-            errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token")
+        # The documented grammar permits one backticked version followed by plain explanatory text.
+        tag_match = re.match(r"^`(v[0-9]+\\.[0-9]+\\.[0-9]+)`(?:\\s+[^`]*?)?$", tag_name) if tag_name else None
+        tag_version = tag_match.group(1) if tag_match else ""
+        if tag_name and (not tag_match or len(VERSION_TOKEN.findall(tag_name)) != 1):
+            errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token and optional plain note")
         if tag_version and tag_version != manifest.stem:
             errors.append(f"{manifest.name}: Tag row names {tag_version}, but the file is {manifest.stem}")
         if tag_binding != "PENDING" and tag_binding and not SHA40.fullmatch(tag_binding):
