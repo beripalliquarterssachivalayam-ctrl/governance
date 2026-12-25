@@ -506,6 +506,13 @@ class TestWholePack(unittest.TestCase):
             errors, _ = check_release_manifest.check(root)
         self.assertEqual(errors, [], msg="\n".join(errors))
 
+    def test_missing_release_tag_is_a_failure_not_a_skipped_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            errors, notes = check_release_manifest.check(root)
+        self.assertTrue(any("tag v1.0.0 is missing" in e for e in errors), errors)
+        self.assertFalse(any("tag check skipped" in n for n in notes), notes)
+
     def test_release_manifest_that_does_not_reproduce_from_the_tag_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
