@@ -23,10 +23,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-DIGEST = re.compile(r"Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60")
-SOURCE = re.compile(r"\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60")
-TAG_COMMIT = re.compile(r"\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60")
-TAG = re.compile(r"^\| Tag \|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60", re.MULTILINE)
+DIGEST = re.compile(r"^\|\s*Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60\s*\|$", re.MULTILINE)
+SOURCE = re.compile(r"^\|\s*\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
+TAG_COMMIT = re.compile(r"^\|\s*\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
+TAG = re.compile(r"^\|\s*Tag\s*\|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60[^|]*\|\s*$", re.MULTILINE)
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
@@ -57,20 +57,26 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
 
     for manifest in releases:
         text = manifest.read_text(encoding="utf-8")
-        digest = DIGEST.search(text)
-        source = SOURCE.search(text)
-        tag = TAG.search(text)
-        tag_commit_field = TAG_COMMIT.search(text)
+        digest_rows = list(DIGEST.finditer(text))
+        source_rows = list(SOURCE.finditer(text))
+        tag_rows = list(TAG.finditer(text))
+        tag_commit_rows = list(TAG_COMMIT.finditer(text))
 
-        if not digest:
-            errors.append(f"{manifest.name}: no valid 64-character Artifact digest (sha256) field")
+        if len(digest_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one valid 64-character Artifact digest row; found {len(digest_rows)}")
+        if len(source_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one full 40-character source_commit row; found {len(source_rows)}")
+        if len(tag_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one valid Tag row; found {len(tag_rows)}")
+        if len(tag_commit_rows) > 1:
+            errors.append(f"{manifest.name}: expected at most one tag_commit row; found {len(tag_commit_rows)}")
+        if len(digest_rows) != 1 or len(source_rows) != 1 or len(tag_rows) != 1 or len(tag_commit_rows) > 1:
             continue
-        if not source:
-            errors.append(f"{manifest.name}: source_commit must be a full 40-character commit SHA")
-            continue
-        if not tag:
-            errors.append(f"{manifest.name}: no valid Tag row naming a semver release")
-            continue
+
+        digest = digest_rows[0]
+        source = source_rows[0]
+        tag = tag_rows[0]
+        tag_commit_field = tag_commit_rows[0] if tag_commit_rows else None
         if tag.group(1) != manifest.stem:
             errors.append(f"{manifest.name}: its Tag row names {tag.group(1)} but the file is "
                           f"{manifest.stem}.md; a manifest must describe its own release")
