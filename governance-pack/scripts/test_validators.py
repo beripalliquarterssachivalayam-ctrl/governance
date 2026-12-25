@@ -221,6 +221,32 @@ class TestProvenanceGate(unittest.TestCase):
                 "a37d31f956abd28ce3803eccd11ab79cdd7fb68e")
             self.assertEqual(errors, [])
 
+    def test_conversation_prompt_without_standalone_file_is_explicitly_supported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            record = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+            text = record.read_text(encoding="utf-8")
+            text = text.replace("prompt_path: \"prompts/p.md\"",
+                                "prompt_path: \"ChatGPT conversation request (no standalone prompt file supplied)\"")
+            text = text.replace(hashlib.sha256(b"# prompt\n").hexdigest(),
+                                "not-applicable — no prompt file was supplied for this execution")
+            record.write_text(text, encoding="utf-8")
+            errors, _ = provenance_gate.check_record(record, root, 7,
+                "a37d31f956abd28ce3803eccd11ab79cdd7fb68e")
+            self.assertEqual(errors, [], errors)
+
+    def test_conversation_prompt_rejects_missing_not_applicable_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            record = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+            text = record.read_text(encoding="utf-8")
+            text = text.replace("prompt_path: \"prompts/p.md\"",
+                                "prompt_path: \"ChatGPT conversation request (no standalone prompt file supplied)\"")
+            record.write_text(text, encoding="utf-8")
+            errors, _ = provenance_gate.check_record(record, root, 7, None)
+            self.assertTrue(any("not-applicable hash sentinel" in e for e in errors), errors)
+
+    def test_wrong_prompt_hash_fails(self):
     def test_wrong_prompt_hash_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._repo(tmp, hash_override="0" * 64)
