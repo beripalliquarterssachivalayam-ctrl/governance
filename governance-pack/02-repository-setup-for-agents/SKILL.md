@@ -1,8 +1,8 @@
 ---
 name: 02-repository-setup-for-agents
-description: "Builds the repository an agent can operate: required files, provenance and orchestration folders, settings that matter, and a clean-checkout test that proves a stranger can start."
+description: "Repository setup: the files an agent needs, where provenance and orchestration write, and the clean-checkout test."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - new repository
   - adopting an existing repository

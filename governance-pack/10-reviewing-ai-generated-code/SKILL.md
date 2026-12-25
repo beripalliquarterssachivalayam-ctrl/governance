@@ -1,8 +1,8 @@
 ---
 name: 10-reviewing-ai-generated-code
-description: "Reviews agent-produced changes for the failure mode agents actually have: plausible but wrong. Behaviour before style, a fixed checklist of invented-API and silent-fallback traps, and provenance that must resolve from records rather than the PR narrative."
+description: "Reviewing AI code: behaviour before style, invented-API and silent-fallback traps, provenance read from records."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - reviewing a diff written by an AI agent
   - an agent's change looks reasonable but does not work

@@ -1,8 +1,8 @@
 ---
 name: 09-github-agentic-workflows
-description: "Uses GitHub-hosted agent automation only where it is safe: scoped tools, safe outputs, token and cost caps, a human owner, a stop condition, and a run record for every action that can change a repository."
+description: "Agentic workflows: scoped tools, safe outputs, cost caps, a human owner, a stop condition, and a run record each."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - automating triage, labelling, docs upkeep, or dependency updates with an agent
   - an agent-triggered workflow can open PRs or comment

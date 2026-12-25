@@ -1,8 +1,8 @@
 ---
 name: 12-security-secrets-and-guardrails
-description: "Sets the guardrails that a zero-budget agentic project actually needs: secret handling and rotation, least-privilege credentials with an explicit reach, dependency governance, prompt-injection defence, memory poisoning defence, and named release blockers."
+description: "Security: secret rotation, least-privilege credentials with named reach, dependency governance, injection and poisoning defence."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - auth, payments, personal data, admin functions, or public API work
   - a secret may have leaked

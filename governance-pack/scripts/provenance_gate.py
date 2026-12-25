@@ -200,16 +200,26 @@ def main(argv: list[str] | None = None) -> int:
     errors: list[str] = []
     checked: list[dict] = []
 
-    selected = candidates
-    if args.commit_sha and candidates and not args.record:
-        head = args.commit_sha
-        selected = []
-        for candidate in candidates:
-            recorded = parse_frontmatter(candidate.read_text(encoding="utf-8")).get("commit_sha", "")
-            if not recorded:
+    head = args.commit_sha
+    selected: list[Path] = []
+    skipped: list[str] = []
+    for candidate in candidates:
+        front = parse_frontmatter(candidate.read_text(encoding="utf-8"))
+        recorded = front.get("commit_sha", "")
+        if head and not args.record and recorded:
+            if not (recorded == head or head.startswith(recorded) or is_ancestor(root, recorded, head)):
                 continue
-            if recorded == head or head.startswith(recorded) or is_ancestor(root, recorded, head):
-                selected.append(candidate)
+        # A repository accumulates one record per PR. Ask each record whether it belongs to the
+        # PR under test; a record that names a different PR is not this change's evidence to check.
+        peer_pr = front.get("pr_number", "")
+        if args.pr is not None and peer_pr:
+            try:
+                if int(float(peer_pr)) != int(args.pr):
+                    skipped.append(f"{candidate.name} is evidence for PR {peer_pr}, not PR {args.pr}")
+                    continue
+            except ValueError:
+                pass  # a malformed pr_number is reported by check_record
+        selected.append(candidate)
 
     if not selected:
         if args.allow_missing_record_if_docs_only:
@@ -225,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
         errors.extend(f"{record.name}: {p}" for p in problems)
         checked.append(info)
 
+    for note in skipped:
+        print(f"skip: {note}")
     for info in checked:
         print(f"record: {info['record']} (action rows: {info['action_rows']})")
     for error in errors:

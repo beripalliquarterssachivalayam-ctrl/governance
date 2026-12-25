@@ -1,8 +1,8 @@
 ---
 name: 06-github-actions-quality-gate
-description: "Turns CI into a real gate: a fixed check order, locked dependencies, least-privilege permissions, SHA-pinned actions, provenance checks that fail closed, and a runtime short enough that nobody is tempted to skip it."
+description: "Actions gate: fixed check order, pinned actions, least privilege, fail-closed provenance, and CI fast enough to obey."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - adding or changing a workflow
   - CI is slow, flaky, or ignored

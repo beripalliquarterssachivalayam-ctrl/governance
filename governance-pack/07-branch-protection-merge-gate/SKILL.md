@@ -1,8 +1,8 @@
 ---
 name: 07-branch-protection-merge-gate
-description: "Turns CI into a merge gate: rulesets where the plan enforces them, an honest written sign-off where it does not, provenance completeness as a merge condition, and a recorded bypass audit."
+description: "Merge gate: rulesets where the plan allows, sign-off where it does not, provenance as a merge condition, bypasses audited."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - setting up or reviewing protection on main
   - a merge bypassed a check

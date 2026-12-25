@@ -1,8 +1,8 @@
 ---
 name: 01-agent-ready-engineering-culture
-description: "Makes the team agent-ready: durable context over chat memory, explicit boundaries, evidence-first correction, and a ratchet that turns every agent mistake into a permanent rule."
+description: "Agent-ready culture: durable context, explicit boundaries, correction from evidence, and a ratchet from mistake to rule."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - first week of a project
   - an agent repeated the same mistake

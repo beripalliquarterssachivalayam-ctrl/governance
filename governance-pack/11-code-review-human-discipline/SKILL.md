@@ -1,8 +1,8 @@
 ---
 name: 11-code-review-human-discipline
-description: "Defines what a human must personally verify before approving: the accountability list, how to write a review that names risk and required evidence, when a second human is mandatory, and how repeated misses become automated checks."
+description: "Human review: what a person verifies personally, how to write it, and when a second human is mandatory."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - a human is about to approve a merge
   - a class-3 change needs sign-off

@@ -1,8 +1,8 @@
 ---
 name: 16-evidence-retention-and-attribution
-description: "Implements the Six-Question Provenance Test: the run record template, the prompt register and hash check, the release manifest with a digest, the evidence index, and retention rules that survive losing the AI vendor."
+description: "Evidence: run records, prompt hashes, release manifests, the evidence index, and retention that outlives the vendor."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - creating the first run record
   - releasing anything

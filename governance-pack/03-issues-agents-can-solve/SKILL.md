@@ -1,8 +1,8 @@
 ---
 name: 03-issues-agents-can-solve
-description: "Turns a request into a bounded, verifiable issue: context, outcome, binary acceptance criteria, non-goals, file boundary, verification command, evidence required, and the requester anchor for Q1."
+description: "Issues agents can solve: bounded scope, binary acceptance criteria, a verification command, and the requester anchor (Q1)."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - a new request arrives
   - an agent asked a clarifying question that the issue should have answered

@@ -12,6 +12,14 @@ Closes #<issue>
 
 **Risk class:** `<1 | 2 | 3>` · **Files in scope:** `<from the issue>` · **Changed lines:** `<n>` (budget 400)
 
+**Merge danger:** `<one-way door | two-way door>` · **Blast radius:** `<who or what breaks if this is wrong: this repo only | every adopter's repo | consumers of the artifact | data that cannot be restored>`
+
+Smallest visual that makes the change obvious (a diff, a tree, a call tree, or pseudocode — one is enough, skip if prose already does it):
+
+```diff
+<...>
+```
+
 ## Evidence
 
 - [ ] Issue verification command: `<command>` → `exit <code>`

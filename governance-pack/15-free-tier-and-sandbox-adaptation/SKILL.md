@@ -1,8 +1,8 @@
 ---
 name: 15-free-tier-and-sandbox-adaptation
-description: "Adapts every other skill to the plan and the sandbox you actually have: a verified free-tier truth table, a capability matrix that names the fallback, and three installation paths including chat-only."
+description: "Free-tier adaptation: verified limits, a capability matrix naming each fallback, and an install path for chat-only."
 license: MIT
-version: "1.2.0"
+version: "1.3.0"
 triggers:
   - the plan, repository visibility, or AI provider changes
   - a control cannot be enforced
