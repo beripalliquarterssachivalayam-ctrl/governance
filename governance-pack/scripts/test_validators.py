@@ -545,6 +545,20 @@ class TestWholePack(unittest.TestCase):
             self.assertTrue(any("tagged commit is not the source_commit or its descendant" in e
                                 for e in errors), errors)
 
+    def test_tag_commit_field_must_match_the_actual_tag_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            source_sha = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True,
+                text=True, check=True).stdout.strip()
+            source_row = f"| `source_commit` (what the digest covers) | `{source_sha}` |"
+            tag_row = source_row + f"\n| `tag_commit` (exact release commit) | `{'0' * 40}` |"
+            manifest.write_text(text.replace(source_row, tag_row), encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+            self.assertTrue(any("tag_commit" in e and "does not match" in e for e in errors), errors)
+
     def test_source_commit_must_be_an_ancestor_of_release_tag(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
