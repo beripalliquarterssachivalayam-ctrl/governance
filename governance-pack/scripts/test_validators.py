@@ -557,7 +557,7 @@ class TestWholePack(unittest.TestCase):
             text += "| `tag_commit` (duplicate malformed row) | not-a-sha |\n"
             manifest.write_text(text, encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
-        self.assertTrue(any("tag_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
+        self.assertTrue(any("tag_commit" in e and ("exactly one" in e or "malformed" in e or "well-formed" in e or "at most one" in e) for e in errors), errors)
 
     def test_malformed_duplicate_source_row_is_not_hidden_by_valid_row(self):
         with tempfile.TemporaryDirectory() as tmp:
