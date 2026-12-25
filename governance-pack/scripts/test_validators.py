@@ -247,7 +247,6 @@ class TestProvenanceGate(unittest.TestCase):
             self.assertTrue(any("not-applicable hash sentinel" in e for e in errors), errors)
 
     def test_wrong_prompt_hash_fails(self):
-    def test_wrong_prompt_hash_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._repo(tmp, hash_override="0" * 64)
             errors, _ = provenance_gate.check_record(
