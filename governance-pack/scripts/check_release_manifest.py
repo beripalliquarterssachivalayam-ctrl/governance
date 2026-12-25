@@ -109,18 +109,29 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
                           f"source tree at {source_sha} ({actual[:12]}…)")
 
         tag_name = tag.group(1)
-        tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
-        tag_sha = tag_output.strip()
-        if tag_code != 0 or not tag_sha:
-            if allow_pending_tags:
-                if not tag_commit_pending:
-                    errors.append(f"{manifest.name}: tag {tag_name} is missing locally but tag_commit is not literal PENDING")
-                else:
-                    notes.append(f"PENDING: {manifest.name}: source tree checked; tag {tag_name} "
-                                 "and its exact tag_commit binding do not exist yet")
+        # show-ref distinguishes an ordinary absent tag (exit 1) from a Git/runtime failure
+        # (other non-zero exits). Only the former may enter the deliberate PR pending window.
+        ref_code, _ = _git(root, "show-ref", "--verify", "--quiet", f"refs/tags/{tag_name}")
+        if ref_code == 1:
+            if allow_pending_tags and tag_commit_pending:
+                notes.append(f"PENDING: {manifest.name}: source tree checked; tag {tag_name} "
+                             "and its exact tag_commit binding do not exist yet")
+            elif allow_pending_tags:
+                errors.append(f"{manifest.name}: tag {tag_name} is absent but tag_commit is not literal PENDING")
             else:
                 errors.append(f"{manifest.name}: tag {tag_name} is not present locally, so the digest "
                               "was NOT verified from the tag (fetch full history and tags)")
+            continue
+        if ref_code != 0:
+            errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists "
+                          f"(exit {ref_code}); tag verification is unavailable, not pending")
+            continue
+
+        tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_name}^{{commit}}")
+        tag_sha = tag_output.strip()
+        if tag_code != 0 or not tag_sha:
+            errors.append(f"{manifest.name}: tag {tag_name} exists but does not resolve to a commit "
+                          f"(exit {tag_code}); tagged-tree verification failed")
             continue
 
         if not tag_commit_field:
