@@ -548,6 +548,26 @@ class TestWholePack(unittest.TestCase):
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("at most one tag_commit row" in e for e in errors), errors)
 
+    def test_malformed_duplicate_tag_commit_row_is_not_hidden_by_valid_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            text += "| `tag_commit` (duplicate malformed row) | not-a-sha |\\n"
+            manifest.write_text(text, encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("tag_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
+
+    def test_malformed_duplicate_source_row_is_not_hidden_by_valid_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            text += "| `source_commit` (duplicate malformed row) | shortsha |\\n"
+            manifest.write_text(text, encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("source_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
+
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)
