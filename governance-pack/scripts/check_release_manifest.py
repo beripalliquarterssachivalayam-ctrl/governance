@@ -80,9 +80,9 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         if not cells or len(cells) < 2:
             continue
         label = _normalise_label(cells[0])
-        is_identity = any(label == alias or (field != "tag" and label.startswith(alias + "_"))
-                          for alias in aliases)
-        if is_identity:
+        # Identity labels are exact by design. Explanatory text belongs in a separate
+        # cell; accepting prefix matches lets a SHA in the label masquerade as the value.
+        if label in aliases:
             found.append((cells[0], " | ".join(cells[1:])))
     return found
 
