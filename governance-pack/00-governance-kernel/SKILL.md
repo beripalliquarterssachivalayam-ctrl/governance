@@ -2,7 +2,7 @@
 name: 00-governance-kernel
 description: "Kernel: source of truth, ownership, risk classes, evidence levels, gates, and stop conditions binding every other skill."
 license: MIT
-version: "1.7.0"
+version: "1.7.1"
 triggers:
   - project start
   - installing the pack in a repository
