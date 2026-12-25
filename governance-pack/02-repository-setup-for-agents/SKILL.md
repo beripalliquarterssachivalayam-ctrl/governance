@@ -2,7 +2,7 @@
 name: 02-repository-setup-for-agents
 description: "Repository setup: the files an agent needs, where provenance and orchestration write, and the clean-checkout test."
 license: MIT
-version: "1.5.0"
+version: "1.6.0"
 triggers:
   - new repository
   - adopting an existing repository
@@ -45,7 +45,7 @@ Use it when creating a repository, adopting one, or when an agent had to be told
 
 ## 4. Procedure
 
-1. **Create the file skeleton.** Copy from `templates/`: `AGENTS.md`, `GOVERNANCE.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/task.yml`.
+1. **Create the file skeleton.** Copy from `templates/`: `AGENTS.md`, `GOVERNANCE.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS`, `pull-request-template.md` → `.github/pull_request_template.md`, `task.yml` → `.github/ISSUE_TEMPLATE/task.yml`, `evidence-INDEX.md` → `docs/evidence/INDEX.md`, `blackboard-README.md` → `docs/blackboard/README.md`.
    *Plain language:* you are putting the standard files in place so both people and agents know where to look. Success looks like nine files at their standard paths with no placeholders left.
    *Check:* `for f in AGENTS.md GOVERNANCE.md README.md CONTRIBUTING.md SECURITY.md CODEOWNERS; do test -f "$f" || echo "MISSING $f"; done`
 

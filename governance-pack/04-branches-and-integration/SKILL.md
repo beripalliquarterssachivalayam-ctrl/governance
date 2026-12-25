@@ -2,7 +2,7 @@
 name: 04-branches-and-integration
 description: "Branches: short-lived, one issue each, leased owners, serialized merges, and a long-lived branch named as a defect."
 license: MIT
-version: "1.5.0"
+version: "1.6.0"
 triggers:
   - starting work on an issue
   - integration conflicts or repeated rebases

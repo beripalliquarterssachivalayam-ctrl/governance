@@ -38,8 +38,10 @@ Every row was run in the session that wrote this table (2026-12-25, at v1.5.0). 
 | Command | Result |
 |---|---|
 | `python3 governance-pack/scripts/validate_pack.py --root governance-pack` | `PASS: pack is complete and internally consistent` — notes: 18 skills, 3 truth-table copies, 2 licence copies |
-| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 35 tests … OK` |
+| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 37 tests … OK` |
 | `python3 governance-pack/scripts/check_prompt_index.py --root .` | `PASS: every prompt file is registered and every registered hash matches` — 4 rows |
+| `python3 governance-pack/scripts/check_doc_paths.py --root governance-pack` | `PASS: every documented path resolves` — 86 documented paths; a deliberately dangling template path fails it (run in the challenge review, attack 1) |
+| clean-room install: empty repository, `INSTALL.md` path A run verbatim | five checks green, 9 installed files, under a minute |
 | `python3 governance-pack/scripts/provenance_gate.py --root governance-pack/examples --pr 1 --commit-sha a37d31f…` | `PASS: provenance chain resolves for this change` |
 | `python3 governance-pack/scripts/check_blackboard.py --root governance-pack/examples` | `PASS: blackboard deltas resolve and no duplicate leases are active` |
 | deliberate break: one character changed in `examples/prompts/2026-12/impl-0001.md` | gate fails with `Q3 broken: prompt_hash … != actual …` — the gate can fail |

@@ -1,35 +1,36 @@
-# governance
+# Governance pack for agent-written software
 
-This repository holds the universal, vendor-neutral GitHub governance skill pack for taking a project from zero to shipment-ready — with the parts most packs skip: an auditable provenance chain and orchestration economics for multi-agent work.
+**Version 1.6.0** · MIT · vendor-neutral · free-tier-first
 
-| Path | What it is |
+A merged change should be explainable from the repository alone — who asked, what the agent did, which model and prompt, who approved, what shipped, and what the agent could reach — by someone who was not there, after the AI vendor's logs are gone.
+
+That sentence is what this repository ships the machinery for: **eighteen skill files**, a kernel, copy-ready artifacts, and five stdlib-only checks that make the claims mechanical. Start at [`governance-pack/README.md`](governance-pack/README.md).
+
+| If you want to… | Read |
 |---|---|
-| [`governance-pack/`](governance-pack/README.md) | **the pack** — 18 skills, the kernel, copy-ready templates, stdlib validators, and a worked example (v1.2.0) |
-| [`governance-pack/ANALYSIS-agents-proposed-v3.md`](governance-pack/ANALYSIS-agents-proposed-v3.md) | the deep analysis of the earlier scaffold: what was kept, what was fixed, what was dropped and why |
-| [`governance-pack/AUDIT.md`](governance-pack/AUDIT.md) | the 26-item self-audit, answered with evidence, plus known weaknesses |
-| [`governance-pack/PROVENANCE.md`](governance-pack/PROVENANCE.md) | prior art, licences verified, what was inspected and what was not |
-| `agents-proposed.zip` | the earlier scaffold, kept unchanged as the baseline record this pack was derived from |
+| see what the pack is in 60 seconds | [`governance-pack/README.md`](governance-pack/README.md) |
+| install it in your repository | [`governance-pack/INSTALL.md`](governance-pack/INSTALL.md) |
+| know what an agent may do here | [`AGENTS.md`](AGENTS.md) |
+| know who decides and what a merge requires | [`GOVERNANCE.md`](GOVERNANCE.md) |
+| see whether the pack works | [`governance-pack/examples/`](governance-pack/examples) and [`docs/evidence/INDEX.md`](docs/evidence/INDEX.md) |
+| know why it is built this way | [`docs/decisions/`](docs/decisions) |
 
-## Verify it in one command
+## Run the checks
 
 ```bash
 python3 governance-pack/scripts/validate_pack.py --root governance-pack
+python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'
+python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
+python3 governance-pack/scripts/check_prompt_index.py --root .
+python3 governance-pack/scripts/check_blackboard.py --root .
 ```
 
-Expected: `PASS: pack is complete and internally consistent`. The workflow in `.github/workflows/validate-pack.yml` runs the same check, the negative-control suite, and both gates against the worked example on every push.
+No dependencies, no network, stdlib Python 3.10+. If a check fails, the pack — not your project — is wrong.
 
-## Install it in a project
+## How this repository is governed
 
-Read [`governance-pack/INSTALL.md`](governance-pack/INSTALL.md). Three paths: full filesystem, repository read-only, and chat-only. The path you choose sets the evidence level you can honestly claim.
+By the pack it contains, installed on itself: `GOVERNANCE.md` (rules, gates, risk classes), `AGENTS.md` (agent boundaries), a run record per change in `docs/agent-runs/`, ADRs in `docs/decisions/`, and a release manifest per version in `docs/releases/`.
 
-## The three rules the pack exists to enforce
+## Licence
 
-1. **Attribution.** Every merged change answers six questions from durable records, joined by the commit SHA: who asked, what the agent did, which model and prompt, who approved, what shipped, what the agent could reach.
-2. **Orchestration.** The repository is the source of truth and memory is an index; the immutable prefix is never rewritten; agents exchange compact deltas; verification is deterministic; parallel work requires a lease.
-3. **Evidence.** No implementation claim without the command and exit code that prove it.
-
-## Status
-
-- Pack version 1.2.0, licence MIT.
-- Free-tier facts verified against the official documentation on 2026-12-25, with the two unverifiable rows labelled as such.
-- The pack has not yet been run end to end on a live product repository; its scripts, gates, and example chain pass. See `governance-pack/AUDIT.md` §Known weaknesses.
+MIT — see [`LICENSE`](LICENSE).

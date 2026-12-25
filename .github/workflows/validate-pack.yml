@@ -66,6 +66,9 @@ jobs:
       - name: prompt register matches the prompt files
         run: python3 governance-pack/scripts/check_prompt_index.py --root .
 
+      - name: every documented path resolves
+        run: python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
+
       - name: evidence summary
         if: always()
         run: |

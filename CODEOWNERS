@@ -1,0 +1,9 @@
+# Default owner for every path. Replace @OWNER with the accountable human's handle.
+* @beripalliquarterssachivalayam-ctrl
+
+# The evidence mechanism: changes here are class 3 (references/risk-classes.md rule 4).
+/governance-pack/scripts/ @beripalliquarterssachivalayam-ctrl
+/docs/agent-runs/ @beripalliquarterssachivalayam-ctrl
+/docs/releases/ @beripalliquarterssachivalayam-ctrl
+/prompts/ @beripalliquarterssachivalayam-ctrl
+/.github/workflows/ @beripalliquarterssachivalayam-ctrl

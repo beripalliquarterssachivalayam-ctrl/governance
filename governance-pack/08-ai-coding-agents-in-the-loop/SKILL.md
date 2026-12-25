@@ -2,7 +2,7 @@
 name: 08-ai-coding-agents-in-the-loop
 description: "Agents in the loop: bounded assignment, inspect then plan then smallest change, mandatory provenance, no self-approval."
 license: MIT
-version: "1.5.0"
+version: "1.6.0"
 triggers:
   - delegating a task to an AI agent
   - writing an agent report or run record

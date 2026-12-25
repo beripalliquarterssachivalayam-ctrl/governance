@@ -2,7 +2,7 @@
 name: 11-code-review-human-discipline
 description: "Human review: what a person verifies personally, how to write it, and when a second human is mandatory."
 license: MIT
-version: "1.5.0"
+version: "1.6.0"
 triggers:
   - a human is about to approve a merge
   - a class-3 change needs sign-off
@@ -36,10 +36,11 @@ Use it for every approval on a class-2 or class-3 change, before any release, an
 | # | Question | Safe default | Owner | Evidence |
 |---|---|---|---|---|
 | H1 | What must a human personally verify? | security boundaries, data migration, user-visible behaviour, release risk | Owner | `GOVERNANCE.md` lists the four; each review names which applied |
-| H2 | When is a second human required? | class 3 where a second human exists | Owner | PR shows two distinct human approvals, or a written waiver |
+| H2 | When is a second human required? | class 3 where a second human exists; where none exists, a **challenge review** by a fresh context, recorded in `docs/reviews/` | Owner | PR shows two distinct human approvals, a written waiver, or a challenge review naming what it attacked and what it failed to break |
 | H3 | What makes an approval valid? | the reviewer ran at least one check and can state what they did not check | Owner | review body contains a command and a "not checked" line |
 | H4 | What happens after an escaped defect? | the miss becomes a checklist item or an automated check | Owner | new entry in `.github/review-checklist.md` or CI |
 | H5 | Who may waive a review? | nobody, for class 3; the Owner in writing for class 2 during an incident | Owner | incident record naming the waiver |
+| H6 | What substitutes for a second human? | nothing equivalent. The best available is a challenge review: a separate pass, briefed to break the change rather than confirm it, recorded with its findings and its blind spots. It raises the cost of a wrong change; it does not restore a second opinion | Owner | `docs/reviews/CHALLENGE-*.md` exists for the change, and the PR body names its strongest finding |
 
 ## 4. Procedure
 

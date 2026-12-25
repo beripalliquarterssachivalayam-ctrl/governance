@@ -2,6 +2,28 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] — 2026-12-25
+
+The pack now ships everything it asks of an adopter, the dangling-reference class of defect is owned by a script rather than by care, and the one-human problem is written down with controls and a sunset instead of being implied away.
+
+### Added
+
+- **`templates/README.md`, `templates/CONTRIBUTING.md`, `templates/SECURITY.md`.** Skill 02 told the reader to copy them from `templates/`; they had never existed. Its own acceptance check (`test -f SECURITY.md`) would have failed for every adopter on their first install.
+- **`scripts/check_doc_paths.py`** with two negative controls: every `templates/`, `references/`, `scripts/` and `memory/` path in a pack document must resolve, and every file named after "Copy from `templates/`:" must exist. Three dangling-reference defects had been found by hand in three releases; hand-checks do not scale.
+- **`templates/challenge-review.md`** and `docs/reviews/`: what replaces a second human when there is none — a separate pass briefed to break the change, with its attacks, results and blind spots recorded.
+- **Skill 11 gains H2 (challenge review) and H6 (what substitutes for a second human, and that nothing does).**
+
+### Fixed
+
+- **A dead instruction in `INSTALL.md`**: `cp -r governance-pack/.github ./` copied nothing, because the pack ships workflows as templates. Found by running the install verbatim in an empty repository, which is now recorded next to the block.
+- **`INSTALL.md` ran three checks; there are six.** The copy list now includes the licence, `README.md`, `CONTRIBUTING.md` and `SECURITY.md`, and the check list names every script with what it catches.
+- **The prompt-register check was never wired into the install instructions.** It is now step 5 of path A.
+
+### Changed
+
+- **The self-installation is complete**: root `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS`, `.github/ISSUE_TEMPLATE/task.yml`, `docs/prefix/`.
+- **A clean-room trial is part of the evidence**: an empty repository, the install block run verbatim, five checks green in under a minute.
+
 ## [1.5.0] — 2026-12-25
 
 Production-readiness pass. The pack now ships everything it demands of an adopter, and three new checks make the claims about itself mechanical.

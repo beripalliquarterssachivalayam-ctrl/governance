@@ -20,6 +20,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import check_blackboard  # noqa: E402
+import check_doc_paths  # noqa: E402
 import check_prompt_index  # noqa: E402
 import provenance_gate  # noqa: E402
 import validate_pack  # noqa: E402
@@ -454,6 +455,27 @@ class TestWholePack(unittest.TestCase):
                 encoding="utf-8")
             errors, _ = check_prompt_index.check(root)
         self.assertTrue(any("!= actual" in e for e in errors), errors)
+
+    def test_dangling_template_reference_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "templates").mkdir()
+            (root / "00-example").mkdir()
+            (root / "00-example" / "SKILL.md").write_text(
+                "# skill\n\nUse `templates/never-written.md` for this.\n", encoding="utf-8")
+            errors, _ = check_doc_paths.check(root)
+        self.assertTrue(any("never-written.md" in e for e in errors), errors)
+
+    def test_copy_list_naming_a_missing_template_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "templates").mkdir()
+            (root / "templates" / "AGENTS.md").write_text("x\n", encoding="utf-8")
+            (root / "00-example").mkdir()
+            (root / "00-example" / "SKILL.md").write_text(
+                "# skill\n\nCopy from `templates/`: `AGENTS.md`, `SECURITY.md`.\n", encoding="utf-8")
+            errors, _ = check_doc_paths.check(root)
+        self.assertTrue(any("SECURITY.md" in e for e in errors), errors)
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))

@@ -1,0 +1,24 @@
+delta_id: DELTA-2026-12-25-0007
+task_id: PR-7
+agent_role: "verifier"
+hypothesis: "the previous report's closing lines are a bug list: three gaps can be closed, one cannot, and a delegated owner must write down what the delegation does not cover"
+files_touched:
+  - "governance-pack/templates/README.md"
+  - "governance-pack/templates/CONTRIBUTING.md"
+  - "governance-pack/templates/SECURITY.md"
+  - "governance-pack/templates/challenge-review.md"
+  - "governance-pack/scripts/check_doc_paths.py"
+  - "governance-pack/INSTALL.md"
+  - "governance-pack/11-code-review-human-discipline/SKILL.md"
+  - "docs/decisions/ADR-0005-agent-as-owner-single-human.md"
+  - "docs/reviews/CHALLENGE-2026-12-25-pr7.md"
+  - "GOVERNANCE.md"
+patch_ref: "commit 6252571 on branch arena/345fb6a7-governance"
+verification_command: "python3 governance-pack/scripts/check_doc_paths.py --root governance-pack"
+verification_result: "PASS: every documented path resolves (86 paths); a deliberately dangling templates/does-not-exist.md fails it with exit 1"
+evidence_link: "docs/agent-runs/RUN-2026-12-25-o7w1.md"
+confidence: "high"
+unresolved:
+  - "one human, no second opinion; a challenge review by the same author is weaker and ADR-0005 says so"
+created_at: 2026-12-25T22:44:00Z
+expires_at: 2027-03-25

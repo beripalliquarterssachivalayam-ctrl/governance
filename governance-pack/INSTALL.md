@@ -24,7 +24,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    ```bash
    git switch -c chore/install-governance-pack
    cp -r /path/to/governance-pack ./governance-pack
-   git add governance-pack && git commit -m "chore: install governance pack v1.5.0"
+   git add governance-pack && git commit -m "chore: install governance pack v1.6.0"
    ```
    *Success:* the directory is committed and `git status` is clean.
 
@@ -42,8 +42,13 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    cp governance-pack/memory/schema.json memory/
    cp governance-pack/templates/blackboard-README.md docs/blackboard/README.md
    cp governance-pack/templates/evidence-INDEX.md docs/evidence/INDEX.md
-   cp -r governance-pack/.github ./   2>/dev/null || true
+   cp governance-pack/templates/README.md ./README.md
+   cp governance-pack/templates/CONTRIBUTING.md ./CONTRIBUTING.md
+   cp governance-pack/templates/SECURITY.md ./SECURITY.md
+   cp governance-pack/LICENSE ./LICENSE
    ```
+
+   *Trial result (2026-12-25):* this block, run verbatim in an empty repository, produced a tree where all five checks pass. The `cp -r governance-pack/.github` line that used to sit here copied nothing — the pack ships its workflows as templates, not as a ready-made `.github/` — and was removed rather than left to fail silently every time.
    *Success:* `find docs prompts memory -maxdepth 2 -type f | wc -l` is at least 8.
 
 3. **Create the GitHub-side files.**
@@ -66,12 +71,16 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    - Public repository: *Settings → Rules → New ruleset → Import* → `governance-pack/templates/ruleset-main.json`, set **Active**, and match the required-check names to your job names.
    - Private repository on Free: rulesets are not available. Copy `governance-pack/templates/ruleset-snapshot.md` to `docs/evidence/ruleset-snapshot.md`, fill the enforcer line, and record every merge there.
 
-5. **Run the three checks and record the result in `docs/evidence/INDEX.md`.**
+5. **Run the six checks and record the result in `docs/evidence/INDEX.md`.** Each one exists because it caught a real defect in this pack's own history: a licence that was claimed and absent, a prompt register that was required and never written, a documented path that pointed at a file nobody had created.
    ```bash
-   python3 governance-pack/scripts/validate_pack.py --root governance-pack
-   python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'
-   python3 governance-pack/scripts/check_blackboard.py --root .
+   python3 governance-pack/scripts/validate_pack.py --root governance-pack   # structure, licence, version, secrets
+   python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'    # the checks can reject things
+   python3 governance-pack/scripts/check_doc_paths.py --root governance-pack # every documented path exists
+   python3 governance-pack/scripts/check_prompt_index.py --root .            # the register matches the prompt files
+   python3 governance-pack/scripts/check_blackboard.py --root .              # deltas resolve, leases do not collide
+   python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>   # once a PR exists
    ```
+   Wire the first four into CI (`.github/workflows/ci.yml`): a check a human has to remember is a check that stops happening.
 
 6. **Do the first real change through the gates.** Pick something small but real, class 1 or 2: an issue from the task form, a branch, a run record, a PR with the evidence block, a review, a merge, and — if it is a release — a manifest. The first change is the training run; do not skip it because it is small.
 

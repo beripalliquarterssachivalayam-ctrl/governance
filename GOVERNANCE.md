@@ -43,6 +43,18 @@ The repository at a specific commit SHA is the only source of truth. Chat histor
 - **The head branch is kept after merge.** `delete_branch_on_merge` is off, because the branch is the agent session's workspace. This is a documented deviation from skill 04's default, not an oversight; the branch is deleted by hand when the session ends.
 - **No second human exists.** Class-3 approval is the owner's written instruction in chat, recorded in the PR body and in `docs/evidence/INDEX.md`. The 24-hour cooling-off may be waived in writing; the waiver and its rationale are recorded, never assumed.
 
-## 6. Evidence locations
+## 6. Accepted risks (owner-signed)
+
+| # | Risk | Compensating control | Owner | Revisit |
+|---|---|---|---|---|
+| 1 | **One human, so no second opinion on any merge** | challenge review for every class-3 change, recorded in `docs/reviews/` (`ADR-0005`) | @beripalliquarterssachivalayam-ctrl | 2027-01-24 |
+| 2 | **The agent acts as owner** — an author approving its own work, which the pack forbids | delegation is per-change, dated, and limited; gates are scripts run by CI, not prose; challenge review required | @beripalliquarterssachivalayam-ctrl | 2027-01-24 |
+| 3 | A release tag can be moved after publication | manifest names the source commit and a content-only digest (`ADR-0004`) | @beripalliquarterssachivalayam-ctrl | each release |
+| 4 | Prose rules (fresh evidence, root cause first) have no detector | one mechanical backstop per rule where possible; the rest is named in `governance-pack/AUDIT.md` §Known weaknesses | @beripalliquarterssachivalayam-ctrl | each release |
+| 5 | The pack has never been adopted by a real team under deadline | clean-room install trial recorded in `INSTALL.md`; the first adopter is the real test | @beripalliquarterssachivalayam-ctrl | at first adoption |
+
+A risk accepted here is a decision, not an absence. If a row has no control, it is not ready for production — fix it or delete the row and say why.
+
+## 7. Evidence locations
 
 `docs/agent-runs/` run records · `docs/blackboard/` deltas and leases · `docs/evidence/INDEX.md` gate results, retention and drills · `docs/releases/` manifests · `docs/decisions/` ADRs · `prompts/PROMPT_INDEX.md` the prompt register.
