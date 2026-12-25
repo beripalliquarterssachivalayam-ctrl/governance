@@ -26,7 +26,7 @@ from pathlib import Path
 DIGEST = re.compile(r"^\|\s*Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60\s*\|$", re.MULTILINE)
 SOURCE = re.compile(r"^\|\s*\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
 TAG_COMMIT = re.compile(r"^\|\s*\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
-TAG_COMMIT_PENDING = re.compile(r"^\\|\\s*`tag_commit`[^|]*\\|\\s*`PENDING`\\s*\\|$", re.MULTILINE)
+TAG_COMMIT_PENDING = re.compile(r"^\|\s*`tag_commit`[^|]*\|\s*`PENDING`\s*\|$", re.MULTILINE)
 TAG = re.compile(r"^\|\s*Tag\s*\|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60[^|]*\|\s*$", re.MULTILINE)
 
 
