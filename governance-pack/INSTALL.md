@@ -24,7 +24,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    ```bash
    git switch -c chore/install-governance-pack
    cp -r /path/to/governance-pack ./governance-pack
-   git add governance-pack && git commit -m "chore: install governance pack v1.7.0"
+   git add governance-pack && git commit -m "chore: install governance pack v1.7.1"
    ```
    *Success:* the directory is committed and `git status` is clean.
 
@@ -48,7 +48,7 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    cp governance-pack/LICENSE ./LICENSE
    ```
 
-   *Trial result (2026-12-25, pack v1.7.0):* steps 1–3 of path A run verbatim in an empty repository exit 0 (10 files under `docs prompts memory`, counting `docs/agent-runs/.gitkeep`), and the six checks of step 5 that do not need a PR all pass; the provenance gate correctly fails there until a first PR and run record exist. Two defects this trial class has caught historically, both fixed at the root rather than in the trial notes: a `cp` into `.github/workflows/` whose directory was never created (v1.7.0), and a `cp -r governance-pack/.github` that copied nothing because the pack ships workflows as templates (v1.6.0). `check_doc_paths.py` now sweeps install code blocks, not only backticked paths, so this class is a script's job.
+   *Trial result (2026-12-25, pack v1.7.1):* steps 1–3 of path A run verbatim in an empty repository exit 0 (10 files under `docs prompts memory`, counting `docs/agent-runs/.gitkeep`), and the six checks of step 5 that do not need a PR all pass; the provenance gate correctly fails there until a first PR and run record exist. Two defects this trial class has caught historically, both fixed at the root rather than in the trial notes: a `cp` into `.github/workflows/` whose directory was never created (v1.7.1), and a `cp -r governance-pack/.github` that copied nothing because the pack ships workflows as templates (v1.6.0). `check_doc_paths.py` now sweeps install code blocks, not only backticked paths, so this class is a script's job.
    *Success:* `find docs prompts memory -maxdepth 2 -type f | wc -l` is at least 8.
 
 3. **Create the GitHub-side files.**
