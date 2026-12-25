@@ -9,4 +9,4 @@ One row per prompt version. A prompt file is immutable once a run record cites i
 | `91908674d7607cd06dd48b3d78c9665237cd9aa4aba5fa83209d33026e264831` | `prompts/2026-12/finalise-v1.2.md` | v1 | governance pack v1.2.0 + finalisation (karpathy lens) | 2026-12-25 | — |
 | `74257bc2824447e41629a44866866728cedbe1709e44f9d95f9445a846ea254b` | `prompts/2026-12/agent-skills-production-readiness.md` | v1 | v1.5.0 — production-readiness pass | 2026-12-25 | — |
 | `f755a0a6fd0c93df034d14e7911e6b25f05817f912944da8cc16a241078daae4` | `prompts/2026-12/deep-analysis-production-ready-v1.6.md` | v1 | v1.6.0 — deep analysis + production readiness + ownership | 2026-12-25 | — |
-| `6c434fca3a66f696c204f8046910b147a94d29331c3648ac751e5f49cb23ca11` | `prompts/2026-12/governance-integrity-audit-v1.6.2.md` | v1 | v1.6.2 governance integrity and release-verifier audit | 2026-12-26 | — |
+| `f949b17dfe9c87e0050482d927f552544ad082dcf4c04eb08f958bb18da2b98b` | `prompts/2026-12/governance-integrity-audit-v1.6.2.md` | v1 | v1.6.2 governance integrity and release-verifier audit | 2026-12-26 | — |
