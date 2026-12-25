@@ -55,7 +55,7 @@ Use it when creating CI, when a check is skipped "just this once", when CI takes
 3. **Add the fast path and the full path as separate jobs.** The fast job (lint + unit) runs on every push; the full job (build + security + provenance) runs on PRs to `main`. Path filters may skip *optional* jobs only — never a required one.
    *Check:* open a docs-only PR and confirm the required job still reports (it may finish fast, it may not be skipped silently).
 
-4. **Add the provenance job.** It runs `scripts/provenance_gate.py` against the PR: the run record exists for the head SHA, the prompt file exists at the claimed hash, the capability snapshot has a credential scope, and (class 2/3) the record's `pr_number` matches.
+4. **Add the provenance job.** It runs `scripts/provenance_gate.py` against the PR: the run record describes a commit inside this change, the prompt file exists at the claimed hash, the capability snapshot has a credential scope, and (class 2/3) the record's `pr_number` matches.
    *Plain language:* this is the check that makes the honesty rules mechanical instead of aspirational. Success is a red run when you deliberately break one field.
    *Check:* break a prompt hash on purpose → the job fails → restore → the job passes.
 

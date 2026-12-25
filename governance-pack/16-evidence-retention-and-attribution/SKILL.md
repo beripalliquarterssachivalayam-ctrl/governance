@@ -40,14 +40,14 @@ Use it when creating the first run record, before every release, when switching 
 |---|---|---|---|---|
 | P1 | Which questions must resolve for which class? | class 1: Q1/Q2/Q4 (+Q3/Q6 if an agent ran); class 2: Q1–Q4, Q6; class 3: Q1–Q6 | Owner | `references/risk-classes.md` in the kernel |
 | P2 | Where is the primary record? | the committed run record | Owner | `docs/agent-runs/RUN-*.md` |
-| P3 | What is retained, and for how long? | run records and release manifests forever; deltas 90 days then summarised; raw transcripts never | Owner | `docs/evidence/RETENTION.md` |
+| P3 | What is retained, and for how long? | run records and release manifests forever; deltas 90 days then summarised; raw transcripts never | Owner | the Retention section of `docs/evidence/INDEX.md` |
 | P4 | What may be excluded for privacy? | personal data, secrets, and full third-party content; keep the hash, drop the payload | Owner | retention file lists exclusions |
 | P5 | How are prompts versioned? | one file per version, immutable, indexed by hash | Owner | `prompts/PROMPT_INDEX.md` |
 
 ## 4. Procedure
 
 1. **Create the run record from the template, before the PR is opened.** Required frontmatter: `run_id`, `requester_github_handle`, `requester_reference`, `model`, `model_version`, `prompt_path`, `prompt_hash`, `commit_sha`, `pr_number`, `risk_class`.
-   *Plain language:* this is the receipt. Success is a record whose commit SHA equals the PR head SHA.
+   *Plain language:* this is the receipt. Success is a record whose commit SHA names a commit inside this change — the head, or an ancestor of it. (A record committed with the change cannot contain the head's own hash, so ancestry, not equality, is the join.)
    *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0.
 
 2. **Record the action log as a compact list, not a transcript.** Files read, tools called, commands run, outputs (exit codes and result counts). No chain-of-thought, no full file dumps.
@@ -68,7 +68,7 @@ Use it when creating the first run record, before every release, when switching 
    *Check:* the release manifest links to the index row and the row links back.
 
 7. **Apply retention.** Deltas older than 90 days are summarised into the monthly metrics or an ADR and then removed; run records and release manifests stay; raw transcripts and screenshots are never committed.
-   *Check:* `docs/evidence/RETENTION.md` states each rule with a date.
+   *Check:* the Retention section of `docs/evidence/INDEX.md` states each rule with a date.
 
 8. **Run the audit drill quarterly.** Pick the most recent merge; answer Q1–Q6 in under two minutes from files only.
    *Check:* six answers, timestamped, in `docs/evidence/INDEX.md`; any missing link becomes the next authorised work.
@@ -132,7 +132,7 @@ Named human who accepts residual risk: the **Owner**.
 
 ## 8b. Memory and orchestration contributions
 
-Reads: everything. Writes: the durable record of record — run records, prompt index, release manifests, evidence index. All scope `project`, evidence = the files themselves, expiry per `docs/evidence/RETENTION.md`. Memory may index these files; it may never replace them or outlive them.
+Reads: everything. Writes: the durable record of record — run records, prompt index, release manifests, evidence index. All scope `project`, evidence = the files themselves, expiry per the Retention section of `docs/evidence/INDEX.md`. Memory may index these files; it may never replace them or outlive them.
 
 ## 9. Handoff
 

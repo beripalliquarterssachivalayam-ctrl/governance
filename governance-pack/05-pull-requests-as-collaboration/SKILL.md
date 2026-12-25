@@ -56,7 +56,7 @@ Use it for every change that reaches trunk, including one-line fixes (small PR, 
    *Check:* every checkbox under Evidence has either a command + exit code or an explicit `not run: <reason>`.
 
 4. **Complete the Provenance block.** Link the run record, the requester, the prompt version and hash, and state whether the capability snapshot is present.
-   *Check:* `docs/agent-runs/RUN-*.md` linked in the PR has a `commit_sha` matching `gh pr view --json headRefOid`.
+   *Check:* the run record linked in the PR has a `commit_sha` that is the head SHA or an ancestor of it (`python3 scripts/provenance_gate.py --pr <n> --commit-sha <head>` proves the ancestry).
 
 5. **Complete the Orchestration block.** Backend tier, concurrency used, cache reuse (a number or `unverified`), memory writes made, blackboard deltas written.
    *Plain language:* this records how the work was run, so cost and duplication can be measured later. Success is no blank field, and no optimistic claim where measurement was impossible.
@@ -110,7 +110,7 @@ Named human who accepts residual risk: the **Owner** at merge.
 |---|---|---|
 | Evidence theatre | checkboxes ticked, no commands | CI script checks the body for a fenced command block or `not run:` |
 | Mega PR | 2,000-line diff "because it was easier" | size budget + review may reject above it |
-| Provenance drift | run record SHA ≠ PR head SHA | `provenance_gate.py` compares them and fails |
+| Provenance drift | run record SHA is outside this change | `provenance_gate.py` proves ancestry with git and fails closed |
 | Hidden limitation | a known gap is discovered after merge | Known limitations is mandatory and reviewed as part of the diff |
 | Reviewer as rubber stamp | approvals within seconds | review skill 11 requires the reviewer's own command output in the review |
 

@@ -42,6 +42,7 @@ Rules:
 
 - A run record without a `commit_sha` is a draft, not evidence. It may not be cited in a PR body.
 - A run record whose `commit_sha` is not an ancestor of the merge commit is stale. Regenerate or re-run.
+- The record normally travels inside the change it describes, so its `commit_sha` names the implementation commit, not the head — a commit cannot contain its own hash. `provenance_gate.py` proves the ancestry with git rather than assuming equality.
 - A release manifest without an artifact digest is a note, not provenance.
 - If two run records claim the same `commit_sha` for the same task, the later one must say what superseded the earlier one.
 

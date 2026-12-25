@@ -70,7 +70,7 @@ Use it for every agent-authored or agent-assisted diff, including "trivial" ones
 5. **Check failure handling explicitly.** Ask: what happens when this dependency is down, this input is malformed, this credential is missing? If the answer is "it crashes", say whether that is acceptable for this class.
    *Check:* at least one failure-mode question is answered in the review.
 
-6. **Resolve the provenance join from files, not from the PR narrative.** Open the run record: does `commit_sha` equal the PR head? Does `prompt_hash` match the prompt file? Is `credential_scope` present and minimal? Does the delta's verification command exist?
+6. **Resolve the provenance join from files, not from the PR narrative.** Open the run record: does `commit_sha` name a commit inside this change (head or ancestor)? Does `prompt_hash` match the prompt file? Is `credential_scope` present and minimal? Does the delta's verification command exist?
    *Plain language:* you are checking the receipts instead of trusting the summary.
    *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0, or the review blocks.
 

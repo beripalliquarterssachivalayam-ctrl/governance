@@ -20,3 +20,16 @@
 - Q5 release: `docs/releases/v<semver>.md`, digest `<sha256>`
 - Q6 capability: `credential_scope` = `<summary>`
 - Time taken: `<minutes>`
+
+## Retention
+
+| Artifact | Kept for | Then | Why |
+|---|---|---|---|
+| Run records (`docs/agent-runs/`) | forever | — | the primary audit record; cheap, and the only thing that survives a vendor change |
+| Release manifests (`docs/releases/`) | forever | — | what shipped and its digest |
+| Prompt files (`prompts/`) | forever | never edited; add a version | a merged record cites a hash that must stay resolvable |
+| Blackboard deltas | 90 days | summarised into the monthly metrics or an ADR, then removed | compact by design; the commit and the run record carry the durable part |
+| Task leases | 90 days after release | removed | they prove no duplicate work; only the recent window matters |
+| Raw transcripts, screenshots, full third-party documents | never committed | commit the hash and the reference instead | privacy, size, and the licence of the original |
+
+Owner of this policy: @<handle> · Last reviewed: <yyyy-mm-dd> · Deltas older than the window are removed in the same PR that summarises them.

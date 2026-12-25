@@ -77,6 +77,6 @@ not run: <what> because <reason>
 - [ ] Tests were executed, not merely generated
 - [ ] The author is not the approver
 - [ ] No memory entry was written without an evidence link
-- [ ] The run record's `commit_sha` equals this PR's head
+- [ ] The run record's `commit_sha` names a commit inside this change (head or ancestor)
 
 `Skipped / not checked: <items or none> · Residual risk: <items or none>`

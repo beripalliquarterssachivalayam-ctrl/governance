@@ -33,13 +33,15 @@ Write the chosen path into `AGENTS.md` so the next session does not guess.
    cp governance-pack/templates/AGENTS.md ./AGENTS.md
    cp governance-pack/templates/GOVERNANCE.md ./GOVERNANCE.md
    mkdir -p docs/decisions docs/agent-runs docs/blackboard/deltas docs/blackboard/leases \
-            docs/releases docs/evidence docs/prefix prompts/2026-12 memory
+            docs/releases docs/evidence docs/status docs/prefix prompts/2026-12 memory
    cp governance-pack/templates/SYSTEM_CHARTER.md docs/prefix/
    cp governance-pack/templates/TOOL_SCHEMA.json docs/prefix/
    cp governance-pack/templates/PROBLEM_SPEC.md docs/prefix/
    cp governance-pack/templates/PROMPT_INDEX.md prompts/
    cp governance-pack/memory/CONTRACT.md governance-pack/memory/README.md memory/
    cp governance-pack/memory/schema.json memory/
+   cp governance-pack/templates/blackboard-README.md docs/blackboard/README.md
+   cp governance-pack/templates/evidence-INDEX.md docs/evidence/INDEX.md
    cp -r governance-pack/.github ./   2>/dev/null || true
    ```
    *Success:* `find docs prompts memory -maxdepth 2 -type f | wc -l` is at least 8.

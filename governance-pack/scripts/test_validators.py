@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,10 +162,45 @@ class TestSecretScan(unittest.TestCase):
             self.assertEqual(validate_pack.scan_secrets(root), [])
 
 
+def make_repo(tmp: str, *, hash_override: str | None = None, credential_scope: str = "none",
+              reconstructed: str = "false", risk: str = "2",
+              commit_sha: str = "a37d31f956abd28ce3803eccd11ab79cdd7fb68e") -> Path:
+    """Build a minimal repository containing a prompt and one run record."""
+    root = Path(tmp)
+    (root / "prompts").mkdir(parents=True, exist_ok=True)
+    prompt = root / "prompts" / "p.md"
+    prompt.write_text("# prompt\n", encoding="utf-8")
+    actual = hashlib.sha256(prompt.read_bytes()).hexdigest()
+    record = root / "docs" / "agent-runs"
+    record.mkdir(parents=True, exist_ok=True)
+    (record / "RUN-2026-12-25-a1b2.md").write_text(
+        "---\n"
+        "run_id: RUN-2026-12-25-a1b2\n"
+        'requester_github_handle: "@owner"\n'
+        'requester_reference: "issue #1"\n'
+        'model: "m"\n'
+        'model_version: "v1"\n'
+        'prompt_path: "prompts/p.md"\n'
+        f'prompt_hash: "{hash_override or actual}"\n'
+        f'commit_sha: "{commit_sha}"\n'
+        "pr_number: 7\n"
+        f"risk_class: {risk}\n"
+        f"reconstructed: {reconstructed}\n"
+        "---\n\n"
+        "## Capability snapshot\n\n"
+        "| Field | Value |\n|---|---|\n"
+        f"| credential scope | {credential_scope} |\n"
+        "| captured_at | 2026-12-25T10:00:00Z |\n\n"
+        "## Action log\n\n| # | Action | Command | Result |\n|---|---|---|---|\n| 1 | read | read_file | 10 lines |\n\n"
+        "## Verification\n\n| claim | command | result |\n|---|---|---|\n| ok | pytest | exit 0 |\n",
+        encoding="utf-8",
+    )
+    return root
+
+
 class TestProvenanceGate(unittest.TestCase):
-    def _repo(self, tmp: str, *, hash_override: str | None = None, credential_scope: str = "none",
-              reconstructed: str = "false", risk: str = "2") -> Path:
-        root = Path(tmp)
+    def _repo(self, tmp: str, **kwargs) -> Path:
+        return make_repo(tmp, **kwargs)
         (root / "prompts").mkdir(parents=True)
         prompt = root / "prompts" / "p.md"
         prompt.write_text("# prompt\n", encoding="utf-8")
@@ -180,7 +216,7 @@ class TestProvenanceGate(unittest.TestCase):
             'model_version: "v1"\n'
             'prompt_path: "prompts/p.md"\n'
             f'prompt_hash: "{hash_override or actual}"\n'
-            'commit_sha: "a37d31f956abd28ce3803eccd11ab79cdd7fb68e"\n'
+            f'commit_sha: "{commit_sha}"\n'
             "pr_number: 7\n"
             f"risk_class: {risk}\n"
             f"reconstructed: {reconstructed}\n"
@@ -236,6 +272,53 @@ class TestProvenanceGate(unittest.TestCase):
             root = self._repo(tmp, hash_override="0" * 64)
             code = provenance_gate.main(["--root", str(root), "--pr", "7", "--expect-fail"])
             self.assertEqual(code, 0)
+
+
+class TestCommitJoin(unittest.TestCase):
+    """A run record travels inside the change it describes, so it can never contain the head's own hash."""
+
+    def _git(self, root: Path, *args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+            capture_output=True, text=True, check=True).stdout.strip()
+
+    def _commits(self, root: Path) -> tuple[str, str]:
+        self._git(root, "init", "-q")
+        (root / "a.txt").write_text("a\n", encoding="utf-8")
+        self._git(root, "add", "a.txt")
+        self._git(root, "commit", "-qm", "first")
+        first = self._git(root, "rev-parse", "HEAD")
+        (root / "b.txt").write_text("b\n", encoding="utf-8")
+        self._git(root, "add", "b.txt")
+        self._git(root, "commit", "-qm", "second")
+        second = self._git(root, "rev-parse", "HEAD")
+        return first, second
+
+    def test_ancestor_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first, second = self._commits(root)
+            self.assertIs(provenance_gate.is_ancestor(root, first, second), True)
+            self.assertIs(provenance_gate.is_ancestor(root, second, first), False)
+            self.assertIs(provenance_gate.is_ancestor(root, "0" * 40, second), None)
+
+    def test_record_committed_inside_the_change_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first, second = self._commits(root)
+            root = make_repo(tmp, commit_sha=first)
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, second)
+            self.assertEqual(errors, [])
+
+    def test_record_pointing_outside_the_change_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, second = self._commits(root)
+            root = make_repo(tmp, commit_sha="b" * 40)
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, second)
+            self.assertTrue(any("commit_sha" in e for e in errors))
 
 
 class TestBlackboard(unittest.TestCase):

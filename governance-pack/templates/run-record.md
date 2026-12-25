@@ -7,7 +7,7 @@ model: "<model family as your provider names it>"
 model_version: "<exact version or snapshot id>"
 prompt_path: "prompts/<yyyy-mm>/<task>-<version>.md"
 prompt_hash: "<sha256 of the prompt file>"
-commit_sha: "<40-char sha of the PR head>"
+commit_sha: "<40-char sha of the implementation commit this record describes; the PR head or an ancestor of it>"
 pr_number: <n>
 risk_class: <1|2|3>
 backend_tier: "<local|free-hosted|unknown>"

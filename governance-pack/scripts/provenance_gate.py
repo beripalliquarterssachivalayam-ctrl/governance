@@ -15,8 +15,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,6 +39,29 @@ RISK_CLASSES = {"1", "2", "3"}
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def is_ancestor(root: Path, commit_sha: str, head_sha: str) -> bool | None:
+    """True/False from git, or None when git or the objects are unavailable.
+
+    A run record lives inside the change it describes, so its `commit_sha` normally points at the
+    implementation commit, which is an ancestor of the pull request head. Requiring equality would
+    make a correct record impossible to write.
+    """
+    if not commit_sha or not head_sha or commit_sha == head_sha:
+        return True
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "merge-base", "--is-ancestor", commit_sha, head_sha],
+            capture_output=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode == 0:
+        return True
+    if result.returncode == 1:
+        return False
+    return None
 
 
 def parse_frontmatter(text: str) -> dict:
@@ -88,8 +111,14 @@ def check_record(path: Path, root: Path, pr: int | None, commit_sha: str | None)
     sha = front.get("commit_sha", "")
     if sha and not SHA_RE.match(sha):
         errors.append(f"commit_sha is not a hexadecimal SHA: {sha!r}")
-    if commit_sha and sha and not (commit_sha.startswith(sha) or sha.startswith(commit_sha)):
-        errors.append(f"commit_sha {sha} does not match the head SHA under test {commit_sha}")
+    if commit_sha and sha and SHA_RE.match(sha):
+        related = is_ancestor(root, sha, commit_sha)
+        if related is False:
+            errors.append(
+                f"commit_sha {sha} is neither the head SHA {commit_sha} nor an ancestor of it "
+                f"(a record must describe a commit inside this change)")
+        elif related is None and not (commit_sha.startswith(sha) or sha.startswith(commit_sha)):
+            errors.append(f"commit_sha {sha} could not be verified against the head SHA {commit_sha} (no git history)")
     if pr is not None and front.get("pr_number"):
         try:
             if int(float(front["pr_number"])) != int(pr):
@@ -160,7 +189,6 @@ def main(argv: list[str] | None = None) -> int:
                         help="permit a missing record when the caller asserts a docs-only change")
     parser.add_argument("--expect-fail", action="store_true",
                         help="self-test mode: succeed only if the gate reports a failure")
-    parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -174,15 +202,18 @@ def main(argv: list[str] | None = None) -> int:
 
     selected = candidates
     if args.commit_sha and candidates and not args.record:
-        matching = [p for p in candidates
-                    if parse_frontmatter(p.read_text(encoding="utf-8")).get("commit_sha", "").startswith(args.commit_sha[:7])
-                    or args.commit_sha.startswith(parse_frontmatter(p.read_text(encoding="utf-8")).get("commit_sha", "x"))]
-        selected = matching
+        head = args.commit_sha
+        selected = []
+        for candidate in candidates:
+            recorded = parse_frontmatter(candidate.read_text(encoding="utf-8")).get("commit_sha", "")
+            if not recorded:
+                continue
+            if recorded == head or head.startswith(recorded) or is_ancestor(root, recorded, head):
+                selected.append(candidate)
 
     if not selected:
         if args.allow_missing_record_if_docs_only:
-            message = "no run record found; caller asserted a docs-only change (level 1 ceiling)"
-            print(json.dumps({"status": "pass_with_warning", "warning": message}) if args.json else f"WARN: {message}")
+            print("WARN: no run record found; caller asserted a docs-only change (level 1 ceiling)")
             return 1 if args.expect_fail else 0
         errors.append("no run record found in docs/agent-runs/ for this change")
 
@@ -194,15 +225,12 @@ def main(argv: list[str] | None = None) -> int:
         errors.extend(f"{record.name}: {p}" for p in problems)
         checked.append(info)
 
-    if args.json:
-        print(json.dumps({"status": "fail" if errors else "pass", "errors": errors, "records": checked}, indent=2, default=str))
-    else:
-        for info in checked:
-            print(f"record: {info['record']} (action rows: {info['action_rows']})")
-        for error in errors:
-            print(f"FAIL: {error}")
-        if not errors:
-            print("PASS: provenance chain resolves for this change")
+    for info in checked:
+        print(f"record: {info['record']} (action rows: {info['action_rows']})")
+    for error in errors:
+        print(f"FAIL: {error}")
+    if not errors:
+        print("PASS: provenance chain resolves for this change")
 
     if args.expect_fail:
         if errors:

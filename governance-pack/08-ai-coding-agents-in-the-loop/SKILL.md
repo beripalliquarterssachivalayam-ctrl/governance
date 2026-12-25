@@ -60,7 +60,7 @@ Use it every time an AI session touches the repository. Use the report template 
    *Check:* every claimed result in the report maps to a line in `action_log` with the same command.
 
 5. **Write the run record before opening the PR.** Copy `templates/run-record.md`, fill the frontmatter (`run_id`, `requester_github_handle`, `requester_reference`, `model`, `model_version`, `prompt_path`, `prompt_hash`, `commit_sha`, `pr_number`, `risk_class`), then the snapshot, the action log, and the verification links.
-   *Plain language:* this is the receipt for the work. Success is a record whose `commit_sha` matches the PR head and whose `prompt_hash` matches the real file.
+   *Plain language:* this is the receipt for the work. Success is a record whose `commit_sha` names a commit inside this change and whose `prompt_hash` matches the real file.
    *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` passes.
 
 6. **Write one State Delta after verification, not before.** Compact fields only: hypothesis, files touched, diff pointer, verification command, result, evidence link, confidence, unresolved.
@@ -86,7 +86,7 @@ Use it every time an AI session touches the repository. Use the report template 
 | `model_version` | `<exact version or snapshot id>` | Q3 |
 | `prompt_path` | `prompts/2026-12/impl-0001.md` | Q3 |
 | `prompt_hash` | `<sha256 of the prompt file>` | Q3 |
-| `commit_sha` | `<40-char sha>` | join key |
+| `commit_sha` | `<40-char sha>` | join key — the implementation commit, which must be the head or an ancestor of it |
 | `pr_number` | `57` | Q4 join |
 | `risk_class` | `2` | decides mandatory questions |
 | `backend_tier` | `free-hosted` / `local` / `unknown` | orchestration |
@@ -132,7 +132,7 @@ sha256sum prompts/2026-12/impl-0001.md   # compare to prompt_hash in the record
 ls docs/blackboard/deltas | tail -1
 ```
 
-Minimum evidence level: **3**. First failed condition: the run record's `commit_sha` is not the PR head, or `credential_scope` is empty.
+Minimum evidence level: **3**. First failed condition: the run record's `commit_sha` is neither the head nor an ancestor of it, or `credential_scope` is empty.
 
 Named human who accepts residual risk: the **Owner** — the agent cannot accept risk on its own work.
 

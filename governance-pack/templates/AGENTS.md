@@ -70,7 +70,8 @@ A change is done only when all five are true:
 
 1. The issue's verification command ran in this session and exited 0.
 2. The project's test command ran and its result is quoted.
-3. A run record exists at `docs/agent-runs/RUN-<date>-<id>.md` with `commit_sha` = the PR head.
+3. A run record exists at `docs/agent-runs/RUN-<date>-<id>.md` whose `commit_sha` names a commit
+   inside this change — the PR head, or an ancestor of it.
 4. A State Delta exists with `verification_command` and `verification_result`.
 5. The report opens with `READY | UNVERIFIED | BLOCKED | HOTFIX` and closes with `Skipped / not checked: … · Residual risk: …`.
 
