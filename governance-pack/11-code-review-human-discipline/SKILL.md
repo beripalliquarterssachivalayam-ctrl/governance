@@ -2,7 +2,7 @@
 name: 11-code-review-human-discipline
 description: "Human review: what a person verifies personally, how to write it, and when a second human is mandatory."
 license: MIT
-version: "1.7.0"
+version: "1.7.1"
 triggers:
   - a human is about to approve a merge
   - a class-3 change needs sign-off
