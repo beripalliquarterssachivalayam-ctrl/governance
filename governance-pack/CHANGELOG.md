@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] — 2026-12-26
+
+Release provenance hardening following a fresh adversarial review of v1.7.0.
+
+### Fixed
+
+- Release manifests now require a full 40-character `source_commit`, exactly one digest row and exactly one Tag row matching the manifest filename.
+- When a release tag exists, `tag_commit` is mandatory and must equal the exact commit resolved by the tag ref.
+- The tagged `governance-pack/` tree must reproduce the declared SHA-256, and `source_commit` must be an ancestor of the tag target.
+- Duplicate identity rows are rejected instead of allowing a valid row to mask an invalid duplicate.
+- Pending-tag PR output no longer says the tag was checked. The pending result explicitly states that tag identity and tagged-tree verification remain outstanding.
+- Release instructions now document the two-stage lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
+
+### Security / limitations
+
+- The digest and tag checks establish identity and consistency, not the substantive quality of the artifact.
+- Pull-request CI retains a narrow, explicit pending-tag window; strict push validation must pass after the release tag and binding are present.
+- No existing release tags are moved by this change.
+
+## [1.7.0] — 2026-12-25
 ## [1.7.0] — 2026-12-25
 
 Production-readiness sweep, tests first. Every defect below was found by attacking the shipped checks and instructions, not by re-reading them; each fix lands with a negative control (59 tests, was 39). Decision record: `docs/decisions/ADR-0006` in the adopting repository.
