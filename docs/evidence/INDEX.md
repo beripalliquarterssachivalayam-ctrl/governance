@@ -98,6 +98,46 @@
 | 2026-12-25 | unscannable blob removed | content scan, then `git rm agents-proposed.zip` | no secret-shaped strings found; sha256 `1efe4117…` recorded, recoverable from `a37d31f` | `governance-pack/ANALYSIS-agents-proposed-v3.md` |
 | 2026-12-25 | release digest (v1.7.0) | `git ls-tree -r 996ce00:governance-pack \| sha256sum` | `6879cf60…`; tag reproduction pending until `v1.7.0` is applied at merge | `docs/releases/v1.7.0.md` |
 
+### 2026-12-26 — release identity hardening v1.7.1 (PR #11)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | pack integrity | `validate_pack.py --root governance-pack` | PASS | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | negative controls | `unittest discover -s governance-pack/scripts -p 'test_*.py' -v` | PASS — 70 tests | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | provenance, blackboard and prompt/path checks | workflow steps 6–12 | PASS — worked example, self-test, repository provenance, blackboard, prompt index and documented paths | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | release manifest verification | `check_release_manifest.py --root . --allow-pending-tags` (PR event) | PASS — four published releases; full source SHAs, exact tag targets, digests and ancestry all verified | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+
+**Run scope:** PR-triggered validation on head `f4bd87068c2a9232870195287318353d57846a0f`. The workflow checked GitHub's synthetic merge ref. This run occurred before the subsequent run-record/evidence-index append-only commits; the PR workflow reruns on the updated head. Cross-model and second-human review remain pending.
+
+### 2026-12-26 — v1.7.1 tag-lookup operational-failure control (PR #11)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | tag lookup operational failure cannot become pending | `test_git_tag_lookup_failure_is_not_misreported_as_pending` + `check_release_manifest.py` | PASS — only `git show-ref` missing-ref exit 1 may enter PENDING; other Git failures are hard errors | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
+| 2026-12-26 | complete final PR validation | `validate-pack` on head `45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562` | SUCCESS — 71 tests, pack integrity, provenance, blackboard, prompt index, paths and release identity checks all pass | [Actions run 51848532765](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848532765) |
+
+### 2026-12-26 — PR #11 release identity validation (exact-head evidence)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | pack integrity | `validate_pack.py --root governance-pack` | PASS | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | release identity and parser negative controls | `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v` | PASS — 81 tests OK, including Tag suffix, canonical tag refs, tag movement/ancestry, identity-label boundaries and SHA-in-label attacks | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | worked-example provenance and blackboard | workflow steps 6–7 | PASS | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | gate negative self-test | `provenance_gate.py ... --expect-fail` | PASS — invalid example correctly rejected | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | repository provenance | `provenance_gate.py --root . --commit-sha "$GITHUB_SHA"` | FAIL — the PR run record used a conversational-request sentinel that the then-current gate treated as a missing file; a narrowly scoped explicit sentinel and tests have since been added | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+| 2026-12-26 | downstream repository checks | blackboard, prompt index, documented paths and release digest step | NOT REACHED — workflow halted after repository provenance failed; no PASS claim | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
+
+Run scope: exact PR head `1416989a196cb54ddd421b02da589b0616e79d16`. A fresh Actions run is required after the provenance-gate correction and run-record/delta updates. No merge or release tag action is implied by these test results.
+### 2026-12-26 — exact-head validation and cross-branch preservation
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | complete PR #11 workflow | `validate-pack` on exact head `7da389f9b39ab34b8c50de9075ffe7a2d5d956b5` | **PASS** — every step and post-action completed successfully, including 81 tests, repository provenance, blackboard, prompt register, documented paths and release digest reproduction | [Actions run 51859725296](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859725296) |
+| 2026-12-26 | PR #9 historical branch validation | `validate-pack` on exact head `2f46f38077ff7ce6eb9a89ae4c558a60e99d6a9c` | **PASS** — all workflow steps completed, including 42 tests and release-manifest verification; retained as historical evidence only, because PR #9 was closed unmerged against an older base | [Actions run 51845116696](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51845116696) |
+| 2026-12-26 | PR #9 work preservation | compare trees for `main`, PR #9 and PR #11 | PR #9 run/delta/ADR/challenge/prompt retained; PR #11's newer implementation and README kept; unscannable `agents-proposed.zip` excluded from current tree; original PR #9 head retained as a second parent | [PR #9](https://github.com/beripalliquarterssachivalayam-ctrl/governance/pull/9) · [PR #11](https://github.com/beripalliquarterssachivalayam-ctrl/governance/pull/11) |
+| 2026-12-26 | branch deletion capability | connected GitHub action inventory and repository permissions | no delete-ref action is exposed; connected identity has write but not admin/maintain access. No branch was deleted or ref moved as a substitute | GitHub connector capability snapshot |
+
+Final integration verification remains required after the history-preserving merge commit. Release tags were not moved or created.
 ## Provenance drills
 
 ### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
@@ -187,3 +227,14 @@
 | Transcripts, screenshots, full third-party documents | never committed | commit the hash and the reference instead | privacy, size, licence |
 
 Owner of this policy: @beripalliquarterssachivalayam-ctrl · Last reviewed: 2026-12-25
+
+### 2026-12-26 — PR #11 release identity correction (current review session)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | latest PR #11 CI result | inspect run `51854257582` on exact head `67c8bdcb…` | **FAIL** — 79 tests, 13 failures; output contains Tag-cell message absent from checker blob at exact head; reproducibility hold | Actions run `51854257582` |
+| 2026-12-26 | release checker/parser revisions | GitHub file/commit APIs | committed to PR branch; runtime validation **pending** | PR #11 |
+| 2026-12-26 | tag-event lifecycle | inspect workflow and checker source | intermediate mode committed; integration test **pending** | PR #11 |
+| 2026-12-26 | external independent review | reviewer/runtime availability | **PENDING** — no independent review performed | `docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md` |
+
+Corrections: the previous run record and blackboard delta cited a 71-test green result on an older head. That result is superseded for the present patch set and must not be used as evidence of this head. The current code remains unverified until Actions completes on the exact head.

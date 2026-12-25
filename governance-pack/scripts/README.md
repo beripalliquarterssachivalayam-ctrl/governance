@@ -11,7 +11,7 @@ Six check scripts and one negative-control suite — the seven checks `INSTALL.m
 | `check_blackboard.py` | do deltas resolve, and is any lease duplicated? | 0 pass · 1 fail · 2 usage |
 | `check_doc_paths.py` | does every path the pack tells a reader to use exist? | 0 pass · 1 fail · 2 usage |
 | `check_prompt_index.py` | does the prompt register match the prompt files and their hashes? | 0 pass · 1 fail · 2 usage |
-| `check_release_manifest.py` | does every release digest reproduce from its source commit and its tag? | 0 pass · 1 fail · 2 usage |
+| `check_release_manifest.py` | do the full source SHA, exact tag target, both tree digests and source-to-tag ancestry agree? | 0 pass · 1 fail · 2 usage |
 | `test_validators.py` | can these validators actually reject something? | unittest conventions |
 
 ## Use
@@ -93,14 +93,14 @@ python3 governance-pack/scripts/provenance_gate.py --root . --pr 0 --commit-sha 
 
 `check_release_manifest.py`
 
-- a manifest with no digest, no `source_commit`, or no Tag row;
+- a missing, abbreviated, malformed or duplicate digest/source/Tag identity row;
 - a Tag row that names a different release than the manifest file itself;
 - a digest that does not match the tree at `source_commit`, or does not reproduce from the tag;
-- a tag (or source commit) that is not present locally — strict by default, so a shallow clone fails loudly with the remedy. `--allow-pending-tags` exists for pull-request CI, where a manifest legitimately precedes its tag; it prints `PASS-WITH-PENDING`, never a bare PASS.
+- a tag (or source commit) that is not present locally — strict by default, so a shallow clone fails loudly with the remedy. `--allow-pending-tags` exists for pull-request CI, where a manifest legitimately precedes its tag; it prints `PASS-WITH-PENDING`, never a bare PASS. Only the explicit missing-ref result from `git show-ref` may be pending; Git/runtime errors fail closed.
 
 ## Wiring into CI
 
-`templates/ci-quality-gate.yml` runs the unit tests and config validation in the fast job, `provenance_gate.py` plus `check_prompt_index.py` in the provenance job, and `validate_pack.py`, `check_blackboard.py` and `check_doc_paths.py` in the orchestration job. This repository's own workflow additionally runs `check_release_manifest.py` — strict on pushes to `main`, `--allow-pending-tags` on pull requests. The provenance job passes event data through `env:` and quotes it — never interpolate `${{ github.event.* }}` into a `run:` block, or issue titles become shell input.
+`templates/ci-quality-gate.yml` runs the unit tests and config validation in the fast job, `provenance_gate.py` plus `check_prompt_index.py` in the provenance job, and `validate_pack.py`, `check_blackboard.py` and `check_doc_paths.py` in the orchestration job. This repository's own workflow additionally runs `check_release_manifest.py` — strict on pushes to `main`, `--allow-pending-tags` on pull requests. The provenance job passes event data through `env:` and quotes it — never interpolate `${{ github.event.* }}` into a `run:` block, or issue titles become shell input. Release PRs use a two-stage binding: the tag may be pending before merge; after the tag is created, a docs-only commit must add its exact `tag_commit` SHA. Push validation is strict.
 
 ## Extending
 

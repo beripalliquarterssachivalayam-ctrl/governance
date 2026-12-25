@@ -2,7 +2,7 @@
 name: 02-repository-setup-for-agents
 description: "Repository setup: the files an agent needs, where provenance and orchestration write, and the clean-checkout test."
 license: MIT
-version: "1.7.0"
+version: "1.7.1"
 triggers:
   - new repository
   - adopting an existing repository

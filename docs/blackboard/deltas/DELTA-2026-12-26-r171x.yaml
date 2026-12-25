@@ -1,0 +1,32 @@
+delta_id: DELTA-2026-12-26-r171x
+task_id: PR-11
+agent_role: "builder+verifier"
+hypothesis: "Strict release identity checks are required for source commit, tag version, tag target, digest and ancestry. The parser regression suite and all downstream repository gates have passed on PR #11 head 7da389f9; the later branch-consolidation commit must be revalidated."
+files_touched:
+  - "governance-pack/scripts/check_release_manifest.py"
+  - "governance-pack/scripts/test_validators.py"
+  - "governance-pack/scripts/provenance_gate.py"
+  - ".github/workflows/validate-pack.yml"
+  - "docs/decisions/ADR-0008-exact-release-tag-identity.md"
+  - "governance-pack/templates/release-manifest.md"
+  - "governance-pack/CHANGELOG.md"
+  - "governance-pack/INSTALL.md"
+  - "prompts/2026-12/governance-owner-audit-karpathy-consolidation.md"
+  - "prompts/PROMPT_INDEX.md"
+  - "docs/agent-runs/RUN-2026-12-26-r171i.md"
+  - "docs/agent-runs/RUN-2026-12-26-r171x.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-r171i.yaml"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
+  - "docs/evidence/INDEX.md"
+patch_ref: "branch fix/v1.7.1-release-tag-identity; exact-head validated commit 7da389f9b39ab34b8c50de9075ffe7a2d5d956b5"
+verification_command: "GitHub Actions validate-pack on exact PR #11 head"
+verification_result: "PASS — exact-head Actions run 51859725296 on 7da389f9b39ab34b8c50de9075ffe7a2d5d956b5 completed successfully. Pack integrity, 81 tests, worked-example provenance and blackboard, provenance self-test, repository provenance and blackboard, prompt register, documented paths, release digest reproduction, evidence summary, and post-action steps all passed. This verification predates the current branch-audit integration commit; that resulting head requires a fresh run."
+evidence_link: "docs/agent-runs/RUN-2026-12-26-r171x.md"
+confidence: "medium"
+unresolved:
+  - "obtain actual independent human or cross-model review"
+  - "exercise tag-event and strict post-tag follow-up in a disposable repository"
+  - "obtain hosted-adopter evidence and enforceable branch/tag protection"
+  - "merge and branch cleanup are pending the above gates and available permissions"
+created_at: 2026-12-26T01:00:00+05:30
+expires_at: 2027-03-25

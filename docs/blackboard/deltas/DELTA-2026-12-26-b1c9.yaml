@@ -1,0 +1,33 @@
+delta_id: DELTA-2026-12-26-b1c9
+task_id: PR-11
+agent_role: "owner-delegate+auditor+integrator"
+hypothesis: "PR #11 contains the current-main release-identity implementation; PR #9's older implementation is superseded, but its unique historical audit artifacts and source ancestry should be retained. The root README needs a foundation-first explanation."
+files_touched:
+  - "README.md"
+  - "docs/agent-runs/RUN-2026-12-26-v162a.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-v162a.yaml"
+  - "docs/decisions/ADR-0006-release-tag-identity.md"
+  - "docs/decisions/ADR-0008-exact-release-tag-identity.md"
+  - "docs/reviews/CHALLENGE-2026-12-26-v162a.md"
+  - "docs/reviews/CHALLENGE-2026-12-26-pr11.md"
+  - "docs/agent-runs/RUN-2026-12-26-r171x.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
+  - "docs/evidence/INDEX.md"
+  - "docs/agent-runs/RUN-2026-12-26-b1c9.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-b1c9.yaml"
+  - "prompts/2026-12/governance-integrity-audit-v1.6.2.md"
+  - "prompts/PROMPT_INDEX.md"
+patch_ref: "history-preserving merge-resolution commit on fix/v1.7.1-release-tag-identity; first parent PR11 head 7da389f9; second parent PR9 head 2f46f380"
+verification_command: "GitHub Actions validate-pack on PR #11 head"
+verification_result: "Parent PR11 head 7da389f9 passed all workflow steps in run 51859725296. PR9's historical exact head 2f46f380 passed all workflow steps in run 51845116696. New cross-branch document preservation and history-resolution commit requires fresh exact-head Actions validation before mainline merge."
+evidence_link: "docs/agent-runs/RUN-2026-12-26-b1c9.md"
+confidence: "medium"
+unresolved:
+  - "fresh exact-head Actions run on the history-preserving integration commit"
+  - "merge PR #11 to main after all gates pass"
+  - "branch deletion cannot be executed through the connected GitHub action set"
+  - "tag-event and strict post-tag lifecycle integration test in a disposable repository"
+  - "hosted adopter trial and server-enforced branch/tag restrictions unavailable"
+  - "independent second-human/cross-model review not performed; ADR-0005 challenge-review compensating control applies"
+created_at: 2026-12-26T04:03:00+05:30
+expires_at: 2027-03-26

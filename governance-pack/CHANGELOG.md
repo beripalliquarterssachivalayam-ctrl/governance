@@ -2,6 +2,28 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] — 2026-12-26
+
+Release provenance hardening following adversarial review. Verification of this PR head remains pending; see the current evidence entry in `docs/evidence/INDEX.md`.
+
+### Fixed
+
+- Release manifests now require a full 40-character `source_commit`, exactly one digest row and exactly one Tag row matching the manifest filename.
+- When a release tag exists, `tag_commit` is mandatory and must equal the exact commit resolved by the tag ref.
+- The tagged `governance-pack/` tree must reproduce the declared SHA-256, and `source_commit` must be an ancestor of the tag target.
+- Duplicate identity rows are rejected instead of allowing a valid row to mask an invalid duplicate.
+- Pending-tag PR output verifies only the source commit/tree and explicitly leaves tag identity and tagged-tree verification outstanding.
+- A tag-push event now runs an intermediate `PASS-TAG-EVENT` check for the resolved target, tagged-tree digest and source ancestry; a following docs-only `main` push must bind `tag_commit` and pass strict verification.
+- Release instructions now document the three-phase lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
+- Git lookup failures and timeouts fail closed. Only Git's explicit missing-ref result may enter the pre-tag pending path; runtime errors cannot masquerade as PENDING.
+- Corrected a duplicated v1.7.0 changelog heading. A previously recorded 71-test green result applied to an older head and is not evidence for this revision.
+
+### Security / limitations
+
+- The digest and tag checks establish identity and consistency, not the substantive quality of the artifact.
+- Pull-request CI retains a narrow, explicit pending-tag window; strict push validation must pass after the release tag and binding are present.
+- No existing release tags are moved by this change.
+
 ## [1.7.0] — 2026-12-25
 
 Production-readiness sweep, tests first. Every defect below was found by attacking the shipped checks and instructions, not by re-reading them; each fix lands with a negative control (59 tests, was 39). Decision record: `docs/decisions/ADR-0006` in the adopting repository.
