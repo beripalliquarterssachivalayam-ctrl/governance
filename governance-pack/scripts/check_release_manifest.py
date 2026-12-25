@@ -140,7 +140,7 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
         if source_sha and not SHA40.fullmatch(source_sha):
             errors.append(f"{manifest.name}: source_commit must be a full 40-character lowercase hexadecimal SHA")
         # The documented grammar permits one backticked version followed by plain explanatory text.
-        tag_match = re.match(r"^`(v[0-9]+\\.[0-9]+\\.[0-9]+)`(?:\\s+[^`]*?)?$", tag_name) if tag_name else None
+        tag_match = re.match(r"^`(v[0-9]+\.[0-9]+\.[0-9]+)`(?:\s+[^`]*?)?$", tag_name) if tag_name else None
         tag_version = tag_match.group(1) if tag_match else ""
         if tag_name and (not tag_match or len(VERSION_TOKEN.findall(tag_name)) != 1):
             errors.append(f"{manifest.name}: Tag value must contain exactly one backticked vMAJOR.MINOR.PATCH token and optional plain note")
