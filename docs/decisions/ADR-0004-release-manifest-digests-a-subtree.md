@@ -41,6 +41,18 @@ This is the same shape as ADR-0001: a record cannot contain the hash of the thin
 | A manifest is written from memory rather than measured | the digest is 64 hex characters that either match or do not | the same command, run by any reader |
 | The register drifts from the prompt files | `check_prompt_index.py` in CI, with two negative controls | `test_prompt_index_catches_a_stale_hash` |
 
+## Correction — same day
+
+The decision as first written said "reproduce with `git archive <source_commit> governance-pack | sha256sum`". That command is **wrong for this purpose**: `git archive` writes a pax global header containing the commit id, so an identical tree digests differently at every commit, and a reader who runs it against the tag gets a mismatch on an untampered artifact.
+
+Amended rule: digest the **tree listing**, not an archive.
+
+```bash
+git ls-tree -r <commit-or-tag>:governance-pack | sha256sum
+```
+
+It depends only on paths, modes and blob hashes, so it is identical at every commit that ships the same tree — verified at `0979864`, `27df37d`, the v1.5.0 merge commit, and through the tag itself. The finding goes in the threat note's own terms: a reproduction command that fails on a good artifact is worse than no command, because it trains readers to ignore the check.
+
 ## Reconsideration trigger
 
 Revisit if the pack gains a build step that produces a single artifact file — then the digest should cover that file and the two-SHA split disappears.

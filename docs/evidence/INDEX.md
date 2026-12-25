@@ -57,7 +57,7 @@
 | 2026-12-25 | the earlier gap closes | `provenance_gate.py --root . --pr 4 --commit-sha 835a5bf` | PASS — reconstructed record, level 0–1 | `docs/agent-runs/RUN-2026-12-25-c4r1.md` |
 | 2026-12-25 | secrets and PII sweep | validator secret scan + `grep -rEn 'ghp_\|github_pat_\|AKIA\|BEGIN .*PRIVATE KEY'` | no matches; 1 absolute sandbox path found and removed | `RUN-2026-12-25-f1n4.md` |
 | 2026-12-25 | contradiction sweep | skills vs repository settings, docs vs files | 2 found: `delete_branch_on_merge` off (recorded as a deviation), `PROMPT_INDEX` claimed but missing (created) | `GOVERNANCE.md` §5 |
-| 2026-12-25 | release digest is reproducible | `git archive 0979864 governance-pack \| sha256sum` | `ebfdb9c4…d4acc4` | `docs/releases/v1.5.0.md` |
+| 2026-12-25 | release digest reproduces from the tag | `git ls-tree -r v1.5.0:governance-pack \| sha256sum` | `667f2008…` at every commit shipping this tree; the earlier `git archive` digest did not reproduce | `docs/releases/v1.5.0.md` |
 
 
 ## Provenance drills
