@@ -47,7 +47,30 @@
 | 2026-12-25 | PR #2 merged under the owner's grant | `gh pr merge 2 --merge` | MERGED, Q4 filled in the PR body before merging | `docs/decisions/ADR-0003-*.md` |
 
 
+### 2026-12-25 — pack v1.5.0 (PR #5), production-readiness pass
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | pack integrity at v1.5.0 | `validate_pack.py --root governance-pack` | PASS — 18 skills, 3 truth-table copies, **2 licence copies compared** | commit `0979864` |
+| 2026-12-25 | negative controls | `python3 -m unittest discover …` | 35 tests OK (was 32) | commit `0979864` |
+| 2026-12-25 | prompt register cannot drift | `check_prompt_index.py --root .` | PASS — 4 rows; 2 negative controls prove it can fail | `governance-pack/scripts/` |
+| 2026-12-25 | the earlier gap closes | `provenance_gate.py --root . --pr 4 --commit-sha 835a5bf` | PASS — reconstructed record, level 0–1 | `docs/agent-runs/RUN-2026-12-25-c4r1.md` |
+| 2026-12-25 | secrets and PII sweep | validator secret scan + `grep -rEn 'ghp_\|github_pat_\|AKIA\|BEGIN .*PRIVATE KEY'` | no matches; 1 absolute sandbox path found and removed | `RUN-2026-12-25-f1n4.md` |
+| 2026-12-25 | contradiction sweep | skills vs repository settings, docs vs files | 2 found: `delete_branch_on_merge` off (recorded as a deviation), `PROMPT_INDEX` claimed but missing (created) | `GOVERNANCE.md` §5 |
+| 2026-12-25 | release digest is reproducible | `git archive 0979864 governance-pack \| sha256sum` | `ebfdb9c4…d4acc4` | `docs/releases/v1.5.0.md` |
+
+
 ## Provenance drills
+
+### 2026-12-25 — change `0979864` (PR #5, v1.5.0)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-p5r2.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/agent-skills-production-readiness.md` @ `74257bc2…` → resolves
+- Q4 approver: owner standing grant, recorded in the PR body → resolves at merge
+- Q5 release: `docs/releases/v1.5.0.md`, digest `ebfdb9c4…`, reproducible with one command → resolves
+- Q6 capability: credential scope = this repository, captured before the first tool call → resolves
+- Time taken: under two minutes; five PRs of history now resolve without manual filtering
 
 ### 2026-12-25 — change `dc7e0c7` (PR #3, v1.4.0)
 

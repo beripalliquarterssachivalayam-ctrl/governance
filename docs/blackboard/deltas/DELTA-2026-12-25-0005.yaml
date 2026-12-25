@@ -1,0 +1,24 @@
+delta_id: DELTA-2026-12-25-0005
+task_id: PR-5
+agent_role: "verifier"
+hypothesis: "the pack demands artefacts of adopters that it does not ship itself (licence, prompt register, self-installation, release manifest), and one committed record leaks the sandbox path"
+files_touched:
+  - "LICENSE"
+  - "governance-pack/LICENSE"
+  - "prompts/PROMPT_INDEX.md"
+  - "governance-pack/scripts/check_prompt_index.py"
+  - "governance-pack/scripts/validate_pack.py"
+  - "AGENTS.md"
+  - "GOVERNANCE.md"
+  - "SCOPE.md"
+  - "docs/releases/v1.5.0.md"
+  - "docs/agent-runs/RUN-2026-12-25-c4r1.md"
+patch_ref: "commit 0979864 on branch arena/345fb6a7-governance"
+verification_command: "python3 governance-pack/scripts/check_prompt_index.py --root ."
+verification_result: "PASS: every prompt file is registered and every registered hash matches (4 rows); validator also compares 2 licence copies"
+evidence_link: "docs/agent-runs/RUN-2026-12-25-p5r2.md"
+confidence: "high"
+unresolved:
+  - "the pack still has no second human reviewer and no end-to-end trial on a real product repository"
+created_at: 2026-12-25T21:26:00Z
+expires_at: 2027-03-25

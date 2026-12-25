@@ -2,7 +2,7 @@
 name: 17-memory-and-orchestration
 description: "Memory and orchestration: a memory contract, blackboard deltas, leases, and the economics of N agents."
 license: MIT
-version: "1.4.0"
+version: "1.5.0"
 triggers:
   - more than one agent or session works on the project
   - rate limits, retries, or duplicated work appear

@@ -1,6 +1,6 @@
 # Universal GitHub Governance Skill Pack
 
-**Version 1.4.0** · vendor-neutral · free-tier-first · evidence-bound
+**Version 1.5.0** · vendor-neutral · free-tier-first · evidence-bound
 **Path covered:** zero → shipment-ready, including the parts most packs skip: provenance you can audit, and orchestration economics for multi-agent work.
 
 This pack is not a book about governance. It is eighteen skill files, a kernel, and a set of copy-ready artifacts that make one sentence true:
@@ -92,4 +92,4 @@ The earlier draft of this specification claimed "2,000 Actions minutes/month" on
 
 ## 7. Licence and reuse
 
-MIT. Copy the artifacts into your repository, edit the placeholders, keep the rules you can enforce, and delete what you cannot maintain. A rule nobody follows is worse than no rule, because it teaches readers to ignore the file.
+MIT — `LICENSE` at the repository root and `governance-pack/LICENSE`, byte-compared by the validator so the two copies cannot drift. Copy the artifacts into your repository, edit the placeholders, keep the rules you can enforce, and delete what you cannot maintain. A rule nobody follows is worse than no rule, because it teaches readers to ignore the file.

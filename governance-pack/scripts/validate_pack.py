@@ -319,6 +319,17 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"scripts/{module}.py is not imported by the test suite "
                               "(a rule without a test that can fail is a suggestion)")
 
+    licence = root / "LICENSE"
+    root_licence = root.parent / "LICENSE"
+    if not licence.exists():
+        errors.append("LICENSE is missing from the pack: the pack ships MIT files and must ship the licence")
+    elif root_licence.exists():
+        if licence.read_bytes() != root_licence.read_bytes():
+            errors.append("governance-pack/LICENSE and the repository LICENSE differ; one text, two copies")
+        notes.append("licence copies compared: 2")
+    if manifest.get("license") and licence.exists() and "MIT" not in licence.read_text(encoding="utf-8"):
+        errors.append(f"manifest declares license {manifest.get('license')!r} but LICENSE does not contain it")
+
     errors.extend(scan_vendors(root))
     errors.extend(scan_links(root))
     errors.extend(scan_secrets(root))
