@@ -40,13 +40,13 @@ files_touched:
   - "docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md"
   - "prompts/2026-12/governance-release-identity-audit-v1.7.1.md"
   - "prompts/PROMPT_INDEX.md"
-patch_ref: "commit 8798a9bddc270881d0a481e1de6ec91e1ca5e7b5"
+patch_ref: "branch fix/v1.7.1-release-tag-identity; validated PR head f4bd87068c2a9232870195287318353d57846a0f"
 verification_command: "GitHub Actions validate-pack on PR #11"
-verification_result: "PENDING — PR not yet opened; no CI result claimed"
+verification_result: "PASS — GitHub Actions PR run 51848189445; 70 tests and all workflow checks passed on PR head f4bd87068c2a9232870195287318353d57846a0f"
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171i.md"
 confidence: "medium"
 unresolved:
-  - "execute and inspect PR Actions negative-control and full validation suite"
+
   - "obtain actual independent model or human review"
   - "owner approval of ADR-0008"
   - "hosted adopter trial and server-enforced tag/branch restrictions unavailable"
