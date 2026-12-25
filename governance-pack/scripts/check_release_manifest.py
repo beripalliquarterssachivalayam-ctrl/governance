@@ -30,12 +30,15 @@ TAG = re.compile(r"^\|\s*Tag\s*\|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60[^|]*\|\s*$
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
-    proc = subprocess.run(
-        ["git", "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return 127, ""
     return proc.returncode, proc.stdout
 
 
