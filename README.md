@@ -1,6 +1,6 @@
 # Governance pack for agent-written software
 
-**Version 1.7.0** · MIT · vendor-neutral · free-tier-first
+**Version 1.7.1** · MIT · vendor-neutral · free-tier-first
 
 A merged change should be explainable from the repository alone — who asked, what the agent did, which model and prompt, who approved, what shipped, and what the agent could reach — by someone who was not there, after the AI vendor's logs are gone.
 
