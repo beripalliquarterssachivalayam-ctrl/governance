@@ -8,12 +8,14 @@ A documentation and script pack. Its scripts read files and print results; they 
 
 | Version | Supported |
 |---|---|
-| `1.5.x` | yes |
-| older | no — the pack is documentation; use the current version |
+| `1.6.x` | yes — current supported line |
+| older | no — upgrade to the current supported line |
+
+Security fixes are made on the current supported line. A fix for an older line is not implied unless a release note explicitly names it.
 
 ## Reporting a vulnerability
 
-**Do not open a public issue.** Use GitHub's *Report a vulnerability* button (Security → Advisories → Report a vulnerability), which is available on public repositories on the Free plan.
+**Do not open a public issue.** This repository is private. Use the repository owner's private contact route or GitHub's private vulnerability-reporting facility if it is enabled for this repository. The GitHub UI setting must be verified by the owner; do not assume the public-repository *Report a vulnerability* control is available here. If neither private route is enabled, contact the owner directly before sharing exploit details.
 
 Useful reports name: the file and rule, what an adopter would do because of it, and the harm that follows. A governance pack's vulnerabilities are usually **false assurances** — a rule that claims to enforce something it does not, or a check that passes when it should fail. Those are in scope and are treated as the most serious class.
 
