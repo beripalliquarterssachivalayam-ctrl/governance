@@ -2,15 +2,16 @@
 
 <!--
 Phase A: commit this manifest in the release PR before the tag exists.
-Phase B: after merge, create the release tag at the merge commit, then append the exact
-40-character tag_commit SHA in a docs-only follow-up commit. Strict push CI verifies Phase B.
+Phase B: the tag push triggers intermediate verification of tag target, tree digest and ancestry.
+Phase C: append the exact 40-character tag_commit SHA in a docs-only follow-up commit;
+strict main-push CI verifies the final binding.
 -->
 
 ## Identity
 
 | Field | Value |
 |---|---|
-| Tag | `v<semver>` |
+| Tag | `v<semver>` — <plain explanatory note, optional> |
 | `source_commit` (full 40-character SHA whose governance-pack subtree is digested) | `<40-char SHA>` |
 | `tag_commit` (exact commit SHA resolved by the release tag; Phase A: `PENDING`) | `PENDING` |
 | Artifact | `governance-pack/` |
@@ -23,11 +24,12 @@ Phase B: after merge, create the release tag at the merge commit, then append th
 
 ### Release binding procedure
 
-1. In Phase A, use the full source commit SHA and content digest. Leave `tag_commit` as `PENDING`; the release tag does not exist yet.
-2. Pull-request CI may use `--allow-pending-tags`. It must say `PASS-WITH-PENDING`, never claim the tag was verified.
+1. In Phase A, use the full source commit SHA and content digest. Set `tag_commit` to literal `PENDING` because the release tag does not exist yet.
+2. Pull-request CI may use `--allow-pending-tags`. It must say `PASS-WITH-PENDING`; only the source commit and source-tree digest are verified.
 3. Merge the PR and create the tag at the intended release commit. Do not move an existing tag.
-4. Resolve the tag to its commit SHA and replace `PENDING` with that exact 40-character SHA in a docs-only follow-up commit.
-5. Strict push CI must pass without `--allow-pending-tags`. It verifies the tag target, digest at the source and tag, and source-to-tag ancestry.
+4. The tag-push workflow runs `--allow-tag-event <tag>`. It must verify the concrete tag target, tagged-tree digest, and source ancestry, then report only `PASS-TAG-EVENT`.
+5. Resolve the tag to its commit SHA and replace `PENDING` with that exact 40-character SHA in a docs-only follow-up commit.
+6. Strict main-push CI must pass without pending/tag-event exceptions and verify the committed binding against the tag ref.
 
 A digest establishes identity/integrity of the declared tree; it does not establish that the contents are correct or safe.
 
