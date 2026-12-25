@@ -22,7 +22,7 @@ PR #9 had implemented parts of exact tag identity on a parallel v1.6.2 branch, b
 6. Git command failures and timeouts fail closed as validation errors; they do not produce a traceback or success-shaped output.
 7. Published tags are never moved to make a check pass. Existing release manifests are bound to the exact tag targets currently returned by GitHub. No tag is created or changed by this PR.
 
-## Two-stage release procedure
+## Three-phase release procedure
 
 **Phase A — release PR:** prepare the manifest with its full source SHA and digest and an explicit `tag_commit = PENDING` row. Pull-request CI may report only `PASS-WITH-PENDING` while that release tag does not exist.
 
