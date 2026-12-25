@@ -183,8 +183,8 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             else:
                 errors.append(f"{manifest.name}: tag {tag_version} is absent; strict verification requires the tag")
             continue
-        if ref_code != 0:
-            errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists (exit {ref_code}); verification failed closed")
+        if ref_code not in (0, 1):
+            errors.append(f"{manifest.name}: Git could not determine whether tag {tag_version} exists (exit {ref_code}); verification failed closed")
             continue
 
         tag_code, tag_output = _git(root, "rev-parse", "--verify", f"refs/tags/{tag_version}^{{commit}}")
