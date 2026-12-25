@@ -40,15 +40,17 @@ files_touched:
   - "docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md"
   - "prompts/2026-12/governance-release-identity-audit-v1.7.1.md"
   - "prompts/PROMPT_INDEX.md"
-patch_ref: "branch fix/v1.7.1-release-tag-identity; validated PR head 45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562"
-verification_command: "GitHub Actions validate-pack on PR #11"
-verification_result: "PASS — GitHub Actions PR run 51848532765; 71 tests and all workflow checks passed on PR head 45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562"
+patch_ref: "branch fix/v1.7.1-release-tag-identity; latest evidence correction commit 6dcd03ce2bdb5f3f0d3f66cbceb1fe0ea98da50c"
+verification_command: "GitHub Actions validate-pack on current PR #11 head"
+verification_result: "NOT YET VERIFIED. Historical run 51851255389 on earlier head b5e2d674fbe65bb908c76824aa7761849fbf6c03 ran 77 tests and failed 9. Later checker, fixture, workflow and documentation commits have not yet been validated by Actions."
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171i.md"
 confidence: "medium"
 unresolved:
 
+  - "obtain a fresh successful Actions run on the exact final PR head"
   - "obtain actual independent model or human review"
-  - "owner approval of ADR-0008"
+  - "owner acceptance of ADR-0008 after review"
   - "hosted adopter trial and server-enforced tag/branch restrictions unavailable"
+  - "validate tag-event PASS-TAG-EVENT lifecycle and follow-up strict push in a disposable test release repository"
 created_at: 2026-12-25T21:03:12Z
 expires_at: 2027-03-25
