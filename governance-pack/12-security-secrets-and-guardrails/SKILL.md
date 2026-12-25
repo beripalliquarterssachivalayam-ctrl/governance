@@ -2,7 +2,7 @@
 name: 12-security-secrets-and-guardrails
 description: "Security: secret rotation, least-privilege credentials with named reach, dependency governance, injection and poisoning defence."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - auth, payments, personal data, admin functions, or public API work
   - a secret may have leaked
@@ -90,7 +90,7 @@ Use it before touching authentication, authorisation, payments, personal data, a
 
 ```bash
 gitleaks git --config .gitleaks.toml --redact -v .
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 grep -n "credential_scope" docs/agent-runs/RUN-*.md
 ```
 

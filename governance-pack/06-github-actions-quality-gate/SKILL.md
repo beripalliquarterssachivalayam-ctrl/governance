@@ -2,7 +2,7 @@
 name: 06-github-actions-quality-gate
 description: "Actions gate: fixed check order, pinned actions, least privilege, fail-closed provenance, and CI fast enough to obey."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - adding or changing a workflow
   - CI is slow, flaky, or ignored
@@ -55,7 +55,7 @@ Use it when creating CI, when a check is skipped "just this once", when CI takes
 3. **Add the fast path and the full path as separate jobs.** The fast job (lint + unit) runs on every push; the full job (build + security + provenance) runs on PRs to `main`. Path filters may skip *optional* jobs only — never a required one.
    *Check:* open a docs-only PR and confirm the required job still reports (it may finish fast, it may not be skipped silently).
 
-4. **Add the provenance job.** It runs `scripts/provenance_gate.py` against the PR: the run record describes a commit inside this change, the prompt file exists at the claimed hash, the capability snapshot has a credential scope, and (class 2/3) the record's `pr_number` matches.
+4. **Add the provenance job.** It runs `governance-pack/scripts/provenance_gate.py` against the PR: the run record describes a commit inside this change, the prompt file exists at the claimed hash, the capability snapshot has a credential scope, and (class 2/3) the record's `pr_number` matches.
    *Plain language:* this is the check that makes the honesty rules mechanical instead of aspirational. Success is a red run when you deliberately break one field.
    *Check:* break a prompt hash on purpose → the job fails → restore → the job passes.
 
@@ -64,7 +64,7 @@ Use it when creating CI, when a check is skipped "just this once", when CI takes
 
 6. **Land every rule with a test that failed first.** A new check, validator rule, or gate change is code: write the negative control, run it, watch it fail for the reason you expect, then write the rule and watch it pass. A rule with no failing-test prologue is a suggestion, and the pack's own `--expect-fail` self-test is the pattern. The pack enforces the floor: every module in `scripts/` must be imported by the test suite, so an untested validator cannot ship.
    *Plain language:* you are proving the check can reject something before you trust it to accept everything.
-   *Check:* `python3 -m unittest discover -s scripts -p 'test_*.py'` fails before the rule and passes after it; the diff shows the test landing in the same change as the rule.
+   *Check:* `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` fails before the rule and passes after it; the diff shows the test landing in the same change as the rule.
 
 7. **Publish evidence as an artifact and a summary.** Write the check results into the job summary (`$GITHUB_STEP_SUMMARY`) and upload a small JSON of commands + exit codes. Do not rely on logs alone; they expire and are prunable.
    *Check:* the run summary contains the command list; the artifact downloads and contains the same list.
@@ -88,7 +88,7 @@ Canonical job sequence and what each step proves:
 | unit tests | `pytest -q` / project equivalent | deterministic behaviour (level 3 evidence) |
 | build | `npm run build` / `python -m build` | the artifact can be produced from source |
 | security | `gitleaks detect`, `osv-scanner scan source -r .` | no secrets, no known vulnerable dependency |
-| provenance | `python3 scripts/provenance_gate.py …` | Q1–Q6 resolve for this class |
+| provenance | `python3 governance-pack/scripts/provenance_gate.py …` | Q1–Q6 resolve for this class |
 | orchestration | schema + lease + delta checks | the collaboration state is valid |
 | publish | `$GITHUB_STEP_SUMMARY`, upload small JSON artifact | evidence survives the run |
 
@@ -105,8 +105,8 @@ Workflow hardening rules:
 *Plain language:* the first command proves your workflow is pinned and read-only; the second proves the provenance check can actually fail.
 
 ```bash
-python3 scripts/validate_pack.py --root governance-pack
-python3 scripts/provenance_gate.py --root . --pr 0 --commit-sha deadbeef --expect-fail
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/provenance_gate.py --root . --pr 0 --commit-sha deadbeef --expect-fail
 ```
 
 Minimum evidence level: **3**. First failed condition: a required job that is skipped by a path filter, an unpinned `uses:`, or a provenance job that passes with a deliberately broken record.
@@ -130,7 +130,7 @@ Named human who accepts residual risk: the **Owner**.
 | Permission creep | `permissions: write-all` appears | workflow-level read-only default; a write scope needs a comment and a review (class 3) |
 | Skipped required job | path filter hides the blocking job | required checks are never path-filtered; verified in the ruleset |
 | Slow gate | 40-minute runs, people merge without waiting | runtime budget; split and measure |
-| Silent scan failure | scanner exits non-zero but the step has `continue-on-error` | banned on blocking steps; validator greps for it |
+| Silent scan failure | a step ends in a failure-swallowing fallback, or carries `continue-on-error` | banned on blocking steps; `validate_pack.py` scans the shipped workflow template (and, when installed, `.github/workflows/`) for both patterns and for unpinned actions |
 
 ## 8a. Provenance contributions
 

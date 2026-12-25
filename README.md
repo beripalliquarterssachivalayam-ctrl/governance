@@ -1,10 +1,10 @@
 # Governance pack for agent-written software
 
-**Version 1.6.0** · MIT · vendor-neutral · free-tier-first
+**Version 1.7.0** · MIT · vendor-neutral · free-tier-first
 
 A merged change should be explainable from the repository alone — who asked, what the agent did, which model and prompt, who approved, what shipped, and what the agent could reach — by someone who was not there, after the AI vendor's logs are gone.
 
-That sentence is what this repository ships the machinery for: **eighteen skill files**, a kernel, copy-ready artifacts, and five stdlib-only checks that make the claims mechanical. Start at [`governance-pack/README.md`](governance-pack/README.md).
+That sentence is what this repository ships the machinery for: **eighteen skill files**, a kernel, copy-ready artifacts, and seven stdlib-only checks that make the claims mechanical. Start at [`governance-pack/README.md`](governance-pack/README.md).
 
 | If you want to… | Read |
 |---|---|
@@ -23,6 +23,7 @@ python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'
 python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
 python3 governance-pack/scripts/check_prompt_index.py --root .
 python3 governance-pack/scripts/check_blackboard.py --root .
+python3 governance-pack/scripts/check_release_manifest.py --root .
 ```
 
 No dependencies, no network, stdlib Python 3.10+. If a check fails, the pack — not your project — is wrong.

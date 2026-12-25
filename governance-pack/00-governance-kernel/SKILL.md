@@ -2,7 +2,7 @@
 name: 00-governance-kernel
 description: "Kernel: source of truth, ownership, risk classes, evidence levels, gates, and stop conditions binding every other skill."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - project start
   - installing the pack in a repository
@@ -57,13 +57,13 @@ Record these seven answers in `GOVERNANCE.md` before the first commit. Each has 
    *Plain language:* these are the drawers where proof goes. Success looks like six empty folders that your repository can see.
    *Check:* `git status --short` shows the new folders after you add a `.gitkeep` to each.
 
-3. **Choose the repository visibility and record why.** Public on Free gives enforced rulesets, secret scanning, and unmetered standard runners; private on Free gives neither enforcement nor unmetered minutes. Write the reason in `docs/decisions/ADR-0001-repository-visibility.md`.
+3. **Choose the repository visibility and record why.** Public on Free gives enforced rulesets, secret scanning, and unmetered standard runners; private on Free gives neither enforcement nor unmetered minutes. Write the reason in the next ADR in `docs/decisions/` (plan + visibility + date), and keep the verified settings in `docs/evidence/ruleset-snapshot.md`.
    *Plain language:* you are deciding whether the rules can be enforced by GitHub or only by you. Success looks like a one-paragraph decision file naming the trade-off.
    *Check:* the ADR exists and names the plan and the visibility.
 
 4. **Assign a risk class to the repository's first change** using `references/risk-classes.md`, and write it in the issue. The class decides which gates are mandatory. *Check:* the issue body contains `risk-class: 1|2|3`.
 
-   Every document in this pack is written to `references/writing-for-agents.md` — the pointer budget, the disclosure ladder, and the completion criteria your own skills must meet. *Check:* a new or edited skill passes `python3 scripts/validate_pack.py --root .` with no description over 20 words.
+   Every document in this pack is written to `references/writing-for-agents.md` — the pointer budget, the disclosure ladder, and the completion criteria your own skills must meet. *Check:* a new or edited skill passes `python3 governance-pack/scripts/validate_pack.py --root .` with no description over 20 words.
 
 5. **Declare the evidence level each gate requires.** Default: class 1 → level 2, class 2 → level 3, class 3 → level 4. Write the mapping into `GOVERNANCE.md` §4. *Check:* the table in `GOVERNANCE.md` lists all three classes with a level.
 
@@ -76,7 +76,7 @@ Record these seven answers in `GOVERNANCE.md` before the first commit. Each has 
 
 8. **Run the pack validator and record the result.** 
    *Plain language:* this command checks that the pack itself is complete and internally consistent; "PASS" means every skill, manifest entry, and required section is present.
-   *Check:* `python3 scripts/validate_pack.py --root governance-pack` exits 0 and prints `PASS`.
+   *Check:* `python3 governance-pack/scripts/validate_pack.py --root governance-pack` exits 0 and prints `PASS`.
 
 ## 5. GitHub mechanics
 
@@ -189,7 +189,7 @@ A hard stop is an engineering decision, not a failure of the exercise.
 *Plain language:* these two commands prove the kernel is complete and that the two copies of the truth table agree; `PASS` means a future reader cannot find a missing rule or a contradictory table.
 
 ```bash
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v
 ```
 
@@ -211,7 +211,7 @@ Named human who accepts residual risk: the **Owner**.
 |---|---|---|
 | Two sources of truth | the PR and the chat describe different baselines | `GOVERNANCE.md` §1 names the repository as sole authority; daily review re-reads `git log` before any status claim |
 | Rules that cannot be enforced | a rule says "branch protection prevents…" on a private Free repo | the truth table is cited in every gate rule; validator rejects a skill whose `free_tier` claim contradicts its text |
-| Provenance theatre | a run record exists but has no commit SHA | `scripts/provenance_gate.py` refuses records without `commit_sha` and `pr_number` |
+| Provenance theatre | a run record exists but has no commit SHA | `governance-pack/scripts/provenance_gate.py` refuses records without `commit_sha` and `pr_number` |
 | Silent scope creep | diff touches files the issue never named | issue template has an explicit file boundary; review skill compares the file list to it |
 | Kernel drift | a skill redefines "risk class" locally | validator checks that every skill links to `references/risk-classes.md` instead of redefining it |
 | Gate that cannot fail | every change passes, including a known-bad one | the kernel requires a self-test: break a check once, confirm the gate blocks, then restore it |

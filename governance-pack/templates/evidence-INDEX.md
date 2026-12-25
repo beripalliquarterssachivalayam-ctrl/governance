@@ -5,7 +5,7 @@
 | Date | What | Command / check | Result | Link |
 |---|---|---|---|---|
 | <yyyy-mm-dd> | clean-checkout test | `<install && test>` | exit 0 | `<commit sha>` |
-| <yyyy-mm-dd> | settings evidence | plan + visibility + which controls are enforced | recorded | `docs/decisions/ADR-0001-repository-visibility.md` |
+| <yyyy-mm-dd> | settings evidence | plan + visibility + which controls are enforced | recorded | `docs/evidence/ruleset-snapshot.md` and the next ADR in `docs/decisions/` |
 | <yyyy-mm-dd> | release v<semver> | `sha256sum <artifact>` | `<digest>` | `docs/releases/v<semver>.md` |
 | <yyyy-mm-dd> | provenance drill | Q1–Q6 answered for `<merge sha>` in <n> minutes | pass/fail | `<answers below>` |
 

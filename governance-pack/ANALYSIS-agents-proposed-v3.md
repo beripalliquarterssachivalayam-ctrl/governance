@@ -6,7 +6,7 @@ This document records what was inspected in the earlier scaffold, what was kept,
 
 | Item | Detail |
 |---|---|
-| Source | `agents-proposed.zip` at the repository root (the only tracked file at the time of analysis) |
+| Source | `agents-proposed.zip` at the repository root (the only tracked file at the time of analysis). **Update (v1.7.0): the blob was removed from the tree** — sha256 `1efe411711873ab793da0c64e6642e7c8dc1b3799bf10a92aac785ecdedeea00`, 171,839 bytes, 76 files; no secret-shaped strings were found in its contents when it was removed. Recover it with `git show a37d31f:agents-proposed.zip`. A governance pack whose own checks cannot read a committed binary has a dark spot by definition; the derivation record is this file, not the blob. |
 | Size | 4,954 lines across 76 files |
 | Contents | 17 skills (`.agents/skills/*/SKILL.md`), 11 canonical roles, 11 generated agent adapters, 5 opt-in Tier 2–3 templates, 4 stdlib scripts (1,458 lines), a design spec (271 lines), an implementation plan (414 lines), and 12 root governance documents |
 | Method | extracted to a temporary directory, every skill and role read in full, scripts read and executed, root documents read |

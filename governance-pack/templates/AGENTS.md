@@ -61,8 +61,8 @@ If two sources conflict and you cannot tell which wins, stop and ask. Do not pic
 | Test | `<exact command>` |
 | Build | `<exact command>` |
 | Secrets scan | `gitleaks git --config .gitleaks.toml --redact -v .` |
-| Provenance check | `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` |
-| Pack validator | `python3 scripts/validate_pack.py --root governance-pack` |
+| Provenance check | `python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` |
+| Pack validator | `python3 governance-pack/scripts/validate_pack.py --root governance-pack` |
 
 ## 7. Completion evidence (what "done" requires)
 

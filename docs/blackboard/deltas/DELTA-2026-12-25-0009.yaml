@@ -1,0 +1,24 @@
+delta_id: DELTA-2026-12-25-0009
+task_id: PR-10
+agent_role: "builder+verifier"
+hypothesis: "the pack's checks passed vacuously on missing tags, missing folders, empty roots and missing snapshot rows, so 'PASS' could not be trusted at face value"
+files_touched:
+  - "governance-pack/scripts/check_release_manifest.py"
+  - "governance-pack/scripts/check_blackboard.py"
+  - "governance-pack/scripts/check_doc_paths.py"
+  - "governance-pack/scripts/check_prompt_index.py"
+  - "governance-pack/scripts/provenance_gate.py"
+  - "governance-pack/scripts/validate_pack.py"
+  - "governance-pack/scripts/test_validators.py"
+  - "governance-pack/templates/ci-quality-gate.yml"
+  - "governance-pack/INSTALL.md"
+patch_ref: "commit 996ce00 on branch arena/2d653d90-governance"
+verification_command: "python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'"
+verification_result: "Ran 59 tests, OK; the same suite was red (15 failures + 2 errors) against the pre-fix scripts, and the attack battery that motivated the fixes now fails closed on 9 of 10 attacks (the tenth is the deliberate pre-release no-manifest state, reported distinctly)"
+evidence_link: "docs/agent-runs/RUN-2026-12-25-p9r5.md"
+confidence: "high"
+unresolved:
+  - "repository settings (visibility, squash/rebase toggles) need the owner; agent token receives API 403"
+  - "PR #9 (parallel v1.6.2 branch) overlaps this change; merge order is the owner's decision"
+created_at: 2026-12-25T20:52:00Z
+expires_at: 2027-03-25

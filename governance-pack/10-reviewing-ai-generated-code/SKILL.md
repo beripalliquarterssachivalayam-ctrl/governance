@@ -2,7 +2,7 @@
 name: 10-reviewing-ai-generated-code
 description: "Reviewing AI code: behaviour before style, invented-API and silent-fallback traps, provenance read from records."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - reviewing a diff written by an AI agent
   - an agent's change looks reasonable but does not work
@@ -72,7 +72,7 @@ Use it for every agent-authored or agent-assisted diff, including "trivial" ones
 
 6. **Resolve the provenance join from files, not from the PR narrative.** Open the run record: does `commit_sha` name a commit inside this change (head or ancestor)? Does `prompt_hash` match the prompt file? Is `credential_scope` present and minimal? Does the delta's verification command exist?
    *Plain language:* you are checking the receipts instead of trusting the summary.
-   *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0, or the review blocks.
+   *Check:* `python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0, or the review blocks.
 
 7. **Write the verdict in three parts:** blocking findings (`file:line` + why + what evidence clears it), non-blocking findings, and a plain-English summary for the Owner. If an AI contributed review comments, label them as suggestions.
    *Check:* the verdict contains all three parts and a recommendation (`APPROVE` / `CHANGES REQUESTED`).
@@ -90,7 +90,7 @@ Use it for every agent-authored or agent-assisted diff, including "trivial" ones
 *Plain language:* this proves the provenance chain resolves; the review itself is verified by the human verdict line.
 
 ```bash
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 git diff --stat main...HEAD   # compare against files_in_scope
 ```
 

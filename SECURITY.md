@@ -8,12 +8,12 @@ A documentation and script pack. Its scripts read files and print results; they 
 
 | Version | Supported |
 |---|---|
-| `1.5.x` | yes |
+| `1.7.x` | yes |
 | older | no — the pack is documentation; use the current version |
 
 ## Reporting a vulnerability
 
-**Do not open a public issue.** Use GitHub's *Report a vulnerability* button (Security → Advisories → Report a vulnerability), which is available on public repositories on the Free plan.
+**Do not open a public issue.** Use GitHub's *Report a vulnerability* button (Security → Advisories → Report a vulnerability) if private reporting is enabled on this repository; otherwise notify the owner (@beripalliquarterssachivalayam-ctrl) directly with a minimal description and no exploit details in the open. Never include a live credential in a report — describe its label and scope instead.
 
 Useful reports name: the file and rule, what an adopter would do because of it, and the harm that follows. A governance pack's vulnerabilities are usually **false assurances** — a rule that claims to enforce something it does not, or a check that passes when it should fail. Those are in scope and are treated as the most serious class.
 

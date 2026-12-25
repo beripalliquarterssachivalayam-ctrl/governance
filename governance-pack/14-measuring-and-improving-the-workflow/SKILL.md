@@ -2,7 +2,7 @@
 name: 14-measuring-and-improving-the-workflow
 description: "Workflow metrics: lead time, change fail rate, recovery time, provenance completeness, and an anti-vanity rule."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - monthly or quarterly review
   - a metric is being quoted in a decision
@@ -82,7 +82,7 @@ Use it monthly once there are at least ten merged changes, and whenever someone 
 - **Timestamps:** `gh pr list --state merged --json number,createdAt,mergedAt,author`; issue `ready` label time via the timeline API.
 - **Runs:** `gh run list --limit 100 --json conclusion,createdAt,updatedAt,displayTitle`.
 - **Releases:** `docs/releases/v<semver>.md` gives the ship dates without any external service.
-- **Provenance completeness:** run `scripts/provenance_gate.py` over each merged SHA in the sample; the pass rate is the metric.
+- **Provenance completeness:** run `governance-pack/scripts/provenance_gate.py` over each merged SHA in the sample; the pass rate is the metric.
 - Store the monthly file at `docs/evidence/metrics/<yyyy-mm>.md` so the history is diffable and survives vendor changes.
 
 ## 6. Verification
@@ -92,7 +92,7 @@ Use it monthly once there are at least ten merged changes, and whenever someone 
 ```bash
 gh pr list --state merged --limit 50 --json number,createdAt,mergedAt
 gh run list --limit 50 --json conclusion,createdAt,updatedAt
-python3 scripts/provenance_gate.py --root . --commit-sha <sample-sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha <sample-sha>
 ```
 
 Minimum evidence level: **2**. First failed condition: a metric quoted in a decision with no source file, or a metric kept for three months without changing anything.

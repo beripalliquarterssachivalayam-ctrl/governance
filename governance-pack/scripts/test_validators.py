@@ -211,35 +211,6 @@ def make_repo(tmp: str, *, hash_override: str | None = None, credential_scope: s
 class TestProvenanceGate(unittest.TestCase):
     def _repo(self, tmp: str, **kwargs) -> Path:
         return make_repo(tmp, **kwargs)
-        (root / "prompts").mkdir(parents=True)
-        prompt = root / "prompts" / "p.md"
-        prompt.write_text("# prompt\n", encoding="utf-8")
-        actual = hashlib.sha256(prompt.read_bytes()).hexdigest()
-        record = root / "docs" / "agent-runs"
-        record.mkdir(parents=True)
-        (record / "RUN-2026-12-25-a1b2.md").write_text(
-            "---\n"
-            "run_id: RUN-2026-12-25-a1b2\n"
-            'requester_github_handle: "@owner"\n'
-            'requester_reference: "issue #1"\n'
-            'model: "m"\n'
-            'model_version: "v1"\n'
-            'prompt_path: "prompts/p.md"\n'
-            f'prompt_hash: "{hash_override or actual}"\n'
-            f'commit_sha: "{commit_sha}"\n'
-            "pr_number: 7\n"
-            f"risk_class: {risk}\n"
-            f"reconstructed: {reconstructed}\n"
-            "---\n\n"
-            "## Capability snapshot\n\n"
-            "| Field | Value |\n|---|---|\n"
-            f"| credential scope | {credential_scope} |\n"
-            "| captured_at | 2026-12-25T10:00:00Z |\n\n"
-            "## Action log\n\n| # | Action | Command | Result |\n|---|---|---|---|\n| 1 | read | read_file | 10 lines |\n\n"
-            "## Verification\n\n| claim | command | result |\n|---|---|---|\n| ok | pytest | exit 0 |\n",
-            encoding="utf-8",
-        )
-        return root
 
     def test_complete_record_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -521,6 +492,187 @@ class TestWholePack(unittest.TestCase):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)
         self.assertEqual(manifest["join_key"], "commit_sha")
+
+
+class TestFailClosedV17(unittest.TestCase):
+    """v1.7.0: checks that previously passed vacuously now fail closed. Each test names the
+    attack that motivated it (see docs/reviews/CHALLENGE-2026-12-25-pr9.md after merge)."""
+
+    # -- check_release_manifest: a missing tag must not read as verified --
+    def test_missing_tag_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = TestWholePack._release_repo(self, tmp, tag=None)
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("tag v1.0.0" in e and "fetch" in e for e in errors), errors)
+
+    def test_missing_tag_may_be_pending_only_when_asked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = TestWholePack._release_repo(self, tmp, tag=None)
+            errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertEqual(errors, [], errors)
+        self.assertTrue(any("PENDING" in n for n in notes), notes)
+
+    def test_tag_must_match_the_manifest_filename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = TestWholePack._release_repo(self, tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            manifest.rename(root / "docs" / "releases" / "v9.9.9.md")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("but the file is" in e for e in errors), errors)
+
+    def test_manifest_without_a_tag_row_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = TestWholePack._release_repo(self, tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            lines = [l for l in manifest.read_text(encoding="utf-8").splitlines()
+                     if not l.startswith("| Tag |")]
+            manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("no Tag row" in e for e in errors), errors)
+
+    # -- check_blackboard / check_doc_paths: absence is not success --
+    def test_missing_blackboard_folders_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertTrue(any("missing" in e for e in check_blackboard.check_deltas(root)))
+            self.assertTrue(any("missing" in e for e in check_blackboard.check_leases(root)))
+
+    def test_doc_paths_empty_root_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            errors, _ = check_doc_paths.check(Path(tmp))
+        self.assertTrue(any("no markdown" in e for e in errors), errors)
+
+    def test_unbackticked_install_path_is_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "templates").mkdir()
+            (root / "templates" / "AGENTS.md").write_text("x\n", encoding="utf-8")
+            (root / "INSTALL.md").write_text(
+                "```bash\ncp governance-pack/templates/AGENTS.md ./AGENTS.md\n"
+                "cp governance-pack/templates/DELETED.md ./DELETED.md\n```\n", encoding="utf-8")
+            errors, _ = check_doc_paths.check(root)
+        self.assertTrue(any("DELETED.md" in e for e in errors), errors)
+        self.assertFalse(any("AGENTS.md` does not exist" in e for e in errors), errors)
+
+    # -- check_prompt_index: a duplicate row cannot hide a stale hash --
+    def test_duplicate_prompt_register_row_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prompts").mkdir()
+            prompt = root / "prompts" / "p.md"
+            prompt.write_text("# prompt\n", encoding="utf-8")
+            actual = hashlib.sha256(prompt.read_bytes()).hexdigest()
+            (root / "prompts" / "PROMPT_INDEX.md").write_text(
+                "# register\n\n| hash | path |\n|---|---|\n"
+                "| `" + "0" * 64 + "` | `prompts/p.md` |\n"
+                f"| `{actual}` | `prompts/p.md` |\n", encoding="utf-8")
+            errors, _ = check_prompt_index.check(root)
+        self.assertTrue(any("duplicate" in e for e in errors), errors)
+
+    # -- provenance_gate: required rows, strict PR numbers, usage errors --
+    def test_missing_captured_at_row_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(tmp)
+            record = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+            record.write_text(record.read_text(encoding="utf-8").replace(
+                "| captured_at | 2026-12-25T10:00:00Z |\n", ""), encoding="utf-8")
+            errors, _ = provenance_gate.check_record(record, root, 7, None)
+        self.assertTrue(any("captured_at" in e for e in errors), errors)
+
+    def test_empty_verification_section_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(tmp)
+            record = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+            record.write_text(record.read_text(encoding="utf-8").replace(
+                "| ok | pytest | exit 0 |\n", ""), encoding="utf-8")
+            errors, _ = provenance_gate.check_record(record, root, 7, None)
+        self.assertTrue(any("verification" in e.lower() for e in errors), errors)
+
+    def test_fractional_pr_number_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(tmp)
+            record = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+            record.write_text(record.read_text(encoding="utf-8").replace(
+                "pr_number: 7", "pr_number: 7.5"), encoding="utf-8")
+            errors, _ = provenance_gate.check_record(record, root, 7, None)
+        self.assertTrue(any("pr_number" in e for e in errors), errors)
+
+    def test_docs_only_bypass_flag_no_longer_exists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                provenance_gate.main(["--root", tmp, "--pr", "7",
+                                      "--allow-missing-record-if-docs-only"])
+
+    def test_missing_record_file_is_a_usage_error_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = provenance_gate.main(
+                ["--root", tmp, "--record", str(Path(tmp) / "nope.md"), "--pr", "7"])
+        self.assertEqual(code, 2)
+
+    # -- validate_pack: fresh dates, install templates, docs that list checks --
+    def test_truth_table_accepts_a_fresh_verification_date(self):
+        block = "| x | 2027-06-23 | verified |"
+        self.assertEqual(validate_pack.check_comparison({"a": block, "b": block}), [])
+
+    def test_missing_install_template_is_reported(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            (copy / "templates" / "SECURITY.md").unlink()
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("templates/SECURITY.md" in e for e in errors), errors)
+
+    def test_scripts_readme_must_list_every_script(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            readme = copy / "scripts" / "README.md"
+            readme.write_text(readme.read_text(encoding="utf-8").replace(
+                "check_doc_paths", "check_gone_paths"), encoding="utf-8")
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("scripts/README.md" in e and "check_doc_paths" in e for e in errors), errors)
+
+    def test_readme_version_must_match_the_manifest(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            copy = repo / "governance-pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            (repo / "README.md").write_text("**Version 0.0.0** · stale\n", encoding="utf-8")
+            (copy / "README.md").write_text("**Version 0.0.0** · stale\n", encoding="utf-8")
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("version" in e.lower() and "0.0.0" in e for e in errors), errors)
+
+    def test_workflow_template_cannot_swallow_failures(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            workflow = copy / "templates" / "ci-quality-gate.yml"
+            workflow.write_text(workflow.read_text(encoding="utf-8")
+                                + "\n      - name: lax\n        run: make test || true\n", encoding="utf-8")
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("swallows" in e or "|| true" in e for e in errors), errors)
+
+    def test_broken_link_is_reported_by_the_link_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.md").write_text("# a\n\n[missing](nope.md)\n", encoding="utf-8")
+            errors = validate_pack.scan_links(root)
+        self.assertTrue(any("nope.md" in e for e in errors), errors)
+
+    def test_repository_documents_links_resolve(self):
+        repo = PACK.parent
+        outside = [p for p in repo.rglob("*.md")
+                   if ".git" not in p.parts and "governance-pack" not in p.relative_to(repo).parts]
+        if not outside:
+            self.skipTest("pack is not installed in a repository root here")
+        errors = [e for e in validate_pack.scan_links(repo) if "governance-pack" not in e]
+        # scan_links reports paths relative to the scanned root; keep only this repo's own docs.
+        errors = [e for e in errors if not e.startswith("FAIL")]
+        self.assertEqual(errors, [], "\n".join(errors))
 
 
 if __name__ == "__main__":

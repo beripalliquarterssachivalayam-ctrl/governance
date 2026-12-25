@@ -1,6 +1,6 @@
 # Universal GitHub Governance Skill Pack
 
-**Version 1.6.1** · vendor-neutral · free-tier-first · evidence-bound
+**Version 1.7.0** · vendor-neutral · free-tier-first · evidence-bound
 **Path covered:** zero → shipment-ready, including the parts most packs skip: provenance you can audit, and orchestration economics for multi-agent work.
 
 This pack is not a book about governance. It is eighteen skill files, a kernel, and a set of copy-ready artifacts that make one sentence true:
@@ -50,7 +50,7 @@ Then read `00-governance-kernel/SKILL.md`, and follow `INSTALL.md` for your situ
 | 16 | [Evidence and attribution](16-evidence-retention-and-attribution/SKILL.md) | the six-question test, prompts, releases, retention (Q1–Q6) | full |
 | 17 | [Memory and orchestration](17-memory-and-orchestration/SKILL.md) | no rebuilt prefix, no duplicate work, no memory pretending to be authority | partial |
 
-Each skill carries: foundation decisions, an executable procedure with plain-language checks, GitHub mechanics, verification, free-tier and sandbox fallbacks, ratchet rules, its provenance contribution (which of Q1–Q6 it produces), and its memory/orchestration contribution.
+Each skill carries: foundation decisions, an executable procedure with plain-language checks, GitHub mechanics, verification, free-tier and sandbox fallbacks, ratchet rules, its provenance contribution (which of Q1–Q6 it produces), and its memory-and-orchestration contribution.
 
 ## 3. What is inside
 
@@ -66,8 +66,9 @@ governance-pack/
 │                                     # templates, CI workflow, ruleset, run record, delta, lease,
 │                                     # release manifest, prompt register, checklist
 ├── memory/                           # memory contract, policy, JSON schema
-├── scripts/                          # validate_pack.py · provenance_gate.py · check_blackboard.py
-│                                     # + negative-control tests
+├── scripts/                          # six check scripts (validate_pack, provenance_gate,
+│                                     # check_blackboard, check_doc_paths, check_prompt_index,
+│                                     # check_release_manifest) + negative-control tests
 └── examples/                         # one merged change, every artifact, gates passing
 ```
 

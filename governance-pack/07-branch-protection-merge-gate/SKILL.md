@@ -2,7 +2,7 @@
 name: 07-branch-protection-merge-gate
 description: "Merge gate: rulesets where the plan allows, sign-off where it does not, provenance as a merge condition, bypasses audited."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - setting up or reviewing protection on main
   - a merge bypassed a check
@@ -80,7 +80,6 @@ Ruleset shape (`templates/ruleset-main.json`):
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
-    { "type": "required_linear_history" },
     { "type": "pull_request",
       "parameters": {
         "required_approving_review_count": 1,
@@ -115,7 +114,7 @@ Notes that matter:
 
 ```bash
 gh api repos/:owner/:repo/rulesets --jq '.[] | {name, enforcement}'
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <head-sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <head-sha>
 ```
 
 Minimum evidence level: **3**. First failed condition: a merge with an incomplete provenance chain for the change's class, or a required check that can be skipped.
@@ -126,7 +125,7 @@ Named human who accepts residual risk: the **Owner**. On a private Free reposito
 
 | Situation | What GitHub enforces | The honest compensating control |
 |---|---|---|
-| Public repository, Free | ruleset, required review, required checks, linear history | none needed; keep the ruleset exported at each release |
+| Public repository, Free | ruleset, required review, required checks | none needed; keep the ruleset exported at each release. No linear-history rule: merge commits preserve the ancestry that provenance records join through (skill 04 step 5), and `non_fast_forward` already prevents history rewriting |
 | Private repository, personal, Free | nothing | manual gate record per merge + Owner sign-off + provenance job as an advisory check |
 | Private repository, Pro/Team | rulesets available | use the ruleset; keep the manual record for release-time export |
 | No merge queue | one merge at a time | serialized merge order recorded in the PR |

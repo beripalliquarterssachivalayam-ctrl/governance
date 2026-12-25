@@ -33,15 +33,15 @@ Run before emitting this pack. Every "yes" below points at a file or a command t
 
 ## Verification actually run for this pack
 
-Every row was run in the session that wrote this table (2026-12-25, at v1.5.0). A previous run is not evidence, so the counts are the ones these commands produced, not the ones an earlier version printed.
+Every row was run in the session that wrote this table (2026-12-25, at v1.7.0). A previous run is not evidence, so the counts are the ones these commands produced, not the ones an earlier version printed.
 
 | Command | Result |
 |---|---|
 | `python3 governance-pack/scripts/validate_pack.py --root governance-pack` | `PASS: pack is complete and internally consistent` — notes: 18 skills, 3 truth-table copies, 2 licence copies |
-| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 37 tests … OK` |
-| `python3 governance-pack/scripts/check_prompt_index.py --root .` | `PASS: every prompt file is registered and every registered hash matches` — 4 rows |
-| `python3 governance-pack/scripts/check_doc_paths.py --root governance-pack` | `PASS: every documented path resolves` — 86 documented paths; a deliberately dangling template path fails it (run in the challenge review, attack 1) |
-| clean-room install: empty repository, `INSTALL.md` path A run verbatim | five checks green, 9 installed files, under a minute |
+| `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | `Ran 59 tests … OK` |
+| `python3 governance-pack/scripts/check_prompt_index.py --root .` | `PASS: every prompt file is registered and every registered hash matches` — 6 rows |
+| `python3 governance-pack/scripts/check_doc_paths.py --root governance-pack` | `PASS: every documented path resolves` — 118 documented paths (deduplicated per document, backticked or bare); a deliberately dangling template path, a bare `cp` target in an install block, and an empty root all fail it |
+| clean-room install: empty repository, `INSTALL.md` path A steps 1–3 run verbatim | exit 0, 10 files under `docs prompts memory`; all six step-5 checks that need no PR pass, and the provenance gate correctly fails until a first PR exists |
 | `python3 governance-pack/scripts/provenance_gate.py --root governance-pack/examples --pr 1 --commit-sha a37d31f…` | `PASS: provenance chain resolves for this change` |
 | `python3 governance-pack/scripts/check_blackboard.py --root governance-pack/examples` | `PASS: blackboard deltas resolve and no duplicate leases are active` |
 | deliberate break: one character changed in `examples/prompts/2026-12/impl-0001.md` | gate fails with `Q3 broken: prompt_hash … != actual …` — the gate can fail |
@@ -59,3 +59,5 @@ Every row was run in the session that wrote this table (2026-12-25, at v1.5.0). 
 7. **There is one human, so there is no second reviewer.** Class-3 approvals here are a recorded owner grant, not a second opinion. `GOVERNANCE.md` §5 says so; nothing in the pack can fix it.
 8. **`delete_branch_on_merge` is off in this repository** while skill 04 recommends deleting head branches. The deviation is deliberate — the branch is an agent session's workspace — and recorded in `GOVERNANCE.md` §5 rather than left as a silent inconsistency.
 9. **The licence duplicated in two files is duplication.** It is byte-compared by the validator, which is the same trade the truth table makes: duplication with a drift check beats a missing artefact.
+10. **Repository settings are outside the agent's reach.** On this repository the agent token receives API 403 for settings updates, so visibility and the squash/rebase toggles are owner actions recorded in `docs/evidence/ruleset-snapshot.md`, not agent-fixable code. The pack can name the gap and verify it on re-read; it cannot close it.
+11. **A release manifest legitimately precedes its tag.** Pull-request CI therefore runs the release check with `--allow-pending-tags` (merge must not wait on a tag that cannot exist yet) and the check prints `PASS-WITH-PENDING`, never a bare PASS. A push to `main` runs it strict: a merged-but-untagged release is a red build until the tag exists, which is the intended loudness.

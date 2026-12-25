@@ -2,7 +2,7 @@
 name: 09-github-agentic-workflows
 description: "Agentic workflows: scoped tools, safe outputs, cost caps, a human owner, a stop condition, and a run record each."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - automating triage, labelling, docs upkeep, or dependency updates with an agent
   - an agent-triggered workflow can open PRs or comment
@@ -62,7 +62,7 @@ Use it before enabling any workflow that (a) is driven by a model, or (b) can wr
    *Check:* trigger the guard in a test branch and confirm the job stops instead of retrying forever.
 
 6. **Make it leave a record.** For read-only automation (labelling, triage), a run summary is enough. For anything that changes a repository, the workflow must open a PR that contains a run record — or write one — with `model`, `prompt_path`, `prompt_hash`, `capability_snapshot`, `action_log`.
-   *Check:* `python3 scripts/provenance_gate.py` passes for the PR the automation opened.
+   *Check:* `python3 governance-pack/scripts/provenance_gate.py` passes for the PR the automation opened.
 
 7. **Test on a fork or a throwaway branch with the smallest possible trigger.** Confirm it cannot act on `main` and cannot comment on unrelated issues.
    *Check:* the test run's log shows the intended action only.
@@ -108,7 +108,7 @@ Boundaries:
 ```bash
 grep -n "owner:\|stop-condition:\|verified:" .github/workflows/*.yml
 grep -n "permissions:" -A4 .github/workflows/*.yml
-python3 scripts/provenance_gate.py --root . --pr <automation-pr>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <automation-pr>
 ```
 
 Minimum evidence level: **3**. First failed condition: a workflow that can write without a named owner or a stop condition.

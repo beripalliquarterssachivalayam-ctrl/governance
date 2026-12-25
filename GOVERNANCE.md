@@ -1,6 +1,6 @@
 # GOVERNANCE.md — operating model
 
-**Owner:** @beripalliquarterssachivalayam-ctrl · **Adopted:** 2026-12-25 · **Plan/visibility:** GitHub Free · public · **Re-verify:** 2027-06-23 (180 days)
+**Owner:** @beripalliquarterssachivalayam-ctrl · **Adopted:** 2026-12-25 · **Plan/visibility:** GitHub Free · **private** (verified via the GitHub API 2026-12-25; earlier revisions of this file said public — that was wrong) · **Re-verify:** 2027-06-23 (180 days)
 
 ## 1. Source of truth
 
@@ -41,6 +41,8 @@ The repository at a specific commit SHA is the only source of truth. Chat histor
 
 - **Merge with a merge commit, never squash or rebase.** Records join by commit ancestry; squash and rebase discard the commits they cite (`docs/decisions/ADR-0002`). A change that lands squashed closes its chain at the pull request, which this repository does not accept.
 - **The head branch is kept after merge.** `delete_branch_on_merge` is off, because the branch is the agent session's workspace. This is a documented deviation from skill 04's default, not an oversight; the branch is deleted by hand when the session ends.
+- **The repository is private on Free, so GitHub does not enforce rulesets or branch protection here** (`gh api …/rulesets` returns 403: upgrade or make public). The compensating control is `docs/evidence/ruleset-snapshot.md` — the verified settings, dated — plus CI `validate-pack` and the owner's merge. Making the repository public is the owner's decision; it gains rulesets, secret scanning and unmetered runners, and publishes everything in it.
+- **Squash and rebase merges are still enabled in repository settings**, contrary to the merge-commit rule above. The agent's token cannot change repository settings (API 403, verified 2026-12-25); the owner action is recorded as accepted risk #6 below. Until it is done, the control is procedural: merges happen with `gh pr merge --merge` and the PR template names the merge-commit requirement.
 - **No second human exists.** Class-3 approval is the owner's written instruction in chat, recorded in the PR body and in `docs/evidence/INDEX.md`. The 24-hour cooling-off may be waived in writing; the waiver and its rationale are recorded, never assumed.
 
 ## 6. Accepted risks (owner-signed)
@@ -52,6 +54,7 @@ The repository at a specific commit SHA is the only source of truth. Chat histor
 | 3 | A release tag can be moved after publication | manifest names the source commit and a content-only digest (`ADR-0004`) | @beripalliquarterssachivalayam-ctrl | each release |
 | 4 | Prose rules (fresh evidence, root cause first) have no detector | one mechanical backstop per rule where possible; the rest is named in `governance-pack/AUDIT.md` §Known weaknesses | @beripalliquarterssachivalayam-ctrl | each release |
 | 5 | The pack has never been adopted by a real team under deadline | clean-room install trial recorded in `INSTALL.md`; the first adopter is the real test | @beripalliquarterssachivalayam-ctrl | at first adoption |
+| 6 | **Repository settings still allow squash/rebase merges**, which would discard the commits run records cite | merges use `--merge` and the PR template states the rule; owner to disable squash/rebase in Settings (agent token receives API 403 — verified 2026-12-25, `docs/evidence/ruleset-snapshot.md`) | @beripalliquarterssachivalayam-ctrl | 2027-01-24 |
 
 A risk accepted here is a decision, not an absence. If a row has no control, it is not ready for production — fix it or delete the row and say why.
 

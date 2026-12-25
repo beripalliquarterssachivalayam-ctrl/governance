@@ -2,7 +2,7 @@
 name: 15-free-tier-and-sandbox-adaptation
 description: "Free-tier adaptation: verified limits, a capability matrix naming each fallback, and an install path for chat-only."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - the plan, repository visibility, or AI provider changes
   - a control cannot be enforced
@@ -35,7 +35,7 @@ Use it at installation, on any plan or visibility change, before adopting a new 
 
 | # | Question | Safe default | Owner | Evidence |
 |---|---|---|---|---|
-| F1 | What plan and visibility are we on? | whatever it is today; written down, dated | Owner | `docs/decisions/ADR-0001-repository-visibility.md` |
+| F1 | What plan and visibility are we on? | whatever it is today; written down, dated | Owner | the next ADR in `docs/decisions/`, plus `docs/evidence/ruleset-snapshot.md` |
 | F2 | Which controls does GitHub enforce for us? | the rows marked "available" in the table below | Owner | truth table row cited in `GOVERNANCE.md` |
 | F3 | What does each agent we use actually have? | the lowest capability; assume nothing | Owner | adapted skill list per agent in `docs/decisions/` |
 | F4 | Which fallback is active? | the one named in the capability matrix | Owner | the fallback's artifact exists (record or sign-off) |
@@ -45,7 +45,7 @@ Use it at installation, on any plan or visibility change, before adopting a new 
 
 1. **Record your plan and visibility, then read only the rows that apply.** Do not plan around a control you cannot see in *Settings*.
    *Plain language:* you are checking which buttons you actually have. Success is a dated answer, not an assumption.
-   *Check:* `docs/decisions/ADR-0001-repository-visibility.md` exists and names plan + visibility + date.
+   *Check:* an ADR in `docs/decisions/` names plan + visibility + date, and `docs/evidence/ruleset-snapshot.md` records which controls the plan actually enforces.
 
 2. **Mark each unavailable control with its compensating control and the human who owns it.** Write this into `GOVERNANCE.md` §Plan limits.
    *Check:* every "not available" row in the table has a matching line in `GOVERNANCE.md`.
@@ -115,7 +115,7 @@ Canonical file: `00-governance-kernel/references/free-tier-truth-table.md`. This
 *Plain language:* these commands prove the pack is internally consistent and that no skill promises a control the truth table denies.
 
 ```bash
-python3 scripts/validate_pack.py --root governance-pack
+python3 governance-pack/scripts/validate_pack.py --root governance-pack
 python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v
 ```
 

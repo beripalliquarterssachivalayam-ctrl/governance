@@ -2,7 +2,7 @@
 name: 08-ai-coding-agents-in-the-loop
 description: "Agents in the loop: bounded assignment, inspect then plan then smallest change, mandatory provenance, no self-approval."
 license: MIT
-version: "1.6.1"
+version: "1.7.0"
 triggers:
   - delegating a task to an AI agent
   - writing an agent report or run record
@@ -64,7 +64,7 @@ Use it every time an AI session touches the repository. Use the report template 
 
 5. **Write the run record before opening the PR.** Copy `templates/run-record.md`, fill the frontmatter (`run_id`, `requester_github_handle`, `requester_reference`, `model`, `model_version`, `prompt_path`, `prompt_hash`, `commit_sha`, `pr_number`, `risk_class`), then the snapshot, the action log, and the verification links.
    *Plain language:* this is the receipt for the work. Success is a record whose `commit_sha` names a commit inside this change and whose `prompt_hash` matches the real file.
-   *Check:* `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` passes.
+   *Check:* `python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` passes.
 
 6. **Write one State Delta after verification, not before.** Compact fields only: hypothesis, files touched, diff pointer, verification command, result, evidence link, confidence, unresolved.
    *Plain language:* the board gets the result, not the thinking. Success is a delta a reviewer can judge without reading the chat.
@@ -130,7 +130,7 @@ Skipped / not checked: <items or none> · Residual risk: <items or none>
 *Plain language:* these commands prove the receipt exists, joins to the commit, and that the prompt hash is real.
 
 ```bash
-python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 sha256sum prompts/2026-12/impl-0001.md   # compare to prompt_hash in the record
 ls docs/blackboard/deltas | tail -1
 ```

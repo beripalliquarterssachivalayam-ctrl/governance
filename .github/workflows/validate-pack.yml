@@ -56,9 +56,17 @@ jobs:
             --expect-fail
 
       - name: this repository's own provenance chain
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # The run record travels inside the change it describes, so the join is ancestry, not equality.
-          python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha "$GITHUB_SHA"
+          # On a pull request, join against that PR; on a push, every ancestor record must still resolve.
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 governance-pack/scripts/provenance_gate.py --root . --pr "$PR_NUMBER" --commit-sha "$GITHUB_SHA"
+          else
+            python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha "$GITHUB_SHA"
+          fi
 
       - name: this repository's blackboard
         run: python3 governance-pack/scripts/check_blackboard.py --root .
@@ -70,7 +78,16 @@ jobs:
         run: python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
 
       - name: release digests reproduce from their tags
-        run: python3 governance-pack/scripts/check_release_manifest.py --root .
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # A manifest written in a PR precedes its tag by construction, so PR runs may report
+          # PENDING; a push to main must verify against a tag that exists (fetch-depth: 0 above).
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 governance-pack/scripts/check_release_manifest.py --root . --allow-pending-tags
+          else
+            python3 governance-pack/scripts/check_release_manifest.py --root .
+          fi
 
       - name: evidence summary
         if: always()

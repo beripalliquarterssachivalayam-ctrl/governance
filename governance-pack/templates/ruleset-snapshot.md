@@ -9,7 +9,7 @@
 ## Required conditions for any merge to `main`
 
 - [ ] CI run is green on the exact head SHA being merged
-- [ ] `python3 scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0
+- [ ] `python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>` exits 0
 - [ ] A human other than the author has reviewed (or, in a single-human project, the review is labelled `self-review` and 24 hours have passed for class 3)
 - [ ] The PR's provenance fields are complete for its risk class
 - [ ] No secret, key, or personal data in the diff or the PR body

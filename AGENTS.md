@@ -4,7 +4,7 @@
 
 ## 1. What this repository is
 
-A **governance pack for agent-written software**: eighteen skill files, a kernel, copy-ready artifacts, and four stdlib-only scripts that check the artifacts. It is documentation plus validators — there is no application, no server, and no user data. "Working" means `validate_pack.py` passes, the tests pass, and a stranger can resolve a merged change's provenance from the repository alone.
+A **governance pack for agent-written software**: eighteen skill files, a kernel, copy-ready artifacts, and six stdlib-only check scripts (seven checks with the negative-control suite) that check the artifacts. It is documentation plus validators — there is no application, no server, and no user data. "Working" means `validate_pack.py` passes, the tests pass, and a stranger can resolve a merged change's provenance from the repository alone.
 
 | Path | What lives here | Read-only for agents? |
 |---|---|---|
@@ -16,7 +16,7 @@ A **governance pack for agent-written software**: eighteen skill files, a kernel
 | `docs/blackboard/` | deltas and leases | you write these |
 | `docs/evidence/`, `docs/releases/` | evidence index, release manifests | append only |
 | `prompts/` | versioned prompts + `PROMPT_INDEX.md` | **yes** — a change needs a new version |
-| `agents-proposed.zip` | the pre-v1.2 draft this pack replaced | **yes** — historical input, never edited |
+| `agents-proposed.zip` | **removed in v1.7.0** (sha256 `1efe4117…`); the pre-v1.2 draft as a blob was unscannable | recoverable from git history: `git show a37d31f:agents-proposed.zip` |
 
 ## 2. Authority order
 
@@ -53,6 +53,8 @@ python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'
 python3 governance-pack/scripts/check_prompt_index.py --root .
 python3 governance-pack/scripts/provenance_gate.py --root . --pr <n> --commit-sha <sha>
 python3 governance-pack/scripts/check_blackboard.py --root .
+python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
+python3 governance-pack/scripts/check_release_manifest.py --root .
 ```
 
 ## 6. Report shape

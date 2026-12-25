@@ -21,7 +21,7 @@
 
 | Path | What |
 |---|---|
-| `governance-pack/` | the shipped pack: 18 skills, templates, five checks, memory contract |
+| `governance-pack/` | the shipped pack: 18 skills, templates, seven checks, memory contract |
 | `docs/agent-runs/` | one run record per PR |
 | `docs/blackboard/` | deltas (results) and leases (who is working) |
 | `docs/evidence/INDEX.md` | gate results, retention rules, provenance drills |
