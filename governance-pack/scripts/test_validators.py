@@ -644,7 +644,7 @@ class TestWholePack(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
             manifest = root / "docs" / "releases" / "v1.0.0.md"
-            text = manifest.read_text(encoding="utf-8").replace("`v1.0.0` — merge commit", "`v1.0.0` — actually `v9.9.9`", 1)
+            text = manifest.read_text(encoding="utf-8").replace("| Tag | `v1.0.0` — merge commit |", "| Tag | `v1.0.0` `v9.9.9` |", 1)
             manifest.write_text(text, encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
             self.assertTrue(errors)
@@ -656,9 +656,9 @@ class TestWholePack(unittest.TestCase):
                 manifest = root / "docs" / "releases" / "v1.0.0.md"
                 lines = manifest.read_text(encoding="utf-8").splitlines()
                 if field == "source_commit":
-                    lines = [line.replace("(what the digest covers)", "(what the digest covers) " + "0" * 40) if field in line else line for line in lines]
+                    lines = [line.replace("`source_commit`", "`source_commit` " + "0" * 40, 1) if "`source_commit`" in line else line for line in lines]
                 else:
-                    lines = [line.replace("(exact tag target)", "(exact tag target) " + "0" * 40) if field in line else line for line in lines]
+                    lines = [line.replace("`tag_commit`", "`tag_commit` " + "0" * 40, 1) if "`tag_commit`" in line else line for line in lines]
                 manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
                 errors, _ = check_release_manifest.check(root)
                 self.assertTrue(errors)
@@ -669,7 +669,9 @@ class TestWholePack(unittest.TestCase):
             tree_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True).stdout.strip()
             source_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
             manifest = root / "docs" / "releases" / "v1.0.0.md"
-            manifest.write_text(manifest.read_text(encoding="utf-8").replace(source_sha, tree_sha, 1), encoding="utf-8")
+            manifest_text = manifest.read_text(encoding="utf-8")
+            source_row = f"| `source_commit` (what the digest covers) | `{source_sha}` |"
+            manifest.write_text(manifest_text.replace(source_row, source_row.replace(source_sha, tree_sha, 1), 1), encoding="utf-8")
             errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
             self.assertTrue(any("does not resolve to a Git commit object" in e for e in errors), errors)
             self.assertFalse(any(n.startswith("PENDING:") for n in notes), notes)
