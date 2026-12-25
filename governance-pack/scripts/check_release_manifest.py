@@ -172,16 +172,16 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             errors.append(f"{manifest.name}: digest {digest[:12]}… does not match source tree at {source_sha} ({actual[:12]}…)")
             continue
 
-        ref_code, _ = _git(root, "show-ref", "--verify", "--quiet", f"refs/tags/{tag_name}")
+        ref_code, _ = _git(root, "show-ref", "--verify", "--quiet", f"refs/tags/{tag_version}")
         if ref_code == 1:
-            if allow_tag_event == tag_name:
-                errors.append(f"{manifest.name}: tag-event verification expected tag {tag_name}, but the tag ref is absent")
+            if allow_tag_event == tag_version:
+                errors.append(f"{manifest.name}: tag-event verification expected tag {tag_version}, but the tag ref is absent")
             elif allow_pending_tags and tag_binding == "PENDING":
-                notes.append(f"PENDING: {manifest.name}: source commit and source-tree digest checked; tag {tag_name}, tag target, and tagged-tree digest remain unverified")
+                notes.append(f"PENDING: {manifest.name}: source commit and source-tree digest checked; tag {tag_version}, tag target, and tagged-tree digest remain unverified")
             elif allow_pending_tags:
-                errors.append(f"{manifest.name}: tag {tag_name} is absent but tag_commit is not literal PENDING")
+                errors.append(f"{manifest.name}: tag {tag_version} is absent but tag_commit is not literal PENDING")
             else:
-                errors.append(f"{manifest.name}: tag {tag_name} is absent; strict verification requires the tag")
+                errors.append(f"{manifest.name}: tag {tag_version} is absent; strict verification requires the tag")
             continue
         if ref_code != 0:
             errors.append(f"{manifest.name}: Git could not determine whether tag {tag_name} exists (exit {ref_code}); verification failed closed")
