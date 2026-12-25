@@ -41,9 +41,9 @@ This sequence avoids trying to put a merge commit's SHA inside a file that must 
 | Tag moved to unrelated history with identical pack tree | exact target mismatch and source ancestry failure |
 | Tag tree differs from declared artifact | tagged-tree digest mismatch |
 | Source tree differs from declared artifact | source-tree digest mismatch |
-| Tag absent during release PR | explicit `PENDING`, not a verified result |
+| Tag absent during release PR | explicit `PENDING` only after Git's missing-ref exit code 1; not a verified result |
 | Tag exists but manifest omits its target | hard failure, even in pending mode |
-| Git invocation unavailable or times out | fail-closed error |
+| Git invocation unavailable, times out, or returns an unexpected tag-lookup error | fail-closed error; only missing-ref exit 1 may be pending |
 
 ## Alternatives considered
 
