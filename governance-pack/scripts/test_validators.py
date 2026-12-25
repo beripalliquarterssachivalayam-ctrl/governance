@@ -497,7 +497,7 @@ class TestWholePack(unittest.TestCase):
             text = manifest.read_text(encoding="utf-8")
             full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                                   capture_output=True, text=True, check=True).stdout.strip()
-            manifest.write_text(text.replace(full, full[:7], 1), encoding="utf-8")
+            source_row = f"| `source_commit` (what the digest covers) | `{full}` |"\n            manifest.write_text(text.replace(source_row, source_row.replace(full, full[:7], 1), 1), encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("full 40-character" in e for e in errors), errors)
 
@@ -546,7 +546,7 @@ class TestWholePack(unittest.TestCase):
             text = manifest.read_text(encoding="utf-8")
             full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                                   capture_output=True, text=True, check=True).stdout.strip()
-            manifest.write_text(text.replace(full, "PENDING", 1), encoding="utf-8")
+            tag_row = f"| `tag_commit` (exact tag target) | `{full}` |"\n            manifest.write_text(text.replace(tag_row, tag_row.replace(full, "PENDING", 1), 1), encoding="utf-8")
             errors, _ = check_release_manifest.check(root, allow_pending_tags=True)
         self.assertTrue(any("exact tag_commit is required" in e for e in errors), errors)
 
@@ -579,7 +579,7 @@ class TestWholePack(unittest.TestCase):
             tag_row = next(line for line in text.splitlines() if "`tag_commit`" in line)
             manifest.write_text(text + tag_row + "\n", encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
-        self.assertTrue(any("at most one" in e and "tag_commit" in e for e in errors), errors)
+        self.assertTrue(any("exactly one" in e and "tag_commit" in e for e in errors), errors)
 
     def test_malformed_duplicate_tag_commit_row_is_not_hidden_by_valid_row(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -648,7 +648,7 @@ class TestFailClosedV17(unittest.TestCase):
                      if not l.startswith("| Tag |")]
             manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
-        self.assertTrue(any("no Tag row" in e for e in errors), errors)
+        self.assertTrue(any("Tag row" in e and "exactly one" in e for e in errors), errors)
 
     # -- check_blackboard / check_doc_paths: absence is not success --
     def test_missing_blackboard_folders_fail_closed(self):
