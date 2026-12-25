@@ -98,6 +98,17 @@
 | 2026-12-25 | unscannable blob removed | content scan, then `git rm agents-proposed.zip` | no secret-shaped strings found; sha256 `1efe4117…` recorded, recoverable from `a37d31f` | `governance-pack/ANALYSIS-agents-proposed-v3.md` |
 | 2026-12-25 | release digest (v1.7.0) | `git ls-tree -r 996ce00:governance-pack \| sha256sum` | `6879cf60…`; tag reproduction pending until `v1.7.0` is applied at merge | `docs/releases/v1.7.0.md` |
 
+### 2026-12-26 — release identity hardening v1.7.1 (PR #11)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | pack integrity | `validate_pack.py --root governance-pack` | PASS | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | negative controls | `unittest discover -s governance-pack/scripts -p 'test_*.py' -v` | PASS — 70 tests | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | provenance, blackboard and prompt/path checks | workflow steps 6–12 | PASS — worked example, self-test, repository provenance, blackboard, prompt index and documented paths | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+| 2026-12-26 | release manifest verification | `check_release_manifest.py --root . --allow-pending-tags` (PR event) | PASS — four published releases; full source SHAs, exact tag targets, digests and ancestry all verified | [Actions run 51848189445](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51848189445) |
+
+**Run scope:** PR-triggered validation on head `f4bd87068c2a9232870195287318353d57846a0f`. The workflow checked GitHub's synthetic merge ref. This run occurred before the subsequent run-record/evidence-index append-only commits; the PR workflow reruns on the updated head. Cross-model and second-human review remain pending.
+
 ## Provenance drills
 
 ### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
