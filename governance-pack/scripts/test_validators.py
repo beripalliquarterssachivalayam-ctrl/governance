@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -567,6 +568,13 @@ class TestWholePack(unittest.TestCase):
             manifest.write_text(text, encoding="utf-8")
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("source_commit" in e and ("exactly one" in e or "malformed" in e) for e in errors), errors)
+
+    def test_git_timeout_is_a_named_failure_not_a_traceback(self):
+        with mock.patch("check_release_manifest.subprocess.run",
+                        side_effect=subprocess.TimeoutExpired("git", 20)):
+            code, output = check_release_manifest._git(Path("."), "rev-parse", "HEAD")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(output, "")
 
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
