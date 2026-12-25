@@ -80,9 +80,18 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         if not cells or len(cells) < 2:
             continue
         label = _normalise_label(cells[0])
-        # Identity labels are exact by design. Explanatory text belongs in a separate
-        # cell; accepting prefix matches lets a SHA in the label masquerade as the value.
-        if label in aliases:
+        # Labels may append parenthetical guidance to the canonical key, but the
+        # key itself must be the first token. Underscore-delimited extensions are
+        # distinct labels and must not be allowed to shadow the canonical value.
+        is_identity = any(
+            label == alias or label.startswith(alias + "_") is False and label.startswith(alias + "_".replace("_", "")) is False
+            for alias in aliases
+        )
+        if field != "tag":
+            is_identity = any(label == alias or label.startswith(alias + "_") for alias in aliases)
+        else:
+            is_identity = label == "tag" or label.startswith("tag_")
+        if is_identity:
             found.append((cells[0], " | ".join(cells[1:])))
     return found
 
