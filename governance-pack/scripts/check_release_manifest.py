@@ -181,7 +181,7 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
             elif allow_pending_tags:
                 errors.append(f"{manifest.name}: tag {tag_version} is absent but tag_commit is not literal PENDING")
             else:
-                errors.append(f"{manifest.name}: tag {tag_version} is absent; strict verification requires the tag")
+                errors.append(f"{manifest.name}: tag {tag_version} is absent; strict verification requires the tag. Fetch all tags (for example, git fetch --unshallow --tags) and rerun")
             continue
         if ref_code not in (0, 1):
             errors.append(f"{manifest.name}: Git could not determine whether tag {tag_version} exists (exit {ref_code}); verification failed closed")
@@ -192,7 +192,7 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
         if tag_code != 0 or not SHA40.fullmatch(tag_sha):
             errors.append(f"{manifest.name}: tag {tag_version} exists but does not resolve to a commit (exit {tag_code})")
             continue
-        pending_tag_event = allow_tag_event == tag_name and tag_binding == "PENDING"
+        pending_tag_event = allow_tag_event == tag_version and tag_binding == "PENDING"
         if pending_tag_event:
             notes.append(f"TAG-EVENT: {manifest.name}: tag {tag_name} resolves to {tag_sha}; validating tree and ancestry before post-tag binding")
         elif tag_binding == "PENDING":
