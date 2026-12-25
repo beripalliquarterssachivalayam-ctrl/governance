@@ -1,0 +1,35 @@
+delta_id: DELTA-2026-12-26-v162a
+task_id: AUDIT-2026-12-26-v162a
+agent_role: "verifier"
+hypothesis: "The v1.6.1 close-out report left fail-open release verification and repository-fact drift that can be reduced through fail-closed checks and evidence-backed corrections."
+files_touched:
+  - "governance-pack/scripts/check_release_manifest.py"
+  - "governance-pack/scripts/test_validators.py"
+  - ".github/workflows/validate-pack.yml"
+  - "README.md"
+  - "AGENTS.md"
+  - "GOVERNANCE.md"
+  - "SECURITY.md"
+  - "governance-pack/README.md"
+  - "governance-pack/INSTALL.md"
+  - "governance-pack/templates/release-manifest.md"
+  - "docs/releases/v1.5.0.md"
+  - "docs/releases/v1.6.0.md"
+  - "docs/releases/v1.6.1.md"
+  - "docs/decisions/ADR-0004-release-manifest-digests-a-subtree.md"
+  - "docs/decisions/ADR-0006-release-tag-identity.md"
+  - "docs/reviews/CHALLENGE-2026-12-26-v162a.md"
+  - "docs/agent-runs/RUN-2026-12-26-v162a.md"
+  - "prompts/2026-12/governance-integrity-audit-v1.6.2.md"
+patch_ref: "branch fix/v1.6.2-integrity-audit"
+verification_command: "GitHub Actions validate-pack for the pull request head"
+verification_result: "PENDING — no local shell available; CI evidence will be appended only after the run is inspected"
+evidence_link: "docs/agent-runs/RUN-2026-12-26-v162a.md"
+confidence: "medium"
+unresolved:
+  - "await CI execution and inspect full result"
+  - "second-human review unavailable"
+  - "private GitHub Free repository rulesets not enforceable"
+  - "hosted adopter trial not performed"
+created_at: 2026-12-26T00:00:00Z
+expires_at: 2027-03-26
