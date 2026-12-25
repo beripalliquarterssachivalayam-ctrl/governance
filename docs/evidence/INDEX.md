@@ -1,0 +1,46 @@
+# Evidence Index
+
+<!-- Repository-level evidence for this pack. One row per check actually run; no row is written before its result is known. -->
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | pack integrity | `python3 governance-pack/scripts/validate_pack.py --root governance-pack` | PASS (18 skills, 3 truth-table copies compared) | commit `324c043` |
+| 2026-12-25 | validators can reject broken input | `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | 27 tests OK | commit `324c043` |
+| 2026-12-25 | worked example resolves | `provenance_gate.py --root governance-pack/examples --pr 1 --commit-sha a37d31f…` | PASS | `governance-pack/examples/` |
+| 2026-12-25 | blackboard is valid | `check_blackboard.py --root governance-pack/examples` | PASS | `governance-pack/examples/` |
+| 2026-12-25 | the gate can fail | `provenance_gate.py … --expect-fail` | PASS: correctly reported a failure | CI step "the gate can fail" |
+| 2026-12-25 | truth-table drift is detected | tamper one row in skill 15, run the validator, restore | drift reported, then PASS | commit `324c043` |
+| 2026-12-25 | CI on the branch | GitHub Actions `validate-pack` | success | PR #1, run on `arena/345fb6a7-governance` |
+| 2026-12-25 | karpathy-guidelines review lens | four guidelines applied to the pack; 4 findings, all fixed | fixed in `324c043` | `docs/decisions/ADR-0001-commit-join-ancestry.md` |
+| 2026-12-25 | second human review | not available (single-human repository) | **waiver recorded** in PR #1 | PR #1 |
+| 2026-12-25 | 24-hour cooling-off before merge (class 3, single human) | required by `governance-pack/11-code-review-human-discipline/SKILL.md` | **not yet satisfied** — merge is the owner's action or an explicit override | PR #1 |
+
+## Provenance drills
+
+### 2026-12-25 — change `324c043` (this change)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 (two instructions) → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-f1n4.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode` (version provider-managed), `prompts/2026-12/finalise-v1.2.md` @ `91908674…` → resolves
+- Q4 approver: **pending** — the owner merges after the cooling-off, or records an override
+- Q5 release: not applicable, this change ships no artifact
+- Q6 capability: credential scope = this repository only; captured before the first tool call → resolves
+- Time taken: under two minutes from the record alone
+
+### 2026-12-25 — change `a93898a` (the pack itself)
+
+- No run record: the pack was authored in the same session that defined the mechanism, before it existed.
+- Classification: pre-mechanism debt. Accepted for this one commit, with an expiry: if a third commit lands without a record, the debt is a defect rather than history.
+
+## Retention
+
+| Artifact | Kept for | Then | Why |
+|---|---|---|---|
+| Run records (`docs/agent-runs/`) | forever | — | the primary audit record; survives any vendor change |
+| Release manifests (`docs/releases/`) | forever | — | not used yet in this repository |
+| Prompt files (`prompts/`) | forever | never edited; add a version | a merged record cites a hash that must stay resolvable |
+| Blackboard deltas | 90 days | summarised here, then removed | the commit and the run record carry the durable part |
+| Task leases | 90 days after release | removed | only the recent window prevents duplicate work |
+| Transcripts, screenshots, full third-party documents | never committed | commit the hash and the reference instead | privacy, size, licence |
+
+Owner of this policy: @beripalliquarterssachivalayam-ctrl · Last reviewed: 2026-12-25

@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          fetch-depth: 0   # the provenance join proves commit ancestry, so it needs real history
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
         with:
           python-version: "3.12"
@@ -52,6 +54,14 @@ jobs:
             --pr 0 \
             --commit-sha deadbeefdeadbeef \
             --expect-fail
+
+      - name: this repository's own provenance chain
+        run: |
+          # The run record travels inside the change it describes, so the join is ancestry, not equality.
+          python3 governance-pack/scripts/provenance_gate.py --root . --commit-sha "$GITHUB_SHA"
+
+      - name: this repository's blackboard
+        run: python3 governance-pack/scripts/check_blackboard.py --root .
 
       - name: evidence summary
         if: always()
