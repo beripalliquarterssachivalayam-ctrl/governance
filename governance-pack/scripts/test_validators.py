@@ -473,6 +473,29 @@ class TestWholePack(unittest.TestCase):
             f"{tag_commit_row}| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
         return root
 
+    def test_tag_explanatory_suffix_is_accepted_and_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            text = text.replace("| Tag | `v1.0.0` — merge commit |",
+                                "| Tag | `v1.0.0` — merge commit |", 1)
+            manifest.write_text(text, encoding="utf-8")
+            errors, notes = check_release_manifest.check(root)
+        self.assertEqual(errors, [], errors)
+        self.assertTrue(any("verified source commit" in n for n in notes), notes)
+
+    def test_tag_explanatory_suffix_cannot_hide_second_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            text = text.replace("`v1.0.0` — merge commit",
+                                "`v1.0.0` — supersedes `v0.9.0`", 1)
+            manifest.write_text(text, encoding="utf-8")
+            errors, _ = check_release_manifest.check(root)
+        self.assertTrue(any("optional plain note" in e for e in errors), errors)
+
     def test_release_manifest_matching_its_tag_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
