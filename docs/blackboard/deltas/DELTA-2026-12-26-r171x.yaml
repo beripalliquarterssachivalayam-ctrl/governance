@@ -14,6 +14,7 @@ files_touched:
   - "docs/blackboard/deltas/DELTA-2026-12-26-r171i.yaml"
   - "docs/evidence/INDEX.md"
   - "docs/agent-runs/RUN-2026-12-26-r171x.md"
+  - "docs/evidence/INDEX.md"
   - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
   - "docs/agent-runs/RUN-2026-12-26-r171x.md"
 patch_ref: "branch fix/v1.7.1-release-tag-identity; current checkpoint includes parser correction `c0d4a9744eb45d80c723781e79b42aabb8f28290` and evidence correction `523cbca7f446ab34c23ac82bcb9e3ebc1210dfb0`"
