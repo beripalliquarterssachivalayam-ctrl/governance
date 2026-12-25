@@ -14,7 +14,7 @@ Release provenance hardening following adversarial review. Verification of this 
 - Duplicate identity rows are rejected instead of allowing a valid row to mask an invalid duplicate.
 - Pending-tag PR output verifies only the source commit/tree and explicitly leaves tag identity and tagged-tree verification outstanding.
 - A tag-push event now runs an intermediate `PASS-TAG-EVENT` check for the resolved target, tagged-tree digest and source ancestry; a following docs-only `main` push must bind `tag_commit` and pass strict verification.
-- Release instructions now document the two-stage lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
+- Release instructions now document the three-phase lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
 - Git lookup failures and timeouts fail closed. Only Git's explicit missing-ref result may enter the pre-tag pending path; runtime errors cannot masquerade as PENDING.
 - Corrected a duplicated v1.7.0 changelog heading. A previously recorded 71-test green result applied to an older head and is not evidence for this revision.
 
