@@ -105,7 +105,7 @@ def _commit_object_exists(root: Path, sha: str) -> bool:
     return code == 0 and out.strip() == "commit"
 
 
-def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], list[str]]:
+def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str | None = None) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     notes: list[str] = []
     releases_dir = root / "docs" / "releases"
@@ -164,7 +164,9 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
 
         ref_code, _ = _git(root, "show-ref", "--verify", "--quiet", f"refs/tags/{tag_name}")
         if ref_code == 1:
-            if allow_pending_tags and tag_binding == "PENDING":
+            if allow_tag_event == tag_name:
+                errors.append(f"{manifest.name}: tag-event verification expected tag {tag_name}, but the tag ref is absent")
+            elif allow_pending_tags and tag_binding == "PENDING":
                 notes.append(f"PENDING: {manifest.name}: source commit and source-tree digest checked; tag {tag_name}, tag target, and tagged-tree digest remain unverified")
             elif allow_pending_tags:
                 errors.append(f"{manifest.name}: tag {tag_name} is absent but tag_commit is not literal PENDING")
@@ -180,7 +182,10 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
         if tag_code != 0 or not SHA40.fullmatch(tag_sha):
             errors.append(f"{manifest.name}: tag {tag_name} exists but does not resolve to a commit (exit {tag_code})")
             continue
-        if tag_binding == "PENDING":
+        pending_tag_event = allow_tag_event == tag_name and tag_binding == "PENDING"
+        if pending_tag_event:
+            notes.append(f"TAG-EVENT: {manifest.name}: tag {tag_name} resolves to {tag_sha}; validating tree and ancestry before post-tag binding")
+        elif tag_binding == "PENDING":
             errors.append(f"{manifest.name}: exact tag_commit is required once tag {tag_name} exists")
         elif tag_binding != tag_sha:
             errors.append(f"{manifest.name}: tag_commit {tag_binding} does not match actual tag {tag_name} target {tag_sha}")
@@ -195,8 +200,10 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
         if ancestry_code != 0:
             errors.append(f"{manifest.name}: source_commit {source_sha} is not an ancestor of tag {tag_name} target {tag_sha} (exit {ancestry_code})")
 
-        if len(errors) == before_errors:
+        if len(errors) == before_errors and not pending_tag_event:
             notes.append(f"{manifest.name}: verified source commit, exact tag target, tagged tree digest, and ancestry")
+        elif len(errors) == before_errors and pending_tag_event:
+            notes.append(f"{manifest.name}: tag-event tree digest and source ancestry verified; exact tag_commit binding remains outstanding")
 
     return errors, notes
 
@@ -206,9 +213,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".", help="repository root")
     parser.add_argument("--allow-pending-tags", action="store_true",
                         help="allow a missing, not-yet-created tag in pull-request validation")
+    parser.add_argument("--allow-tag-event", metavar="TAG",
+                        help="validate a just-pushed tag before the docs-only tag_commit binding commit")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
-    errors, notes = check(root, allow_pending_tags=args.allow_pending_tags)
+    errors, notes = check(root, allow_pending_tags=args.allow_pending_tags, allow_tag_event=args.allow_tag_event)
     for note in notes:
         print(f"note: {note}")
     for error in errors:
@@ -217,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if any(note.startswith("PENDING:") for note in notes):
         print("PASS-WITH-PENDING: source commits and source-tree digests verified; tag identity and tagged-tree verification remain pending")
+    elif any(note.startswith("TAG-EVENT:") for note in notes):
+        print("PASS-TAG-EVENT: tag target resolves; tagged-tree digest and ancestry verified; commit binding must be completed by a docs-only follow-up push")
     else:
         print("PASS: every release manifest's source commit, exact tag target, digest, and ancestry verify")
     return 0
