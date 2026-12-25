@@ -23,7 +23,7 @@ from pathlib import Path
 
 DIGEST = re.compile(r"Artifact digest \(sha256\)\s*\|\s*`([0-9a-f]{64})`")
 SOURCE = re.compile(r"`source_commit`[^|]*\|\s*`([0-9a-f]{7,40})`")
-TAG_COMMIT = re.compile(r"`tag_commit`[^|]*\\|\\s*`([0-9a-f]{40})`")
+TAG_COMMIT = re.compile(r"`tag_commit`[^|]*\|\s*`([0-9a-f]{40})`")
 # MULTILINE matters: without it the anchor only matches the first character of the file, the tag row is
 # never found, and the check silently degrades to "source commit only" — a check that cannot fail.
 TAG = re.compile(r"^\| Tag \|\s*`(v[0-9]+\.[0-9]+\.[0-9]+)`", re.MULTILINE)
