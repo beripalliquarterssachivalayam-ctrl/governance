@@ -122,12 +122,21 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
                 ("digest", "source_commit", "tag", "tag_commit")}
         values: dict[str, str] = {}
         for field, identity_rows in rows.items():
+            display_field = "Tag row (tag identity row)" if field == "tag" else f"{field} identity row"
             if len(identity_rows) != 1:
-                errors.append(f"{manifest.name}: expected exactly one {field} identity row; found {len(identity_rows)}")
+                errors.append(f"{manifest.name}: expected exactly one {display_field}; found {len(identity_rows)}")
                 continue
-            value = _single_backticked_value(identity_rows[0][1])
+            raw_value = identity_rows[0][1].strip()
+            if field == "tag":
+                # Tag rows permit one backticked semver followed by optional plain explanatory text.
+                # Keep the full value for the dedicated filename/suffix validation below.
+                candidate = re.match(r"^\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60(?:\s+[^\x60]*?)?$", raw_value)
+                value = raw_value if candidate and len(VERSION_TOKEN.findall(raw_value)) == 1 else None
+            else:
+                value = _single_backticked_value(raw_value)
             if value is None:
-                errors.append(f"{manifest.name}: {field} value must be one backticked token with no extra cells or values")
+                detail = "one backticked version token and optional plain note" if field == "tag" else "one backticked token with no extra cells or values"
+                errors.append(f"{manifest.name}: {field} value must be {detail}")
             else:
                 values[field] = value
 
