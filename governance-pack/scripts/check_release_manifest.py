@@ -74,12 +74,18 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         "tag": ("tag",),
         "tag_commit": ("tag_commit",),
     }[field]
+    # "Artifact digest (sha256)" is a legacy display label without an underscore
+    # between "artifact" and "digest". Recognize it explicitly, not by fuzzy value matching.
+    digest_legacy_label = re.compile(r"^artifact\s+digest(?:\s*\(sha256\))?$", re.IGNORECASE)
     found: list[tuple[str, str]] = []
     for line in text.splitlines():
         cells = _cells(line)
         if not cells or len(cells) < 2:
             continue
         raw_label = cells[0].replace("`", "").strip().lower()
+        if field == "digest" and digest_legacy_label.fullmatch(raw_label):
+            found.append((cells[0], " | ".join(cells[1:])))
+            continue
         # Compare against the original label, before punctuation normalization:
         # parentheses/space/colon may introduce an explanatory suffix, but "_"
         # is part of a different identifier and must not shadow the canonical key.
