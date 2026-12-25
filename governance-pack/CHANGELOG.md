@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), [Semantic Versioning](h
 
 ## [1.7.1] — 2026-12-26
 
-Release provenance hardening following a fresh adversarial review of v1.7.0.
+Release provenance hardening following adversarial review. Verification of this PR head remains pending; see the current evidence entry in `docs/evidence/INDEX.md`.
 
 ### Fixed
 
@@ -16,6 +16,7 @@ Release provenance hardening following a fresh adversarial review of v1.7.0.
 - A tag-push event now runs an intermediate `PASS-TAG-EVENT` check for the resolved target, tagged-tree digest and source ancestry; a following docs-only `main` push must bind `tag_commit` and pass strict verification.
 - Release instructions now document the two-stage lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
 - Git lookup failures and timeouts fail closed. Only Git's explicit missing-ref result may enter the pre-tag pending path; runtime errors cannot masquerade as PENDING.
+- Corrected a duplicated v1.7.0 changelog heading. A previously recorded 71-test green result applied to an older head and is not evidence for this revision.
 
 ### Security / limitations
 
