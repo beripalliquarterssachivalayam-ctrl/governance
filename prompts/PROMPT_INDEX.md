@@ -8,3 +8,4 @@ One row per prompt version. A prompt file is immutable once a run record cites i
 | `1542ce840b87abd2736f2d69c9b8bf41a05fe4efa325d8e5c915a09a57bfde75` | `prompts/2026-12/apply-writing-for-agents.md` | v1 | v1.3.0 — writing-for-agents lens | 2026-12-25 | — |
 | `91908674d7607cd06dd48b3d78c9665237cd9aa4aba5fa83209d33026e264831` | `prompts/2026-12/finalise-v1.2.md` | v1 | governance pack v1.2.0 + finalisation (karpathy lens) | 2026-12-25 | — |
 | `74257bc2824447e41629a44866866728cedbe1709e44f9d95f9445a846ea254b` | `prompts/2026-12/agent-skills-production-readiness.md` | v1 | v1.5.0 — production-readiness pass | 2026-12-25 | — |
+| `f755a0a6fd0c93df034d14e7911e6b25f05817f912944da8cc16a241078daae4` | `prompts/2026-12/deep-analysis-production-ready-v1.6.md` | v1 | v1.6.0 — deep analysis + production readiness + ownership | 2026-12-25 | — |

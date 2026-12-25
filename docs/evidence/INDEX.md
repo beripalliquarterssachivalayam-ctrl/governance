@@ -60,7 +60,30 @@
 | 2026-12-25 | release digest reproduces from the tag | `git ls-tree -r v1.5.0:governance-pack \| sha256sum` | `667f2008…` at every commit shipping this tree; the earlier `git archive` digest did not reproduce | `docs/releases/v1.5.0.md` |
 
 
+### 2026-12-25 — pack v1.6.0 (PR #7), deep analysis + production readiness + delegated ownership
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | documented paths resolve | `check_doc_paths.py --root governance-pack` | PASS — 86 paths; a dangling `templates/does-not-exist.md` fails it (attack 1) | `governance-pack/scripts/check_doc_paths.py` |
+| 2026-12-25 | clean-room install in an empty repository | `INSTALL.md` path A, run verbatim | 5 checks green, 9 files, under a minute; **1 dead instruction found and removed** | `governance-pack/INSTALL.md` |
+| 2026-12-25 | clean clone, no prior state | clone → five checks | PASS ×5, 35 tests at that commit (37 after this change) | `docs/reviews/CHALLENGE-2026-12-25-pr7.md` |
+| 2026-12-25 | challenge review (substitute for a second human) | 5 attacks, worst first | 1 real defect found; 3 attacks prove the checks can fail | `docs/reviews/CHALLENGE-2026-12-25-pr7.md` |
+| 2026-12-25 | ownership delegation recorded | `ADR-0005`, `GOVERNANCE.md` §6 | 5 accepted risks, each with a control, an owner and a revisit date | `docs/decisions/ADR-0005-agent-as-owner-single-human.md` |
+| 2026-12-25 | release digest reproduces from the tag | `git ls-tree -r v1.6.0:governance-pack \| sha256sum` | `a6eddde5…` | `docs/releases/v1.6.0.md` |
+| 2026-12-25 | negative controls | `unittest discover -s governance-pack/scripts` | 37 tests OK | commit `6252571` |
+
+
 ## Provenance drills
+
+### 2026-12-25 — change `6252571` (PR #7, v1.6.0)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-o7w1.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/deep-analysis-production-ready-v1.6.md` @ `f755a0a6…` → resolves
+- Q4 approver: the same agent, under a dated delegation (`ADR-0005`, sunset 2027-01-24) — **not a second opinion**, and the record says so
+- Q5 release: `docs/releases/v1.6.0.md`, digest `a6eddde5…`, reproducible from the tag → resolves
+- Q6 capability: credential scope = this repository read/write, captured before the first tool call → resolves
+- Time taken: under two minutes; seven PRs of history resolve without manual filtering
 
 ### 2026-12-25 — change `0979864` (PR #5, v1.5.0)
 
