@@ -467,7 +467,7 @@ class TestWholePack(unittest.TestCase):
                               capture_output=True, text=True).stdout
         digest = hashlib.sha256(tree.encode()).hexdigest()
         (root / "docs" / "releases").mkdir(parents=True)
-        tag_commit_row = f"| `tag_commit` (exact tag target) | `{sha}` |\n" if tag else ""
+        tag_commit_row = f"| `tag_commit` (exact tag target) | `{sha}` |\n" if tag else "| `tag_commit` (exact tag target) | `PENDING` |\n"
         (root / "docs" / "releases" / "v1.0.0.md").write_text(
             f"| Tag | `v1.0.0` — merge commit |\n| `source_commit` (what the digest covers) | `{sha}` |\n"
             f"{tag_commit_row}| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
@@ -538,6 +538,38 @@ class TestWholePack(unittest.TestCase):
         self.assertEqual(errors, [], errors)
         self.assertTrue(any(n.startswith("PENDING:") for n in notes), notes)
         self.assertFalse(any("checked against" in n and "tag" in n for n in notes), notes)
+
+    def test_existing_tag_rejects_pending_tag_commit_value(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            manifest.write_text(text.replace(full, "PENDING", 1), encoding="utf-8")
+            errors, _ = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertTrue(any("exact tag_commit is required" in e for e in errors), errors)
+
+    def test_pending_tag_requires_literal_pending_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8").replace("`PENDING`", "`not-a-sha`", 1)
+            manifest.write_text(text, encoding="utf-8")
+            errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertTrue(any("tag_commit" in e for e in errors), errors)
+        self.assertFalse(any(n.startswith("PENDING:") for n in notes), notes)
+
+    def test_pending_tag_must_include_explicit_binding_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = "\\n".join(line for line in manifest.read_text(encoding="utf-8").splitlines()
+                               if "`tag_commit`" not in line) + "\\n"
+            manifest.write_text(text, encoding="utf-8")
+            errors, notes = check_release_manifest.check(root, allow_pending_tags=True)
+        self.assertTrue(any("tag_commit" in e for e in errors), errors)
+        self.assertFalse(any(n.startswith("PENDING:") for n in notes), notes)
 
     def test_duplicate_tag_commit_row_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
