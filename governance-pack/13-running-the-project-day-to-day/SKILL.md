@@ -2,7 +2,7 @@
 name: 13-running-the-project-day-to-day
 description: "Daily rhythm: baseline, evidence, first failed gate, next authorised action — a status that cannot drift."
 license: MIT
-version: "1.3.0"
+version: "1.4.0"
 triggers:
   - daily start of work
   - weekly review
@@ -67,10 +67,14 @@ Use it at the start of every working session and once a week. Use the two-minute
 5. **Stop at the first failed gate.** Do not start new work while a gate is red; fix or explicitly park it with the Owner.
    *Check:* the note names the first failed gate (or "none").
 
-6. **Weekly: convert observation into decision.** For each section: what changed, what it means, and one decision (scope, priority, debt, or metric to stop collecting).
+6. **Fix the cause, not the symptom.** When a gate goes red, work the four phases in order and do not propose a fix before phase 1 is done: **reproduce** (a command that fails the same way twice), **minimise** (the smallest input or case that still fails), **hypothesise** (one cause, stated so it can be wrong), then **fix and pin** (the fix plus a test that fails without it).
+   *Plain language:* a fix you cannot reproduce is a guess with good manners. The cost of guessing is a second failure with less evidence than the first.
+   *Check:* the note quotes the reproducing command before the fix and the same command passing after it, and names the regression test that now covers it.
+
+7. **Weekly: convert observation into decision.** For each section: what changed, what it means, and one decision (scope, priority, debt, or metric to stop collecting).
    *Check:* the weekly entry contains at least one decision with a date and an owner.
 
-7. **Weekly: check the controls that drift.** Ruleset state, required checks matching workflow job names, license/secret scan results, dependency freshness, and stale branches.
+8. **Weekly: check the controls that drift.** Ruleset state, required checks matching workflow job names, license/secret scan results, dependency freshness, and stale branches.
    *Check:* five lines in the weekly note, each with a pass/fail and a link.
 
 ## 5. GitHub mechanics

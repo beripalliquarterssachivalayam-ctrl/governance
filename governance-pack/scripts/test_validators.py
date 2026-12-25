@@ -413,6 +413,15 @@ class TestWholePack(unittest.TestCase):
             errors, _ = validate_pack.validate(copy)
         self.assertTrue(any("does not match manifest version" in e for e in errors), errors)
 
+    def test_untested_validator_module_is_reported(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "pack"
+            shutil.copytree(PACK, copy, ignore=shutil.ignore_patterns("__pycache__", "examples"))
+            (copy / "scripts" / "untested_rule.py").write_text("print('rule')\n", encoding="utf-8")
+            errors, _ = validate_pack.validate(copy)
+        self.assertTrue(any("untested_rule.py is not imported by the test suite" in e for e in errors), errors)
+
     def test_manifest_lists_eighteen_skills(self):
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["skills"]), 18)

@@ -1,0 +1,10 @@
+lease_id: LEASE-PR-3-1
+task_id: PR-3
+dedupe_key: "3:a37d31f956abd28ce3803eccd11ab79cdd7fb68e:apply-superpowers"
+owner: "@beripalliquarterssachivalayam-ctrl"
+agent: "session-s3c7"
+started_at: 2026-12-25T20:44:00Z
+expires_at: 2026-12-27T20:44:00Z
+heartbeat_at: 2026-12-25T21:00:00Z
+released_at: 2026-12-25T21:01:00Z
+release_reason: completed

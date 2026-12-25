@@ -2,7 +2,7 @@
 name: 08-ai-coding-agents-in-the-loop
 description: "Agents in the loop: bounded assignment, inspect then plan then smallest change, mandatory provenance, no self-approval."
 license: MIT
-version: "1.3.0"
+version: "1.4.0"
 triggers:
   - delegating a task to an AI agent
   - writing an agent report or run record
@@ -57,7 +57,10 @@ Use it every time an AI session touches the repository. Use the report template 
    *Check:* `credential_scope` names each credential and its reachable scope; `none` is acceptable, blank is not.
 
 4. **Build the smallest complete change, then verify with a command.** Run the issue's verification command, plus the project's tests. Report the command and the exit code, not a summary.
-   *Check:* every claimed result in the report maps to a line in `action_log` with the same command.
+
+   Before any success claim, run the five-step gate: name the command that proves the claim, run it **fresh in this session**, read the whole output and the exit code, compare it with the claim, and only then claim. A previous run, a partial check, an extrapolation from a green linter, and the phrase "should pass" are not evidence. Words that mark an unverified claim and must not appear next to a result: *should*, *probably*, *seems*, *looks good*, *done*.
+   *Plain language:* the report is a receipt, not a forecast. If the last edit came after the last run, you have no evidence — you have a hope.
+   *Check:* every claimed result in the report maps to a line in `action_log` with the same command, run after the last edit to the files that result covers.
 
 5. **Write the run record before opening the PR.** Copy `templates/run-record.md`, fill the frontmatter (`run_id`, `requester_github_handle`, `requester_reference`, `model`, `model_version`, `prompt_path`, `prompt_hash`, `commit_sha`, `pr_number`, `risk_class`), then the snapshot, the action log, and the verification links.
    *Plain language:* this is the receipt for the work. Success is a record whose `commit_sha` names a commit inside this change and whose `prompt_hash` matches the real file.

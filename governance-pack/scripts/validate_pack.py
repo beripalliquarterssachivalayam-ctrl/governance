@@ -310,6 +310,15 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
         if not (root / required).exists():
             errors.append(f"required artifact missing: {required}")
 
+    scripts_dir = root / "scripts"
+    suite = scripts_dir / "test_validators.py"
+    if scripts_dir.is_dir() and suite.exists():
+        suite_text = suite.read_text(encoding="utf-8")
+        for module in sorted(c.stem for c in scripts_dir.glob("*.py") if not c.name.startswith("test_")):
+            if f"import {module}" not in suite_text:
+                errors.append(f"scripts/{module}.py is not imported by the test suite "
+                              "(a rule without a test that can fail is a suggestion)")
+
     errors.extend(scan_vendors(root))
     errors.extend(scan_links(root))
     errors.extend(scan_secrets(root))
