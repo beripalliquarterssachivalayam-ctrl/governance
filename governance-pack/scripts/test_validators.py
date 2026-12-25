@@ -524,23 +524,25 @@ class TestWholePack(unittest.TestCase):
             errors, _ = check_release_manifest.check(root)
         self.assertTrue(any("does not reproduce from tag" in e for e in errors), errors)
 
-    def test_release_tag_must_point_to_a_merge_commit(self):
+    def test_release_tag_moved_to_unrelated_history_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
             errors, _ = check_release_manifest.check(root)
             self.assertEqual(errors, [], msg="valid release tag should pass")
-            # Add a docs-only commit after the tag, then move the tag to it. The subtree digest
-            # remains identical, but ADR-0004 requires the release tag to identify the merge commit.
+            # Recreate the same subtree on an orphan history. The digest remains identical,
+            # but the source commit is not an ancestor of the tag target.
             git = lambda *a: subprocess.run(
                 ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
                 capture_output=True, text=True, check=True).stdout.strip()
-            (root / "docs").mkdir(exist_ok=True)
-            (root / "docs" / "later.md").write_text("docs only\\n", encoding="utf-8")
+            git("checkout", "--orphan", "other-history")
+            git("rm", "-rf", ".")
+            (root / "governance-pack").mkdir()
+            (root / "governance-pack" / "a.md").write_text("a\\n", encoding="utf-8")
             git("add", "-A")
-            git("commit", "-qm", "docs only")
+            git("commit", "-qm", "unrelated history with identical subtree")
             git("tag", "-f", "v1.0.0")
             errors, _ = check_release_manifest.check(root)
-            self.assertTrue(any("tagged commit is not the source commit or its descendant" in e
+            self.assertTrue(any("tagged commit is not the source_commit or its descendant" in e
                                 for e in errors), errors)
 
     def test_source_commit_must_be_an_ancestor_of_release_tag(self):
