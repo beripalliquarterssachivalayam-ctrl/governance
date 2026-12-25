@@ -40,9 +40,9 @@ files_touched:
   - "docs/reviews/EXTERNAL-REVIEW-PROMPT-PR-11.md"
   - "prompts/2026-12/governance-release-identity-audit-v1.7.1.md"
   - "prompts/PROMPT_INDEX.md"
-patch_ref: "branch fix/v1.7.1-release-tag-identity; validated PR head f4bd87068c2a9232870195287318353d57846a0f"
+patch_ref: "branch fix/v1.7.1-release-tag-identity; validated PR head 45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562"
 verification_command: "GitHub Actions validate-pack on PR #11"
-verification_result: "PASS — GitHub Actions PR run 51848189445; 70 tests and all workflow checks passed on PR head f4bd87068c2a9232870195287318353d57846a0f"
+verification_result: "PASS — GitHub Actions PR run 51848532765; 71 tests and all workflow checks passed on PR head 45ad6f7dfea4aa0f57603e8b5a8c3c5fc256e562"
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171i.md"
 confidence: "medium"
 unresolved:
