@@ -11,3 +11,4 @@ One row per prompt version. A prompt file is immutable once a run record cites i
 | `f755a0a6fd0c93df034d14e7911e6b25f05817f912944da8cc16a241078daae4` | `prompts/2026-12/deep-analysis-production-ready-v1.6.md` | v1 | v1.6.0 — deep analysis + production readiness + ownership | 2026-12-25 | — |
 | `b871db9ebd11f3e897ac9c1413239f6d14bb495045cd5e6d31b6ccfa8fb60368` | `prompts/2026-12/agent-skills-v1.7-production-readiness.md` | v1 | v1.7.0 — fail-closed checks + production-readiness sweep (agent-skills lens) | 2026-12-25 | — |
 | `63c8133d995d24b1253994a6600013b5962bca7b9db1425899fd5ace9b51d513` | `prompts/2026-12/governance-release-identity-audit-v1.7.1.md` | v1 | v1.7.1 exact release identity audit | 2026-12-26 | — |
+| `ae4bcf52afaec63b762948d916eb6c7fe1c510b6e6d877538dab05888160833d` | `prompts/2026-12/governance-owner-audit-karpathy-consolidation.md` | v1 | branch audit, foundation-first governance, consolidation and safe cleanup (Karpathy lens) | 2026-12-26 | — |
