@@ -1,7 +1,7 @@
 delta_id: DELTA-2026-12-26-r171x
 task_id: PR-11
 agent_role: "builder+verifier"
-hypothesis: "The v1.7.0 release checker still allowed abbreviated source SHAs and did not pin exact tag targets or prove source-to-tag ancestry; pending output could imply checks not performed."
+hypothesis: "The v1.7.0 release checker allowed ambiguous release identity and incorrect pending output. This remediation adds strict identity verification, but latest hosted tests still fail on Tag-cell parsing; the current parser correction remains unverified."
 files_touched:
   - "governance-pack/scripts/check_release_manifest.py"
   - "governance-pack/scripts/test_validators.py"
@@ -17,7 +17,7 @@ files_touched:
   - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
 patch_ref: "branch fix/v1.7.1-release-tag-identity; remediation work through install-doc correction `1fe74e9d90016a282ca04fdea8a473fb7cae6ed1`"
 verification_command: "GitHub Actions validate-pack on current PR #11 head"
-verification_result: "FAIL / REPRODUCIBILITY HOLD. Run 51854257582 on exact PR head 67c8bdcbd549d2e2373fe3e08fa0726ba64a72eb ran 79 tests and failed 13. Runner log reported Tag-cell error text absent from the checker blob fetched at that exact head. Earlier runs 51851255389, 51853870208, 51853934324 and 51854170133 also failed (9/77, 13/79, 13/79 and 13/79 respectively). No passing result is claimed; independent clean-checkout reproduction is required."
+verification_result: "FAIL / FIX PENDING VALIDATION. Latest completed run 51854464987 on exact PR head dd567f145660ecb14434fdac748e11d358cf76b7 ran 79 tests and failed 13, including documented Tag-cell suffix rejection. Parser changes 76f02f05 and c0d4a974 address that path; neither has a completed exact-head Actions result yet. No passing result is claimed."
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171x.md"
 confidence: "medium"
 unresolved:
@@ -28,5 +28,6 @@ unresolved:
   - "hosted adopter trial and server-enforced tag/branch restrictions unavailable"
   - "validate tag-event PASS-TAG-EVENT lifecycle and follow-up strict push in a disposable test release repository"
   - "verify all checker/parser behavior through a successful exact-head Actions run"
+  - "exercise `--allow-tag-event` and strict post-tag binding in a disposable repository"
 created_at: 2026-12-26T01:00:00+05:30
 expires_at: 2027-03-25
