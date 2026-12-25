@@ -80,17 +80,19 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         if not cells or len(cells) < 2:
             continue
         label = _normalise_label(cells[0])
-        # Labels may append parenthetical guidance to the canonical key, but the
-        # key itself must be the first token. Underscore-delimited extensions are
-        # distinct labels and must not be allowed to shadow the canonical value.
-        is_identity = any(
-            label == alias or label.startswith(alias + "_") is False and label.startswith(alias + "_".replace("_", "")) is False
-            for alias in aliases
-        )
-        if field != "tag":
-            is_identity = any(label == alias or label.startswith(alias + "_") for alias in aliases)
-        else:
-            is_identity = label == "tag" or label.startswith("tag_")
+        # The canonical field token must occur at the beginning of the label.
+        # A descriptive suffix is allowed only when it is separated by punctuation
+        # or whitespace, not by an underscore (which denotes a different field).
+        is_identity = False
+        for alias in aliases:
+            if label == alias:
+                is_identity = True
+                break
+            if label.startswith(alias):
+                suffix = label[len(alias):]
+                if suffix and not suffix.startswith("_"):
+                    is_identity = True
+                    break
         if is_identity:
             found.append((cells[0], " | ".join(cells[1:])))
     return found
