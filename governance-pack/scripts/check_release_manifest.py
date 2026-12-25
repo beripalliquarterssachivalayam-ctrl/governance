@@ -57,20 +57,26 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
 
     for manifest in releases:
         text = manifest.read_text(encoding="utf-8")
+        table_rows = [line for line in text.splitlines() if line.lstrip().startswith("|")]
+        digest_labels = [line for line in table_rows if "Artifact digest (sha256)" in line]
+        source_labels = [line for line in table_rows if "`source_commit`" in line]
+        tag_labels = [line for line in table_rows if line.lstrip().startswith("| Tag |")]
+        tag_commit_labels = [line for line in table_rows if "`tag_commit`" in line]
+
         digest_rows = list(DIGEST.finditer(text))
         source_rows = list(SOURCE.finditer(text))
         tag_rows = list(TAG.finditer(text))
         tag_commit_rows = list(TAG_COMMIT.finditer(text))
 
-        if len(digest_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one valid 64-character Artifact digest row; found {len(digest_rows)}")
-        if len(source_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one full 40-character source_commit row; found {len(source_rows)}")
-        if len(tag_rows) != 1:
-            errors.append(f"{manifest.name}: expected exactly one valid Tag row; found {len(tag_rows)}")
-        if len(tag_commit_rows) > 1:
-            errors.append(f"{manifest.name}: expected at most one tag_commit row; found {len(tag_commit_rows)}")
-        if len(digest_rows) != 1 or len(source_rows) != 1 or len(tag_rows) != 1 or len(tag_commit_rows) > 1:
+        if len(digest_labels) != 1 or len(digest_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one valid 64-character Artifact digest row; found {len(digest_labels)} identity rows")
+        if len(source_labels) != 1 or len(source_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one full 40-character source_commit row; found {len(source_labels)} identity rows")
+        if len(tag_labels) != 1 or len(tag_rows) != 1:
+            errors.append(f"{manifest.name}: expected exactly one valid Tag row; found {len(tag_labels)} identity rows")
+        if len(tag_commit_labels) > 1 or (len(tag_commit_labels) == 1 and len(tag_commit_rows) != 1):
+            errors.append(f"{manifest.name}: expected at most one well-formed 40-character tag_commit row; found {len(tag_commit_labels)} identity rows")
+        if len(digest_labels) != 1 or len(digest_rows) != 1 or len(source_labels) != 1 or len(source_rows) != 1 or len(tag_labels) != 1 or len(tag_rows) != 1 or len(tag_commit_labels) > 1 or (len(tag_commit_labels) == 1 and len(tag_commit_rows) != 1):
             continue
 
         digest = digest_rows[0]
