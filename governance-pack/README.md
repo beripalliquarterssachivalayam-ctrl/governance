@@ -1,6 +1,6 @@
 # Universal GitHub Governance Skill Pack
 
-**Version 1.5.0** · vendor-neutral · free-tier-first · evidence-bound
+**Version 1.6.0** · vendor-neutral · free-tier-first · evidence-bound
 **Path covered:** zero → shipment-ready, including the parts most packs skip: provenance you can audit, and orchestration economics for multi-agent work.
 
 This pack is not a book about governance. It is eighteen skill files, a kernel, and a set of copy-ready artifacts that make one sentence true:

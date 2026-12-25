@@ -2,7 +2,7 @@
 name: 07-branch-protection-merge-gate
 description: "Merge gate: rulesets where the plan allows, sign-off where it does not, provenance as a merge condition, bypasses audited."
 license: MIT
-version: "1.5.0"
+version: "1.6.0"
 triggers:
   - setting up or reviewing protection on main
   - a merge bypassed a check
