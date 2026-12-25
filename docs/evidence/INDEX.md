@@ -30,7 +30,31 @@
 | 2026-12-25 | second human review | not available (single-human repository) | waiver stands, as in PR #1 | PR #2 |
 
 
+### 2026-12-25 — pack v1.4.0 (PR #3)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | pack integrity at 1.4.0 | `validate_pack.py --root governance-pack` | PASS, 18 skills, 3 truth-table copies | commit `dc7e0c7` |
+| 2026-12-25 | validators can reject broken input | `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | 32 tests OK (was 31) | commit `dc7e0c7` |
+| 2026-12-25 | every rule lands with a failing test first | rule removed → suite run → rule restored | `FAILED (failures=1)` then `OK` | PR #3 body |
+| 2026-12-25 | no validator without a test | temp copy with `scripts/untested_rule.py` | rejected: "not imported by the test suite" | `test_untested_validator_module_is_reported` |
+| 2026-12-25 | the gate handles a repository with history | `provenance_gate.py --root . --pr 3 --commit-sha dc7e0c7` | PASS; PR 1 and PR 2 records skipped with printed reasons | this file |
+| 2026-12-25 | blackboard is valid | `check_blackboard.py --root .` | PASS | `docs/blackboard/` |
+| 2026-12-25 | source licence for the applied skills | `gh api repos/obra/superpowers` → `MIT` | patterns used, harness declined, no text copied | `PROVENANCE.md` |
+| 2026-12-25 | PR #2 merged under the owner's grant | `gh pr merge 2 --merge` | MERGED, Q4 filled in the PR body before merging | `docs/decisions/ADR-0003-*.md` |
+
+
 ## Provenance drills
+
+### 2026-12-25 — change `dc7e0c7` (PR #3, v1.4.0)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 ("do recommended") → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-s3c7.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/apply-superpowers.md` @ `8d467f5e…` → resolves
+- Q4 approver: owner standing grant, 2026-12-25 → resolves at merge
+- Q5 release: not applicable, no artifact ships
+- Q6 capability: credential scope = this repository read/write, captured before the first tool call → resolves
+- Time taken: under two minutes; three PRs of history resolved without manual filtering
 
 ### 2026-12-25 — change `23d9b9a` (PR #2, v1.3.0)
 
