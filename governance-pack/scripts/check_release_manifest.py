@@ -26,6 +26,7 @@ from pathlib import Path
 DIGEST = re.compile(r"^\|\s*Artifact digest \(sha256\)\s*\|\s*\x60([0-9a-f]{64})\x60\s*\|$", re.MULTILINE)
 SOURCE = re.compile(r"^\|\s*\x60source_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
 TAG_COMMIT = re.compile(r"^\|\s*\x60tag_commit\x60[^|]*\|\s*\x60([0-9a-f]{40})\x60\s*\|$", re.MULTILINE)
+TAG_COMMIT_PENDING = re.compile(r"^\\|\\s*`tag_commit`[^|]*\\|\\s*`PENDING`\\s*\\|$", re.MULTILINE)
 TAG = re.compile(r"^\|\s*Tag\s*\|\s*\x60(v[0-9]+\.[0-9]+\.[0-9]+)\x60[^|]*\|\s*$", re.MULTILINE)
 
 
@@ -70,6 +71,7 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
         source_rows = list(SOURCE.finditer(text))
         tag_rows = list(TAG.finditer(text))
         tag_commit_rows = list(TAG_COMMIT.finditer(text))
+        tag_commit_pending_rows = list(TAG_COMMIT_PENDING.finditer(text))
 
         if len(digest_labels) != 1 or len(digest_rows) != 1:
             errors.append(f"{manifest.name}: expected exactly one valid 64-character Artifact digest row; found {len(digest_labels)} identity rows")
@@ -77,15 +79,21 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
             errors.append(f"{manifest.name}: expected exactly one full 40-character source_commit row; found {len(source_labels)} identity rows")
         if len(tag_labels) != 1 or len(tag_rows) != 1:
             errors.append(f"{manifest.name}: expected exactly one valid Tag row; found {len(tag_labels)} identity rows")
-        if len(tag_commit_labels) > 1 or (len(tag_commit_labels) == 1 and len(tag_commit_rows) != 1):
-            errors.append(f"{manifest.name}: expected at most one well-formed 40-character tag_commit row; found {len(tag_commit_labels)} identity rows")
-        if len(digest_labels) != 1 or len(digest_rows) != 1 or len(source_labels) != 1 or len(source_rows) != 1 or len(tag_labels) != 1 or len(tag_rows) != 1 or len(tag_commit_labels) > 1 or (len(tag_commit_labels) == 1 and len(tag_commit_rows) != 1):
+        valid_tag_commit = (
+            len(tag_commit_rows) == 1 and len(tag_commit_pending_rows) == 0
+        ) or (
+            len(tag_commit_rows) == 0 and len(tag_commit_pending_rows) == 1
+        )
+        if len(tag_commit_labels) != 1 or not valid_tag_commit:
+            errors.append(f"{manifest.name}: expected exactly one tag_commit row containing a full 40-character SHA or literal PENDING; found {len(tag_commit_labels)} identity rows")
+        if len(digest_labels) != 1 or len(digest_rows) != 1 or len(source_labels) != 1 or len(source_rows) != 1 or len(tag_labels) != 1 or len(tag_rows) != 1 or len(tag_commit_labels) != 1 or not valid_tag_commit:
             continue
 
         digest = digest_rows[0]
         source = source_rows[0]
         tag = tag_rows[0]
         tag_commit_field = tag_commit_rows[0] if tag_commit_rows else None
+        tag_commit_pending = bool(tag_commit_pending_rows)
         if tag.group(1) != manifest.stem:
             errors.append(f"{manifest.name}: its Tag row names {tag.group(1)} but the file is "
                           f"{manifest.stem}.md; a manifest must describe its own release")
@@ -105,9 +113,8 @@ def check(root: Path, *, allow_pending_tags: bool = False) -> tuple[list[str], l
         tag_sha = tag_output.strip()
         if tag_code != 0 or not tag_sha:
             if allow_pending_tags:
-                if tag_commit_field:
-                    errors.append(f"{manifest.name}: tag_commit is present but tag {tag_name} "
-                                  "does not resolve locally; fetch full history and tags")
+                if not tag_commit_pending:
+                    errors.append(f"{manifest.name}: tag {tag_name} is missing locally but tag_commit is not literal PENDING")
                 else:
                     notes.append(f"PENDING: {manifest.name}: source tree checked; tag {tag_name} "
                                  "and its exact tag_commit binding do not exist yet")
