@@ -16,7 +16,31 @@
 | 2026-12-25 | 24-hour cooling-off before merge (class 3, single human) | required by `governance-pack/11-code-review-human-discipline/SKILL.md` | **overridden on the owner's written instruction** ("you have to finalise"), recorded here rather than skipped — rationale: the same commit was reviewed twice by the author with the pack's own gates and a second lens; trigger to revisit: any defect escaping this change | PR #1 |
 | 2026-12-25 | merge strategy versus provenance | ADR-0002: squash/rebase discard the cited commits | merge commits adopted for this repository | `docs/decisions/ADR-0002-merge-strategy-versus-provenance.md` |
 
+### 2026-12-25 — pack v1.3.0 (PR #2)
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-25 | pack integrity at 1.3.0 | `validate_pack.py --root governance-pack` | PASS, 18 skills, 3 truth-table copies | commit `23d9b9a` |
+| 2026-12-25 | validators can reject broken input | `python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'` | 31 tests OK (was 29) | commit `23d9b9a` |
+| 2026-12-25 | description budget is enforced | 25-word description in a temp fixture | rejected with "over the 20-word pointer budget" | `test_over_long_description_is_reported` |
+| 2026-12-25 | version drift is enforced | pack copied to `/tmp`, one skill set to `9.9.9` | rejected with "does not match manifest version" | `test_skill_version_must_match_the_manifest` |
+| 2026-12-25 | the gate works on a repository with history | `provenance_gate.py --root . --pr 2 --commit-sha 23d9b9a` | PASS, PR 1's record skipped with a printed reason | this file |
+| 2026-12-25 | blackboard is valid | `check_blackboard.py --root .` | PASS | `docs/blackboard/` |
+| 2026-12-25 | source licence for the applied skill | `gh api repos/mattpocock/skills` → `MIT` | patterns used, no text copied | `PROVENANCE.md` |
+| 2026-12-25 | second human review | not available (single-human repository) | waiver stands, as in PR #1 | PR #2 |
+
+
 ## Provenance drills
+
+### 2026-12-25 — change `23d9b9a` (PR #2, v1.3.0)
+
+- Q1 requester: @beripalliquarterssachivalayam-ctrl, chat 2026-12-25 ("do recommended") → resolves
+- Q2 action log: `docs/agent-runs/RUN-2026-12-25-w2b1.md` §Action log, 12 rows → resolves
+- Q3 model + prompt: `arena-agent-mode`, `prompts/2026-12/apply-writing-for-agents.md` @ `1542ce84…` → resolves
+- Q4 approver: pending — the owner merges, or records an override as in PR #1
+- Q5 release: not applicable, no artifact ships
+- Q6 capability: credential scope = this repository read/write, captured before the first tool call → resolves
+- Time taken: under two minutes from the records alone. The gate now answers this for four PRs' worth of history without manual filtering.
 
 ### 2026-12-25 — change `324c043` (this change)
 

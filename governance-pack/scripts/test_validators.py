@@ -318,6 +318,34 @@ class TestCommitJoin(unittest.TestCase):
                 root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, second)
             self.assertEqual(errors, [])
 
+    def _record_for(self, root: Path, pr_number: int, run_id: str) -> Path:
+        src = root / "docs/agent-runs/RUN-2026-12-25-a1b2.md"
+        text = src.read_text(encoding="utf-8")
+        text = text.replace("pr_number: 7", f"pr_number: {pr_number}", 1)
+        text = text.replace("RUN-2026-12-25-a1b2", run_id, 1)
+        dst = root / "docs/agent-runs" / f"{run_id}.md"
+        dst.write_text(text, encoding="utf-8")
+        return dst
+
+    def test_record_for_another_pr_is_skipped_not_failed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first, second = self._commits(root)
+            root = make_repo(tmp, commit_sha=first)
+            self._record_for(root, 8, "RUN-2026-12-25-c3d4")   # a later PR's evidence
+            code = provenance_gate.main(["--root", str(root), "--pr", "7", "--commit-sha", second])
+            self.assertEqual(code, 0, "another PR's record must be skipped, not blamed on this one")
+
+    def test_no_record_for_this_pr_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first, second = self._commits(root)
+            root = make_repo(tmp, commit_sha=first)
+            self._record_for(root, 8, "RUN-2026-12-25-c3d4")
+            (root / "docs/agent-runs/RUN-2026-12-25-a1b2.md").unlink()
+            code = provenance_gate.main(["--root", str(root), "--pr", "7", "--commit-sha", second])
+            self.assertNotEqual(code, 0, "with no record for PR 7 the gate must fail")
+
     def test_record_pointing_outside_the_change_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

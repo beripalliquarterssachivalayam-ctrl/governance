@@ -1,0 +1,17 @@
+delta_id: DELTA-2026-12-25-0003
+task_id: PR-2
+agent_role: "verifier"
+hypothesis: "the provenance gate blames every record for not belonging to the PR under test, so it stops working once a repository has two PRs"
+files_touched:
+  - "governance-pack/scripts/provenance_gate.py"
+  - "governance-pack/scripts/test_validators.py"
+  - "docs/decisions/ADR-0003-provenance-gate-selects-by-pr.md"
+patch_ref: "commit on branch arena/345fb6a7-governance for PR 2"
+verification_command: "python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py'"
+verification_result: "Ran 31 tests ... OK (2 new negative controls: another PR's record is skipped; no record for this PR fails closed)"
+evidence_link: "docs/agent-runs/RUN-2026-12-25-w2b1.md"
+confidence: "high"
+unresolved:
+  - "a record mislabelled with another PR's number is now skipped rather than caught; the skip line prints the claimed number so a reader can see it"
+created_at: 2026-12-25T20:22:00Z
+expires_at: 2027-03-25

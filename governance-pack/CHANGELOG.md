@@ -12,6 +12,10 @@ Documentation layer plus two new validator rules. No gate, join key, or artifact
 - **PR template gained a merge-danger call**: `one-way door | two-way door` plus a blast-radius line. Rollback says how to undo a change; merge danger says whether undoing is possible at all.
 - **`scripts/validate_pack.py`** now enforces the two rules above rather than trusting authors: a 20-word description budget, and every skill's `version` equal to `manifest.json`'s version (a pack that reports one version and ships another is provenance debt).
 
+### Fixed
+
+- **`scripts/provenance_gate.py` blamed every record for not belonging to the PR under test.** With one record that is invisible; with two, PR 1's own record fails a PR 2 check. The gate now selects the records that belong to the PR, prints the ones it skips and why, and still fails when no record matches. Two negative controls added. `docs/decisions/ADR-0003` in the adopting repository records the decision.
+
 ### Added
 
 - **`00-governance-kernel/references/writing-for-agents.md`** — the standard this pack's own documents are written to: pointer budget, completion criteria, leading words, single source of truth, and the disclosure ladder.
