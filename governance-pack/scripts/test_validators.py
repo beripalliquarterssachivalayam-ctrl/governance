@@ -485,7 +485,7 @@ class TestWholePack(unittest.TestCase):
                                         capture_output=True, text=True, check=True).stdout.strip()
         git("init", "-q")
         (root / "governance-pack").mkdir()
-        (root / "governance-pack" / "a.md").write_text("a\n", encoding="utf-8")
+        (root / "governance-pack" / "a.md").write_text("a\\n", encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", "pack")
         sha = git("rev-parse", "HEAD")
@@ -496,15 +496,16 @@ class TestWholePack(unittest.TestCase):
         digest = hashlib.sha256(tree.encode()).hexdigest()
         (root / "docs" / "releases").mkdir(parents=True)
         (root / "docs" / "releases" / "v1.0.0.md").write_text(
-            f"| Tag | `v1.0.0` — merge commit |\n| `source_commit` (what the digest covers) | `{sha}` |\n"
-            f"| Artifact digest (sha256) | `{digest}` |\n", encoding="utf-8")
+            f"| Tag | `v1.0.0` — merge commit |\\n| `source_commit` (what the digest covers) | `{sha}` |\\n"
+            f"| `tag_commit` (exact release commit) | `{sha}` |\\n| Artifact digest (sha256) | `{digest}` |\\n",
+            encoding="utf-8")
         return root
 
     def test_release_manifest_matching_its_tag_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag="v1.0.0")
             errors, _ = check_release_manifest.check(root)
-        self.assertEqual(errors, [], msg="\n".join(errors))
+        self.assertEqual(errors, [], msg="\\n".join(errors))
 
     def test_missing_release_tag_is_a_failure_not_a_skipped_check(self):
         with tempfile.TemporaryDirectory() as tmp:
