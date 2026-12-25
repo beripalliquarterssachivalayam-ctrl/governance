@@ -15,9 +15,10 @@ files_touched:
   - "docs/evidence/INDEX.md"
   - "docs/agent-runs/RUN-2026-12-26-r171x.md"
   - "docs/blackboard/deltas/DELTA-2026-12-26-r171x.yaml"
-patch_ref: "branch fix/v1.7.1-release-tag-identity; latest parser correction `c0d4a9744eb45d80c723781e79b42aabb8f28290`"
+  - "docs/agent-runs/RUN-2026-12-26-r171x.md"
+patch_ref: "branch fix/v1.7.1-release-tag-identity; current checkpoint includes parser correction `c0d4a9744eb45d80c723781e79b42aabb8f28290` and evidence correction `523cbca7f446ab34c23ac82bcb9e3ebc1210dfb0`"
 verification_command: "GitHub Actions validate-pack on current PR #11 head"
-verification_result: "FAIL / FIX PENDING VALIDATION. Latest completed run 51854464987 on exact PR head dd567f145660ecb14434fdac748e11d358cf76b7 ran 79 tests and failed 13, including documented Tag-cell suffix rejection. Parser changes 76f02f05 and c0d4a974 address that path; neither has a completed exact-head Actions result yet. No passing result is claimed."
+verification_result: "FAIL / FIX PENDING VALIDATION. Latest completed run 51854464987 on exact PR head dd567f145660ecb14434fdac748e11d358cf76b7 ran 79 tests and failed 13, including documented Tag-cell suffix rejection. Parser changes 76f02f05 and c0d4a974 address that path; the latest head and later documentation changes have no completed Actions run yet. No passing result is claimed."
 evidence_link: "docs/agent-runs/RUN-2026-12-26-r171x.md"
 confidence: "medium"
 unresolved:
