@@ -80,7 +80,7 @@ def _identity_rows(text: str, field: str) -> list[tuple[str, str]]:
         if not cells or len(cells) < 2:
             continue
         label = _normalise_label(cells[0])
-        is_identity = any(label == alias or label.startswith(alias + "_")
+        is_identity = any(label == alias or (field != "tag" and label.startswith(alias + "_"))
                           for alias in aliases)
         if is_identity:
             found.append((cells[0], " | ".join(cells[1:])))
