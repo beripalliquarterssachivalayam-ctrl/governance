@@ -112,6 +112,8 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
     releases = sorted(releases_dir.glob("v*.md")) if releases_dir.is_dir() else []
     if not releases:
         return ["no release manifests found in docs/releases; refusing vacuous success"], notes
+    if allow_tag_event and not (releases_dir / f"{allow_tag_event}.md").is_file():
+        return [f"tag-event {allow_tag_event} has no matching release manifest; refusing unrelated tag push"], notes
 
     for manifest in releases:
         text = manifest.read_text(encoding="utf-8")
@@ -205,6 +207,8 @@ def check(root: Path, *, allow_pending_tags: bool = False, allow_tag_event: str 
         elif len(errors) == before_errors and pending_tag_event:
             notes.append(f"{manifest.name}: tag-event tree digest and source ancestry verified; exact tag_commit binding remains outstanding")
 
+    if allow_tag_event and not any(note.startswith("TAG-EVENT:") for note in notes):
+        errors.append(f"tag-event {allow_tag_event} was not matched to an explicitly pending manifest")
     return errors, notes
 
 
