@@ -14,6 +14,7 @@ Release provenance hardening following a fresh adversarial review of v1.7.0.
 - Duplicate identity rows are rejected instead of allowing a valid row to mask an invalid duplicate.
 - Pending-tag PR output no longer says the tag was checked. The pending result explicitly states that tag identity and tagged-tree verification remain outstanding.
 - Release instructions now document the two-stage lifecycle: prepare the manifest before tag creation, then append the exact tag target SHA in a post-tag documentation commit.
+- Git lookup failures and timeouts fail closed. Only Git's explicit missing-ref result may enter the pre-tag pending path; runtime errors cannot masquerade as PENDING.
 
 ### Security / limitations
 
