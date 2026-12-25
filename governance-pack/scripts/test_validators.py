@@ -692,6 +692,27 @@ class TestWholePack(unittest.TestCase):
             self.assertNotEqual(code, 0)
             self.assertNotIn("verified", output.getvalue())
 
+    def test_tag_event_verifies_tree_before_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag="v1.0.0")
+            manifest = root / "docs" / "releases" / "v1.0.0.md"
+            text = manifest.read_text(encoding="utf-8")
+            source = next(line for line in text.splitlines() if "`source_commit`" in line)
+            source_sha = source.split("`")[-2]
+            tag_commit = next(line for line in text.splitlines() if "`tag_commit`" in line)
+            manifest.write_text(text.replace(tag_commit, tag_commit.replace(source_sha, "PENDING")), encoding="utf-8")
+            errors, notes = check_release_manifest.check(root, allow_tag_event="v1.0.0")
+        self.assertEqual(errors, [], errors)
+        self.assertTrue(any(n.startswith("TAG-EVENT:") for n in notes), notes)
+        self.assertFalse(any("verified source commit, exact tag target" in n for n in notes), notes)
+
+    def test_tag_event_rejects_unknown_tag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._release_repo(tmp, tag=None)
+            errors, notes = check_release_manifest.check(root, allow_tag_event="v9.9.9")
+        self.assertTrue(any("no matching release manifest" in e for e in errors), errors)
+        self.assertFalse(notes)
+
     def test_pending_timeout_emits_no_pending_note(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._release_repo(tmp, tag=None)
