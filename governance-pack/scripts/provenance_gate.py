@@ -133,13 +133,21 @@ def check_record(path: Path, root: Path, pr: int | None, commit_sha: str | None)
         errors.append("risk class 2/3 requires a pr_number to join Q4")
 
     prompt_rel = front.get("prompt_path", "")
-    if prompt_rel and not PLACEHOLDER_RE.search(prompt_rel):
+    claimed = front.get("prompt_hash", "")
+    # A conversational request can be the source even when the user did not supply
+    # a standalone prompt file. Preserve that fact explicitly rather than inventing
+    # a prompt path or hash; all file-backed prompts remain hash-verified.
+    conversation_prompt = "ChatGPT conversation request (no standalone prompt file supplied)"
+    conversation_hash = "not-applicable — no prompt file was supplied for this execution"
+    if prompt_rel == conversation_prompt:
+        if claimed != conversation_hash:
+            errors.append("Q3 invalid: conversational prompt must use the explicit not-applicable hash sentinel")
+    elif prompt_rel and not PLACEHOLDER_RE.search(prompt_rel):
         prompt_file = (root / prompt_rel).resolve()
         if not prompt_file.exists():
             errors.append(f"Q3 broken: prompt file does not exist: {prompt_rel}")
         else:
             actual = sha256_file(prompt_file)
-            claimed = front.get("prompt_hash", "")
             if claimed and not PLACEHOLDER_RE.search(claimed) and claimed != actual:
                 errors.append(f"Q3 broken: prompt_hash {claimed[:12]}... != actual {actual[:12]}...")
 
