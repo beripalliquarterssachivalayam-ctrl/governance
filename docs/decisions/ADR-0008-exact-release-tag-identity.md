@@ -1,10 +1,11 @@
 # ADR-0008: bind release manifests to exact source and tag commits
 
-- **Status:** proposed for owner acceptance
+- **Status:** accepted (2026-12-26 under ADR-0005)
 - **Date:** 2026-12-26
 - **Risk class:** 3 (release identity and CI gate semantics)
-- **Deciders:** repository owner; implementation prepared under the existing dated delegation in ADR-0005, with final approval reserved to the owner
-- **Prompt/run reference:** `prompts/2026-12/governance-release-identity-audit-v1.7.1.md`; run record added with PR #11
+- **Deciders:** @beripalliquarterssachivalayam-ctrl (repository owner), with per-change agent ownership delegated under ADR-0005; approval recorded in PR #11
+- **Supersedes:** ADR-0006 (proposed v1.6.2 exact-tag-identity decision)
+- **Prompt/run reference:** `prompts/2026-12/governance-release-identity-audit-v1.7.1.md`; `docs/agent-runs/RUN-2026-12-26-r171i.md` and `RUN-2026-12-26-r171x.md`
 
 ## Context
 
@@ -69,3 +70,10 @@ This sequence avoids trying to put a merge commit's SHA inside a file that must 
 ## Reconsideration
 
 Revisit if GitHub provides immutable release-tag enforcement for this repository, if the artifact boundary changes, or if a different release identity model is adopted. Until then, exact `source_commit`, `tag_commit`, digest and ancestry are mandatory.
+
+
+## Owner acceptance (2026-12-26)
+
+The repository owner delegated per-change ownership for this repository in the current chat instruction: **"now you are the owner = go ahead"**. Under ADR-0005, this is the dated grant for PR #11, risk class 3, limited to release-identity hardening, preservation of the PR #9 audit trail, and the associated README/evidence updates. The challenge review is recorded in `docs/reviews/CHALLENGE-2026-12-26-pr11.md`; it is a same-model adversarial challenge, not an independent second-human or cross-model review.
+
+The instruction to proceed is recorded as the owner's waiver of the 24-hour cooling-off period for this specific PR. Rationale: exact-head validation passed, the challenge review and provenance trail are recorded, and the merge is a merge commit without changing release tags or repository settings. This grant does not authorize tag creation/movement, secret acceptance, evidence deletion, licence changes, or repository-settings changes.

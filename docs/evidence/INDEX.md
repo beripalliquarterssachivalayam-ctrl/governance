@@ -128,6 +128,16 @@
 | 2026-12-26 | downstream repository checks | blackboard, prompt index, documented paths and release digest step | NOT REACHED — workflow halted after repository provenance failed; no PASS claim | [Actions run 51859230933](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859230933) |
 
 Run scope: exact PR head `1416989a196cb54ddd421b02da589b0616e79d16`. A fresh Actions run is required after the provenance-gate correction and run-record/delta updates. No merge or release tag action is implied by these test results.
+### 2026-12-26 — exact-head validation and cross-branch preservation
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | complete PR #11 workflow | `validate-pack` on exact head `7da389f9b39ab34b8c50de9075ffe7a2d5d956b5` | **PASS** — every step and post-action completed successfully, including 81 tests, repository provenance, blackboard, prompt register, documented paths and release digest reproduction | [Actions run 51859725296](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51859725296) |
+| 2026-12-26 | PR #9 historical branch validation | `validate-pack` on exact head `2f46f38077ff7ce6eb9a89ae4c558a60e99d6a9c` | **PASS** — all workflow steps completed, including 42 tests and release-manifest verification; retained as historical evidence only, because PR #9 was closed unmerged against an older base | [Actions run 51845116696](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51845116696) |
+| 2026-12-26 | PR #9 work preservation | compare trees for `main`, PR #9 and PR #11 | PR #9 run/delta/ADR/challenge/prompt retained; PR #11's newer implementation and README kept; unscannable `agents-proposed.zip` excluded from current tree; original PR #9 head retained as a second parent | [PR #9](https://github.com/beripalliquarterssachivalayam-ctrl/governance/pull/9) · [PR #11](https://github.com/beripalliquarterssachivalayam-ctrl/governance/pull/11) |
+| 2026-12-26 | branch deletion capability | connected GitHub action inventory and repository permissions | no delete-ref action is exposed; connected identity has write but not admin/maintain access. No branch was deleted or ref moved as a substitute | GitHub connector capability snapshot |
+
+Final integration verification remains required after the history-preserving merge commit. Release tags were not moved or created.
 ## Provenance drills
 
 ### 2026-12-25 — change `996ce00` (PR #10, v1.7.0)
