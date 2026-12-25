@@ -2,87 +2,104 @@
 
 **Version 1.7.1** · MIT · vendor-neutral · free-tier-first
 
-A practical governance system for software changes written or assisted by AI agents. It makes the work auditable from repository evidence: who requested it, which model and prompt were used, what the agent could access, what changed, what was tested, who accepted the risk, and what was released.
+A practical, evidence-driven governance system for software built or changed with AI coding agents. It makes each material change traceable: who requested it, which model and prompt were used, what the agent could access, what changed, what was verified, who accepted the risk, and what was released.
 
-The pack includes **18 versioned skills**, reusable templates, policy and decision records, provenance tooling, blackboard controls, release manifests, and a standard-library Python validation suite. It is designed to be adopted by an existing repository without depending on a particular AI vendor.
+The pack contains **18 versioned skills**, a governance kernel, reusable templates, policy and decision records, provenance tooling, blackboard controls, release manifests, and standard-library Python validators. It is designed to be adopted by an existing repository without depending on a specific AI vendor.
 
-Start with [`governance-pack/README.md`](governance-pack/README.md), then read the repository's operating rules in [`GOVERNANCE.md`](GOVERNANCE.md) and [`AGENTS.md`](AGENTS.md).
+Start with the [pack overview](governance-pack/README.md), then read [repository governance](GOVERNANCE.md), [agent instructions](AGENTS.md), and [scope](SCOPE.md).
 
-## Foundation-first operating principle
+## Foundation-first principle
 
-Production readiness starts with sound foundations, not a promise to maintain a fragile system later. Before implementation, record and challenge the decisions that determine whether the project can be built, shipped, and operated responsibly:
+Production readiness begins with sound foundations. Before implementation, deliberately record and challenge the decisions that determine whether the project can be built, shipped, secured, afforded, and operated responsibly.
 
-- **Requirements and decision rights:** scope, acceptance criteria, owners, risk classification, approval authority, and rollback authority.
-- **Architecture and technology:** system boundaries, data model, interfaces, dependencies, build/release pipeline, and open-source suitability.
-- **Hosting and capacity:** deployment target, traffic assumptions, concurrency, compute and storage limits, caching, latency, and scaling path.
-- **Budget and resilience:** zero/low-budget constraints, rate limits, service dependencies, backup/recovery, observability, failure modes, and operational fallback.
-- **Security and supply chain:** least privilege, secret handling, dependency provenance, reproducible artifacts, tag identity, and release integrity.
-- **Verification:** measurable tests, negative controls, independent review where required, and evidence recorded against the exact commit.
-
-An agent must not silently invent missing infrastructure assumptions. Unknowns stay marked unknown until measured or accepted by an accountable decision-maker.
-
-## Navigate
-
-| If you want to… | Read |
+| Foundation | Questions that must have evidence or an explicit accepted unknown |
 |---|---|
-| understand the pack and its components | [`governance-pack/README.md`](governance-pack/README.md) |
-| install it in another repository | [`governance-pack/INSTALL.md`](governance-pack/INSTALL.md) |
-| understand agent boundaries and permitted actions | [`AGENTS.md`](AGENTS.md) |
-| understand approvals, risk gates and merge authority | [`GOVERNANCE.md`](GOVERNANCE.md) |
-| inspect skills and reusable templates | [`governance-pack/`](governance-pack/) |
-| inspect decision history and rationale | [`docs/decisions/`](docs/decisions/) |
-| inspect agent run and prompt provenance | [`docs/agent-runs/`](docs/agent-runs/), [`prompts/`](prompts/) |
-| inspect validation evidence | [`docs/evidence/INDEX.md`](docs/evidence/INDEX.md) |
-| inspect release identity and artifact digests | [`docs/releases/`](docs/releases/) |
+| Requirements and decision rights | What problem is being solved? What is in/out of scope? Who owns acceptance, risk, release and rollback? |
+| Architecture and technology | What are the system boundaries, data model, interfaces, dependencies and failure modes? Why is this stack appropriate? |
+| Hosting and capacity | Where will it run? What traffic, concurrency, latency, storage and scaling assumptions apply? |
+| Budget and compute | What are the actual recurring costs, free-tier limits, compute constraints, rate limits and cost controls? |
+| Resilience and operations | How are backups, recovery, caching, observability, incident handling and degraded operation handled? |
+| Security and supply chain | How are permissions, secrets, dependencies, provenance, build integrity and release identity controlled? |
+| Verification | Which measurable tests, negative controls, independent reviews and acceptance records prove the claims? |
+
+Do not silently invent infrastructure assumptions. Unknowns remain unknown until measured or accepted by an accountable decision-maker. Maintenance is not a substitute for a sound architecture or a viable operating model.
+
+## Navigate the repository
+
+| Purpose | Start here |
+|---|---|
+| Understand the governance product | [governance-pack/README.md](governance-pack/README.md) |
+| Install the pack in another repository | [governance-pack/INSTALL.md](governance-pack/INSTALL.md) |
+| Understand agent boundaries | [AGENTS.md](AGENTS.md) |
+| Understand authority, risk classes and merge gates | [GOVERNANCE.md](GOVERNANCE.md) |
+| Understand project boundaries | [SCOPE.md](SCOPE.md) |
+| Browse skills, templates and validators | [governance-pack/](governance-pack/) |
+| Read architectural and policy decisions | [docs/decisions/](docs/decisions/) |
+| Inspect agent runs and prompts | [docs/agent-runs/](docs/agent-runs/) · [prompts/](prompts/) |
+| Inspect validation and operational evidence | [docs/evidence/INDEX.md](docs/evidence/INDEX.md) |
+| Inspect releases and release identity | [docs/releases/](docs/releases/) |
+| Review known weaknesses and residual risks | [governance-pack/AUDIT.md](governance-pack/AUDIT.md) |
 
 ## Install
 
-Follow [`governance-pack/INSTALL.md`](governance-pack/INSTALL.md) in the target repository. Review the files it copies, adapt decision-rights and risk policies to the target team, and verify the installation before allowing agent-written changes through the normal merge path.
+Follow [governance-pack/INSTALL.md](governance-pack/INSTALL.md) in the target repository. Review every copied file, adapt owners and decision rights, risk classes, retention and security policies, and verify the installation before routing agent-written changes through it.
 
-Do not copy repository-specific owner identities, branch assumptions, credentials, or release tags into another project without review.
+Do not copy this repository's owner identity, branch assumptions, credentials, release tags or risk acceptances into another project without an explicit review. The pack is a starting governance system, not a substitute for project-specific engineering decisions.
 
-## Run validation
+## Validate this repository
 
-From the repository root, using Python 3.10+ and no third-party Python dependencies:
+Requirements: **Python 3.10+**. The validators use the Python standard library; no third-party Python package installation is required.
+
+Run from the repository root in a complete clone with the Git history and tags required by the release checks:
 
 ```bash
 python3 governance-pack/scripts/validate_pack.py --root governance-pack
 python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v
-python3 governance-pack/scripts/provenance_gate.py --root . --pr 11 --commit-sha "$(git rev-parse HEAD)"
+python3 governance-pack/scripts/provenance_gate.py --root . --pr <PR_NUMBER> --commit-sha <FULL_HEAD_SHA>
 python3 governance-pack/scripts/check_blackboard.py --root .
 python3 governance-pack/scripts/check_prompt_index.py --root .
 python3 governance-pack/scripts/check_doc_paths.py --root governance-pack
 python3 governance-pack/scripts/check_release_manifest.py --root .
 ```
 
-For a different pull request, replace `--pr 11` with that PR number. Run the commands in a complete clone with the required Git history and tags. The release-manifest check intentionally fails closed when required commit objects or tags are missing; do not interpret a shallow-clone skip as release verification.
+Replace the provenance placeholders with the actual pull-request number and full head SHA being checked. A shallow clone may not contain the objects or tags needed for release verification; fetch complete history and tags rather than treating a skipped or unavailable check as a pass.
 
-GitHub Actions runs the repository workflow on supported events. A green Actions result is evidence for the exact commit and workflow steps that actually ran; skipped steps are not passes.
+GitHub Actions runs the repository workflow on supported events. A successful run is evidence only for its exact commit and steps. Inspect the run and job steps; skipped steps are not passes. Local checks and hosted CI should both be used where the environment permits.
 
-## Governance and authority
+## Governance and change lifecycle
 
-This repository governs itself using its own policies, run records, prompt register, decision records, blackboard, tests, and release manifests. A change should have:
+Material changes should carry a traceable request, risk classification, responsible decision-maker, immutable prompt/run provenance, reviewed diff, exact-head verification, accepted ADRs or exceptions, and release evidence when applicable.
 
-1. a traceable request and run record;
-2. an identified risk class and responsible decision-maker;
-3. a reviewed diff and passing checks on the exact head;
-4. explicit acceptance of any required ADR or risk exception; and
-5. reproducible release identity and artifact digest evidence where a release is created.
+The repository's operating contract defines the authority order, approval model, evidence requirements, risk classes and merge strategy. Read [GOVERNANCE.md](GOVERNANCE.md) before making changes. Historical evidence is retained; superseded records must be explicitly identified rather than silently erased.
 
-The connected GitHub integration used for automated work may have write access without repository administration rights. CI is not equivalent to GitHub branch protection. Settings, rulesets, protected branches, tag restrictions, and branch deletion require the appropriate repository permissions and must be verified independently.
+## Current repository status
 
-## Current limitations
+This repository's default branch is `main`. At the time of this audit (2026-12-26), the mainline was at commit `2f58ed31499c0912e7dcb02d089234a867bc27e4`. The `validate-pack` workflow completed successfully on that exact commit: [Actions run 51860886669](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51860886669).
 
-- Server-enforced branch and tag protections are not established by this README; check the live repository settings and evidence before relying on them.
-- A repository-level CI pass does not replace independent review, owner acceptance, production deployment validation, or an adopter trial when governance requires them.
-- Release identity checks prove commit/tag/tree consistency, not the quality, security, or correctness of the shipped software.
-- Tag-event and post-tag workflows must be exercised end-to-end in a disposable repository before they are relied on for a production release.
-- Any unavailable platform capability or unmeasured budget/capacity assumption must remain explicit rather than being represented as complete.
+The four audited non-main branch tips had no commits ahead of `main`; all their work was already represented in the mainline history or superseded. There were no open pull requests returned by the repository's pull-request search during this audit. This is a dated audit snapshot, not a promise that the repository will remain unchanged.
 
-## Karpathy engineering lens
+## Known limitations and residual risks
 
-The repository uses the four working principles in [`karpathy-guidelines`](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/skills/karpathy-guidelines/SKILL.md): think before coding, simplicity first, surgical changes, and goal-driven execution. They guide the implementation method; they do not override the repository's approval, security, or evidence gates.
+- **GitHub enforcement:** the repository is private on GitHub Free. The connected integration has repository push access, not Admin/Maintain rights. The ruleset API returned HTTP 403. Do not infer that branch protection, rulesets, tag restrictions or required reviews are server-enforced.
+- **Branch cleanup:** branch deletion requires an authorized delete-ref operation and sufficient permission. The connected GitHub action set exposed no branch-delete operation; stale remote refs therefore remain until an administrator removes them.
+- **Independent review:** the recorded challenge review is same-model review. It is not an independent second-human or cross-model review.
+- **Release lifecycle:** the tag-event and strict post-tag documentation-binding sequence still needs a complete rehearsal in a disposable repository.
+- **Adoption:** a successful repository CI run does not prove that a separate team can install and operate the pack under real delivery pressure.
+- **Security and quality:** a matching digest proves identity/integrity of the declared tree, not that its contents are correct, safe or secure.
+- **Capacity and cost:** project-specific hosting, compute, traffic, budget, rate-limit and recovery assumptions must be measured for each adopter; this documentation does not claim those values have been established for every deployment.
+- **Connected capability:** the permissions of an automated GitHub integration may be narrower than the authority explicitly delegated by a repository owner. Delegation does not create GitHub API permissions.
+
+## Engineering principles
+
+This repository applies the four working principles in the requested [Karpathy guidelines](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/CLAUDE.md):
+
+1. **Think before coding:** state assumptions and uncertainties, surface alternatives and trade-offs, and resolve ambiguity before implementation.
+2. **Simplicity first:** prefer the minimum solution that satisfies the verified requirement.
+3. **Surgical changes:** change only what the task requires and avoid unrelated cleanup.
+4. **Goal-driven execution:** define observable acceptance criteria, test them, inspect results and report gaps.
+
+These principles guide execution; they do not override the repository's authority, security, evidence, review or release gates.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [LICENSE](LICENSE).
