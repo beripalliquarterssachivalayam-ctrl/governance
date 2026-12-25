@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Negative-control tests for the pack's validators (stdlib unittest, no network).
+
+A validator that has never rejected anything is a decoration. Each test below builds a
+deliberately broken artifact and asserts that the validator refuses it.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent
+PACK = SCRIPTS.parent
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import check_blackboard  # noqa: E402
+import provenance_gate  # noqa: E402
+import validate_pack  # noqa: E402
+
+FAKE_TOKEN = "gh" + "p_" + "A" * 24  # assembled so this file never trips the scanner
+
+
+def skill_text(name: str = "00-example", *, free_tier: str = "full", vendor: bool = False,
+               drop_section: str | None = None, empty_verdict: bool = False) -> str:
+    q_rows = []
+    for q, label in (("Q1", "Requester"), ("Q2", "Agent action log"), ("Q3", "Model and prompt version"),
+                     ("Q4", "Merge approval"), ("Q5", "Release provenance"), ("Q6", "Capability snapshot")):
+        verdict = "" if (empty_verdict and q == "Q3") else "yes"
+        q_rows.append(f"| {q} {label} | {verdict} | artifact |")
+    body = f"""---
+name: {name}
+description: "A test skill that exists only inside the test suite."
+license: MIT
+version: "1.2.0"
+triggers:
+  - testing
+inputs:
+  - nothing
+outputs:
+  - nothing
+requires: []
+free_tier: {free_tier}
+min_evidence_level: 1
+---
+
+# Test skill
+
+## 1. Purpose
+Test.
+
+## 2. When to use
+Test.
+
+## 3. Foundation decisions
+Test.
+
+## 4. Procedure
+Test.
+
+## 5. GitHub mechanics
+Test.
+
+## 6. Verification
+Test.
+
+## 7. Free-tier and sandbox fallback
+Test.
+
+## 8. Failure modes and ratchet rules
+Test.
+
+## 8a. Provenance contributions
+
+| Question | Produced by this skill? | Artifact and location |
+|---|---|---|
+{chr(10).join(q_rows)}
+
+## 8b. Memory and orchestration contributions
+Reads nothing; writes nothing.
+
+## 9. Handoff
+Nothing.
+"""
+    if vendor:
+        # Assembled so the pack's own vendor scan never trips on this test fixture.
+        body = body + "\nBuilt for " + "co" + "pilot only.\n"
+    if drop_section:
+        body = body.replace(f"## 8a. Provenance contributions", "## 8a. Renamed away", 1) if drop_section == "8a" else body
+    return body
+
+
+class TestFrontmatter(unittest.TestCase):
+    def test_parses_scalars_inline_and_block_lists(self):
+        data = validate_pack.parse_frontmatter(skill_text("00-example"))
+        self.assertEqual(data["name"], "00-example")
+        self.assertEqual(data["triggers"], ["testing"])
+        self.assertEqual(data["requires"], [])
+        self.assertEqual(data["free_tier"], "full")
+
+    def test_missing_frontmatter_is_reported(self):
+        errors = validate_pack.validate_skill_text("00-example", "# no frontmatter\n")
+        self.assertTrue(any("frontmatter" in e for e in errors))
+
+
+class TestSkillValidation(unittest.TestCase):
+    def test_valid_skill_passes(self):
+        self.assertEqual(validate_pack.validate_skill_text("00-example", skill_text()), [])
+
+    def test_missing_section_is_reported(self):
+        errors = validate_pack.validate_skill_text("00-example", skill_text(drop_section="8a"))
+        self.assertTrue(any("Provenance contributions" in e for e in errors))
+
+    def test_empty_provenance_verdict_is_reported(self):
+        errors = validate_pack.validate_skill_text("00-example", skill_text(empty_verdict=True))
+        self.assertTrue(any("Q3" in e for e in errors))
+
+    def test_invalid_free_tier_is_reported(self):
+        errors = validate_pack.validate_skill_text("00-example", skill_text(free_tier="free-ish"))
+        self.assertTrue(any("free_tier" in e for e in errors))
+
+    def test_name_must_match_directory(self):
+        errors = validate_pack.validate_skill_text("01-other", skill_text("00-example"))
+        self.assertTrue(any("directory name" in e for e in errors))
+
+    def test_vendor_name_is_rejected(self):
+        errors = validate_pack.validate_skill_text("00-example", skill_text(vendor=True))
+        self.assertTrue(any("vendor" in e for e in errors))
+
+
+class TestTruthTableDrift(unittest.TestCase):
+    def test_identical_copies_pass(self):
+        block = "| a | b |\n| 2026-12-25 | verified |"
+        self.assertEqual(validate_pack.check_comparison({"a": block, "b": block}), [])
+
+    def test_drift_is_reported(self):
+        errors = validate_pack.check_comparison({"a": "| x | 2026-12-25 |", "b": "| x | 2026-12-26 |"})
+        self.assertTrue(any("drifted" in e for e in errors))
+
+    def test_missing_copy_is_reported(self):
+        errors = validate_pack.check_comparison({"a": "| x | 2026-12-25 |", "b": None})
+        self.assertTrue(any("missing" in e for e in errors))
+
+
+class TestSecretScan(unittest.TestCase):
+    def test_fake_token_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "leak.md").write_text(f"token: {FAKE_TOKEN}\n", encoding="utf-8")
+            errors = validate_pack.scan_secrets(root)
+            self.assertTrue(any("token" in e for e in errors))
+
+    def test_clean_file_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "clean.md").write_text("no secrets here\n", encoding="utf-8")
+            self.assertEqual(validate_pack.scan_secrets(root), [])
+
+
+class TestProvenanceGate(unittest.TestCase):
+    def _repo(self, tmp: str, *, hash_override: str | None = None, credential_scope: str = "none",
+              reconstructed: str = "false", risk: str = "2") -> Path:
+        root = Path(tmp)
+        (root / "prompts").mkdir(parents=True)
+        prompt = root / "prompts" / "p.md"
+        prompt.write_text("# prompt\n", encoding="utf-8")
+        actual = hashlib.sha256(prompt.read_bytes()).hexdigest()
+        record = root / "docs" / "agent-runs"
+        record.mkdir(parents=True)
+        (record / "RUN-2026-12-25-a1b2.md").write_text(
+            "---\n"
+            "run_id: RUN-2026-12-25-a1b2\n"
+            'requester_github_handle: "@owner"\n'
+            'requester_reference: "issue #1"\n'
+            'model: "m"\n'
+            'model_version: "v1"\n'
+            'prompt_path: "prompts/p.md"\n'
+            f'prompt_hash: "{hash_override or actual}"\n'
+            'commit_sha: "a37d31f956abd28ce3803eccd11ab79cdd7fb68e"\n'
+            "pr_number: 7\n"
+            f"risk_class: {risk}\n"
+            f"reconstructed: {reconstructed}\n"
+            "---\n\n"
+            "## Capability snapshot\n\n"
+            "| Field | Value |\n|---|---|\n"
+            f"| credential scope | {credential_scope} |\n"
+            "| captured_at | 2026-12-25T10:00:00Z |\n\n"
+            "## Action log\n\n| # | Action | Command | Result |\n|---|---|---|---|\n| 1 | read | read_file | 10 lines |\n\n"
+            "## Verification\n\n| claim | command | result |\n|---|---|---|\n| ok | pytest | exit 0 |\n",
+            encoding="utf-8",
+        )
+        return root
+
+    def test_complete_record_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7,
+                "a37d31f956abd28ce3803eccd11ab79cdd7fb68e")
+            self.assertEqual(errors, [])
+
+    def test_wrong_prompt_hash_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp, hash_override="0" * 64)
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, None)
+            self.assertTrue(any("prompt_hash" in e for e in errors))
+
+    def test_missing_credential_scope_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp, credential_scope="")
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, None)
+            self.assertTrue(any("credential scope" in e for e in errors))
+
+    def test_reconstructed_record_cannot_claim_class_two(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp, reconstructed="true")
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 7, None)
+            self.assertTrue(any("reconstructed" in e for e in errors))
+
+    def test_wrong_pr_number_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp)
+            errors, _ = provenance_gate.check_record(
+                root / "docs/agent-runs/RUN-2026-12-25-a1b2.md", root, 99, None)
+            self.assertTrue(any("pr_number" in e for e in errors))
+
+    def test_expect_fail_self_test_exits_zero_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._repo(tmp, hash_override="0" * 64)
+            code = provenance_gate.main(["--root", str(root), "--pr", "7", "--expect-fail"])
+            self.assertEqual(code, 0)
+
+
+class TestBlackboard(unittest.TestCase):
+    def _lease(self, root: Path, name: str, key: str, released: str = "null") -> None:
+        folder = root / "docs" / "blackboard" / "leases"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(
+            f"lease_id: L-{name}\ntask_id: ISSUE-1\ndedupe_key: \"{key}\"\nowner: \"@o\"\n"
+            f"agent: \"s\"\nstarted_at: 2026-12-25T09:00:00Z\nexpires_at: 2026-12-30T09:00:00Z\n"
+            f"released_at: {released}\n", encoding="utf-8")
+
+    def test_duplicate_active_lease_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._lease(root, "a.yaml", "1:abc:task")
+            self._lease(root, "b.yaml", "1:abc:task")
+            errors = check_blackboard.check_leases(root)
+            self.assertTrue(any("duplicate" in e for e in errors))
+
+    def test_released_leases_do_not_collide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._lease(root, "a.yaml", "1:abc:task", released="2026-12-25T10:00:00Z")
+            self._lease(root, "b.yaml", "1:abc:task")
+            self.assertEqual(check_blackboard.check_leases(root), [])
+
+    def test_delta_without_result_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "docs" / "blackboard" / "deltas"
+            folder.mkdir(parents=True)
+            (folder / "d.yaml").write_text(
+                "delta_id: D-1\ntask_id: ISSUE-1\nagent_role: builder\nhypothesis: h\n"
+                "files_touched:\n  - a.py\npatch_ref: \"commit abc\"\n"
+                "verification_command: \"<the command>\"\nverification_result: \"\"\n"
+                "evidence_link: docs/nope.md\nconfidence: high\n"
+                "created_at: 2026-12-25T10:00:00Z\nexpires_at: 2027-01-01\n", encoding="utf-8")
+            errors = check_blackboard.check_deltas(root)
+            self.assertTrue(any("verification_result" in e for e in errors))
+            self.assertTrue(any("evidence_link" in e for e in errors))
+
+
+class TestWholePack(unittest.TestCase):
+    def test_the_installed_pack_passes_its_own_validator(self):
+        errors, _ = validate_pack.validate(PACK)
+        self.assertEqual(errors, [], msg="\n".join(errors))
+
+    def test_manifest_lists_eighteen_skills(self):
+        manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["skills"]), 18)
+        self.assertEqual(manifest["join_key"], "commit_sha")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

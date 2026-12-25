@@ -1,0 +1,64 @@
+# Validates the governance pack on every push and pull request.
+# Actions are pinned to full commit SHAs resolved on 2026-12-25:
+#   gh api repos/actions/checkout/git/ref/tags/v4 --jq .object.sha        -> 11d5960a326750d5838078e36cf38b85af677262
+#   gh api repos/actions/setup-python/git/ref/tags/v5 --jq .object.sha    -> a26af69be951a213d495a4c3e4e4022e16d87065
+# A floating tag is a supply-chain hole; a SHA is not. Update both together, in a reviewed PR.
+
+name: validate-pack
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
+        with:
+          python-version: "3.12"
+
+      - name: pack integrity
+        run: python3 governance-pack/scripts/validate_pack.py --root governance-pack
+
+      - name: validators can fail (negative controls)
+        run: python3 -m unittest discover -s governance-pack/scripts -p 'test_*.py' -v
+
+      - name: worked example resolves its provenance chain
+        run: |
+          python3 governance-pack/scripts/provenance_gate.py \
+            --root governance-pack/examples \
+            --pr 1 \
+            --commit-sha a37d31f956abd28ce3803eccd11ab79cdd7fb68e
+
+      - name: worked example blackboard is valid
+        run: python3 governance-pack/scripts/check_blackboard.py --root governance-pack/examples
+
+      - name: the gate can fail (self-test)
+        run: |
+          python3 governance-pack/scripts/provenance_gate.py \
+            --root governance-pack/examples \
+            --pr 0 \
+            --commit-sha deadbeefdeadbeef \
+            --expect-fail
+
+      - name: evidence summary
+        if: always()
+        run: |
+          {
+            echo "## Governance pack checks"
+            echo "- commit: $GITHUB_SHA"
+            echo "- result: ${{ job.status }}"
+            echo "- pack version: $(python3 -c "import json;print(json.load(open('governance-pack/manifest.json'))['version'])")"
+          } >> "$GITHUB_STEP_SUMMARY"
