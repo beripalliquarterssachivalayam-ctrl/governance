@@ -1,0 +1,22 @@
+delta_id: DELTA-2026-12-26-sh2
+task_id: PR-13
+agent_role: "builder"
+hypothesis: "The root README status snapshot is stale after the PR #12 merge; a dated factual refresh plus a permission-conditional branch-cleanup limitation keeps it truthful without claiming token capabilities that vary."
+files_touched:
+  - "README.md"
+  - "prompts/2026-12/readme-status-update-2026-12-26.md"
+  - "prompts/PROMPT_INDEX.md"
+  - "docs/agent-runs/RUN-2026-12-26-sh2.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-sh2.yaml"
+  - "docs/blackboard/leases/LEASE-PR-13-1.yaml"
+  - "docs/evidence/INDEX.md"
+patch_ref: "PR #13 commits 464e482 plus this evidence commit on arena/bb5eac81-governance"
+verification_command: "validate_pack.py + unittest (83) + check_doc_paths + check_prompt_index + check_blackboard + strict check_release_manifest + provenance_gate --pr 13; CI exact-head in PR body"
+verification_result: "Local PASS at record creation; CI exact-head result not claimed in advance."
+evidence_link: "docs/agent-runs/RUN-2026-12-26-sh2.md"
+confidence: "high for local results and branch inventory (2 refs, 0 ahead); medium pending exact-head CI"
+unresolved:
+  - "remote session-branch deletion executes after PR #13 merge; outcome reported to owner separately"
+  - "independent challenge review not performed (owner-directed landing)"
+created_at: 2026-12-26T00:00:00Z
+expires_at: 2027-03-26

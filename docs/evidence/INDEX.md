@@ -247,3 +247,12 @@ Corrections: the previous run record and blackboard delta cited a 71-test green 
 | 2026-12-26 | cross-references after skill 03 renumbering and skill 16 step 9 | grep for step references | **PASS** — no external stale references | `docs/audits/AUDIT-2026-12-26-harness.md` |
 | 2026-12-26 | provenance join for PR #12 | `provenance_gate.py --pr 12` (local at record creation) | **PASS** locally; exact-head CI result carried in the PR body | `docs/agent-runs/RUN-2026-12-26-sh1.md` |
 | 2026-12-26 | independent challenge review | pack challenge-review template | **PENDING** — PR #12 left as draft; self-review only | `docs/reviews/` (template) |
+
+### 2026-12-26 — PR #13 README status refresh + branch inventory
+
+| Date | What | Command / check | Result | Link |
+|---|---|---|---|---|
+| 2026-12-26 | remote branch inventory after PR #12 merge | `git ls-remote --heads origin` + merged/ahead check | **PASS** — only `main` and merged session branch (0 commits ahead); no other stale refs | PR #13 |
+| 2026-12-26 | pack checks on README revision | validator, unittest, doc paths, prompt index, blackboard, strict releases | **PASS** locally | `docs/agent-runs/RUN-2026-12-26-sh2.md` |
+| 2026-12-26 | provenance join for PR #13 | `provenance_gate.py --pr 13` local | **PASS** locally; exact-head CI in PR body | PR #13 |
+| 2026-12-26 | session-branch remote deletion | after PR #13 merge | **PENDING at record creation** — closing step, reported to owner separately | PR #13 |

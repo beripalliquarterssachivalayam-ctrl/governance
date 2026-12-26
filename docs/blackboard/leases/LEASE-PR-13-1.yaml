@@ -1,0 +1,10 @@
+lease_id: LEASE-PR-13-1
+task_id: PR-13
+dedupe_key: "13:c74a44d20f37bb107da93d2dcdf7cb05dee99b66:readme-status-branches"
+owner: "@beripalliquarterssachivalayam-ctrl"
+agent: "session-sh2"
+started_at: 2026-12-26T00:00:00Z
+expires_at: 2026-12-27T00:00:00Z
+heartbeat_at: 2026-12-26T00:00:00Z
+released_at: 2026-12-26T00:00:00Z
+release_reason: completed
