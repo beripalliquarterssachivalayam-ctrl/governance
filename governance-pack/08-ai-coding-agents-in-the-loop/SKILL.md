@@ -56,7 +56,7 @@ Use it every time an AI session touches the repository. Use the report template 
    *Plain language:* you are recording what the agent could actually reach, at the moment it ran. Reconstructing this later is guesswork and is graded level 0.
    *Check:* `credential_scope` names each credential and its reachable scope; `none` is acceptable, blank is not.
 
-4. **Build the smallest complete change, then verify with a command.** Run the issue's verification command, plus the project's tests. Report the command and the exit code, not a summary.
+4. **Build the smallest complete change, then verify with a command.** When behaviour changes, write the failing check first — a test, validator, or reproduction command that fails on the current code for the expected reason — then make it pass; keep both outputs. A check written only after the fix proves the fix works on a case chosen by its author, which is weaker evidence. Run the issue's verification command, plus the project's tests. Report the command and the exit code, not a summary.
 
    Before any success claim, run the five-step gate: name the command that proves the claim, run it **fresh in this session**, read the whole output and the exit code, compare it with the claim, and only then claim. A previous run, a partial check, an extrapolation from a green linter, and the phrase "should pass" are not evidence. Words that mark an unverified claim and must not appear next to a result: *should*, *probably*, *seems*, *looks good*, *done*.
    *Plain language:* the report is a receipt, not a forecast. If the last edit came after the last run, you have no evidence — you have a hope.
