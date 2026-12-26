@@ -75,7 +75,7 @@ Use it for every change that reaches trunk, including one-line fixes (small PR, 
 1. **What changed** — one paragraph, user-visible effect first.
 2. **Why** — `Closes #<issue>`; link the ADR if the change is class 3.
 3. **Merge danger** — one-way or two-way door, plus the blast radius. Rollback says how to undo a change; merge danger says whether undoing is possible at all. A class-3 change that cannot be reverted is a one-way door and needs the owner's explicit approval, not a checklist.
-4. **Evidence** — checkboxes with a command and exit code each; CI run URL; screenshot for visual changes (with the command that produced it); one small visual (diff, tree, or pseudocode) where it beats a paragraph.
+4. **Evidence** — checkboxes with a command and exit code each; CI run URL; screenshot for visual changes (with the command that produced it and alt text stating what the screenshot shows, so the evidence survives being read without sight); one small visual (diff, tree, or pseudocode) where it beats a paragraph.
 5. **Provenance (Q1–Q6)** — requester, run record link, model + prompt version + prompt hash, capability snapshot present (yes/no), merge approver (filled at merge), release manifest (class 3).
 6. **Orchestration** — backend tier, concurrency slot(s), cache reuse (number or `unverified`), memory writes (count + evidence), deltas written (paths).
 7. **Security and data impact** — does it touch auth, secrets, personal data, or permissions? If yes, who reviewed it.

@@ -63,6 +63,7 @@ Use it for every agent-authored or agent-assisted diff, including "trivial" ones
    | Hallucinated dependency | a package name that is plausible but nonexistent or typosquatted | the registry page and the lockfile diff |
    | Fabricated verification | "tested manually" with no command | a command and output, or the claim is deleted |
    | Comment-code drift | the comment describes what the model intended, not what the code does | comment matches the code, or is removed |
+   | Missing accessibility evidence | a user-interface change with no keyboard, focus, contrast, or text-alternative check | the issue's accessibility criterion (skill 03) re-run by the reviewer, with its result quoted; "not applicable" needs a reason, not silence |
 
 4. **Check boundaries and data flow.** Does the change read data it did not before? Write where it should not? Send anything to a network endpoint? For each new data flow, ask: who authorised it?
    *Check:* the review names each new data flow, or states "no new data flow".

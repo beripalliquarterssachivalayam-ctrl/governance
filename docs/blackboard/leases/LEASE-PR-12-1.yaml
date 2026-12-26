@@ -1,0 +1,10 @@
+lease_id: LEASE-PR-12-1
+task_id: PR-12
+dedupe_key: "12:d5fa729ba4d950ee30aea02e76c98cf0b1f0f2a8:skill-harness-gaps"
+owner: "@beripalliquarterssachivalayam-ctrl"
+agent: "session-sh1"
+started_at: 2026-12-26T00:00:00Z
+expires_at: 2026-12-27T00:00:00Z
+heartbeat_at: 2026-12-26T00:00:00Z
+released_at: 2026-12-26T00:00:00Z
+release_reason: completed

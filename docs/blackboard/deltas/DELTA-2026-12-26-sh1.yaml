@@ -1,0 +1,32 @@
+delta_id: DELTA-2026-12-26-sh1
+task_id: PR-12
+agent_role: "builder"
+hypothesis: "Eight small, evidenced prose updates close the harness-audit gaps (discovery, red-first, debugging discoverability, provider switch, branch exception, alt text, accessibility review, readability foundation) without changing any gate."
+files_touched:
+  - "governance-pack/00-governance-kernel/SKILL.md"
+  - "governance-pack/03-issues-agents-can-solve/SKILL.md"
+  - "governance-pack/04-branches-and-integration/SKILL.md"
+  - "governance-pack/05-pull-requests-as-collaboration/SKILL.md"
+  - "governance-pack/08-ai-coding-agents-in-the-loop/SKILL.md"
+  - "governance-pack/10-reviewing-ai-generated-code/SKILL.md"
+  - "governance-pack/13-running-the-project-day-to-day/SKILL.md"
+  - "governance-pack/16-evidence-retention-and-attribution/SKILL.md"
+  - "docs/audits/AUDIT-2026-12-26-harness.md"
+  - "prompts/2026-12/governance-skill-harness-builder.md"
+  - "prompts/PROMPT_INDEX.md"
+  - "docs/agent-runs/RUN-2026-12-26-sh1.md"
+  - "docs/blackboard/deltas/DELTA-2026-12-26-sh1.yaml"
+  - "docs/blackboard/leases/LEASE-PR-12-1.yaml"
+  - "docs/evidence/INDEX.md"
+patch_ref: "PR #12 commits c467269..6c27432 plus this evidence commit on arena/bb5eac81-governance"
+verification_command: "validate_pack.py + unittest (83) + check_doc_paths + check_prompt_index + check_blackboard + strict check_release_manifest + provenance_gate --pr 12, local; CI exact-head in PR body"
+verification_result: "Local PASS on all six checks at record creation; CI exact-head result not claimed in advance (see PR #12 body after push)."
+evidence_link: "docs/agent-runs/RUN-2026-12-26-sh1.md"
+confidence: "high for local check results; medium overall pending independent challenge review"
+unresolved:
+  - "independent challenge review pending (PR left as draft)"
+  - "private GitHub Free repository rulesets not enforceable; manual gate record is compensating control"
+  - "standalone accessibility skill deferred pending owner ADR decision"
+  - "release version bump and tag are a separate owner PR"
+created_at: 2026-12-26T00:00:00Z
+expires_at: 2027-03-26

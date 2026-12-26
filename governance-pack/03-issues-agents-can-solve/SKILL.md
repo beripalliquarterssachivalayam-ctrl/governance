@@ -36,6 +36,7 @@ Use it for every request that will change a tracked file, including small ones (
 
 | # | Question | Safe default | Owner | Evidence |
 |---|---|---|---|---|
+| I0 | Is there a defined problem yet, or only an idea? | if only an idea, run the discovery step (procedure step 1) before any file boundary is drawn; an unstated outcome means the issue is not ready, however urgent it feels | Requester | `discovery:` lines in the issue body answer problem, beneficiary, and outcome, or link the note that does |
 | I1 | Who is the requester of record? | the GitHub handle of the human who asked, plus a reference (issue number, message, or meeting date) | Requester | issue field `requester` and `request_reference` filled |
 | I2 | What is "done"? | 1–5 binary acceptance criteria, each with an observable result | Requester | issue body has `AC-1..AC-n` |
 | I3 | What is out of scope? | at least one explicit non-goal | Requester | issue field `non_goals` non-empty |
@@ -45,28 +46,32 @@ Use it for every request that will change a tracked file, including small ones (
 
 ## 4. Procedure
 
-1. **Capture the request in the requester's own words, then paraphrase it back in one sentence.** If the two disagree, ask before building.
+1. **Discover before you bound (only when the request is still an idea).** Ask, and write the answers in one `discovery:` block: what problem is being solved, who benefits, what observable outcome would prove it solved, and what was considered and rejected. If the outcome cannot be stated observably, stop here — record the open question in the issue and do not draw a file boundary or assign a class yet. A one-line fix with an obvious outcome skips this step; nothing is gained by interviewing a typo.
+   *Plain language:* you are making sure there is a problem worth solving before deciding how to solve it. Success is three short answers the requester confirms.
+   *Check:* the `discovery:` block exists whenever the original request named no outcome, and each later acceptance criterion traces to it.
+
+2. **Capture the request in the requester's own words, then paraphrase it back in one sentence.** If the two disagree, ask before building.
    *Plain language:* you are making sure the request is understood before any work starts. Success is one sentence the requester says is correct.
    *Check:* the issue body has both `verbatim:` and `restated:` lines.
 
-2. **Write acceptance criteria as observables, not intentions.** Format: `Given <state>, when <action>, then <observable result>`. No "improve", "clean up", "make it better".
+3. **Write acceptance criteria as observables, not intentions.** Format: `Given <state>, when <action>, then <observable result>`. No "improve", "clean up", "make it better". If the change ships a user interface, at least one criterion states the accessibility observable (for example keyboard operation, visible focus, or text alternative) in the same binary form — never as a separate vague wish.
    *Check:* each criterion contains "then" and can be answered yes/no by someone who did not write it.
 
-3. **Write at least one non-goal.** Most scope creep is a plausible neighbour of the request, not a wild idea.
+4. **Write at least one non-goal.** Most scope creep is a plausible neighbour of the request, not a wild idea.
    *Check:* `non_goals` has at least one entry that names a thing an agent might otherwise do.
 
-4. **Declare the file boundary.** List the folders an agent may touch. Everything else is read-only for this task.
+5. **Declare the file boundary.** List the folders an agent may touch. Everything else is read-only for this task.
    *Plain language:* you are drawing a fence. Success is a list short enough that a reviewer can check the diff against it in under a minute.
    *Check:* the diff's changed-file list is a subset of `files_in_scope`; if not, the PR must record a SCOPE-CHANGE.
 
-5. **Name the verification command.** It must be runnable by a non-author: a test path, a schema validator, a script, or a documented manual procedure with expected output.
+6. **Name the verification command.** It must be runnable by a non-author: a test path, a schema validator, a script, or a documented manual procedure with expected output.
    *Check:* a second person (or a fresh agent session) runs it and gets the same result.
 
-6. **Record the requester anchor for Q1.** Two fields: `requester` (GitHub handle) and `request_reference` (issue number, chat timestamp, or email subject). The run record copies both verbatim.
+7. **Record the requester anchor for Q1.** Two fields: `requester` (GitHub handle) and `request_reference` (issue number, chat timestamp, or email subject). The run record copies both verbatim.
    *Plain language:* you are noting who asked and where the ask is written down, so the change can be traced back later.
    *Check:* both fields non-empty; the run record's values match the issue's values exactly.
 
-7. **Assign the risk class and stop if the issue is too large for one pass.** Too large means: more than one risk class, more than ~400 changed lines, or acceptance criteria that cannot all be verified by one command.
+8. **Assign the risk class and stop if the issue is too large for one pass.** Too large means: more than one risk class, more than ~400 changed lines, or acceptance criteria that cannot all be verified by one command.
    *Check:* split into linked issues, each with its own boundary and verification.
 
 ## 5. GitHub mechanics
@@ -115,7 +120,7 @@ Named human who accepts residual risk: the **Requester**, for the definition; th
 | Vague acceptance | three review rounds arguing about "done" | every criterion must contain "then"; review rejects intentions |
 | Boundary drift | diff touches files outside the issue | PR template requires the changed-file list; review compares to `files_in_scope` |
 | Anonymous work | nobody can say who asked for the change | `requester` + `request_reference` are required form fields |
-| Epic disguised as a task | an agent runs out of budget mid-change | size check in step 7; split before starting |
+| Epic disguised as a task | an agent runs out of budget mid-change | size check in step 8; split before starting |
 | Stale taxonomy | labels diverge from reality | three axes only; quarterly prune |
 
 ## 8a. Provenance contributions

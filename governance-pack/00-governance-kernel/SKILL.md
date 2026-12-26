@@ -46,6 +46,7 @@ Record these seven answers in `GOVERNANCE.md` before the first commit. Each has 
 | F5 | What happens when evidence fails? | the change does not merge; the failure becomes a permanent check | Owner | a new check in `.github/workflows/` or a new rule in the skill that failed |
 | F6 | Who is accountable when it fails? | the named Owner, in writing, in the PR | Owner | PR review record (Q4) |
 | F7 | What is remembered, where, for how long, on whose authority? | repository files only; memory is an index with expiry | Owner | `memory/README.md` states scope, expiry, and deletion authority |
+| F8 | Who must be able to read the outputs? | every artefact is readable without private context: short sentences, real heading hierarchy, descriptive link text, and alt text on any image used as evidence; if a project ships a user interface, its accessibility criteria are written in the issue (skill 03) and checked at review (skill 10) — this pack ships no interface, so product-UI conformance is the adopter's recorded decision, never an assumed pass | Owner | `GOVERNANCE.md` §Plan limits names the decision; the cold-reader test (skill 01) is run on the documents as written |
 
 ## 4. Procedure
 

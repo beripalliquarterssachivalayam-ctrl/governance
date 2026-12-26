@@ -73,6 +73,10 @@ Use it when creating the first run record, before every release, when switching 
 8. **Run the audit drill quarterly.** Pick the most recent merge; answer Q1–Q6 in under two minutes from files only.
    *Check:* six answers, timestamped, in `docs/evidence/INDEX.md`; any missing link becomes the next authorised work.
 
+9. **Switching provider is a move, not a rewrite.** When the AI provider or model changes: copy the prompt register, run records, evidence index, and memory contract exactly as they are; recompute every prompt hash in the new location and confirm each still matches its index row before the first run on the new provider; record the new model and version only in new run records — old records are immutable history and are never edited to name the new provider. If any hash cannot be recomputed in the new environment, mark the affected records `hash_unverified: <reason>` rather than carrying a stale claim of verification.
+   *Plain language:* you are moving the filing cabinet, not rewriting the files inside it. Success is the same answers to Q1–Q6 before and after the move.
+   *Check:* the prompt-index check and one provenance-gate run pass against the moved files, and the drill in step 8 still answers in two minutes.
+
 ## 5. GitHub mechanics
 
 - **Run record location and name:** `docs/agent-runs/RUN-<yyyy-mm-dd>-<short-id>.md`. The short id appears in the PR body so the join is one grep away.

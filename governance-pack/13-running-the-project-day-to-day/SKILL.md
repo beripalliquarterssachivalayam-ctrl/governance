@@ -8,6 +8,7 @@ triggers:
   - weekly review
   - writing a status update
   - a report that does not match the repository
+  - a bug, flaky check, or regression to diagnose
 inputs:
   - the repository at its current commit
   - open issues, PRs, and the last merged change
@@ -29,7 +30,7 @@ This skill makes one thing true: **the project's status is read from the reposit
 
 ## 2. When to use
 
-Use it at the start of every working session and once a week. Use the two-minute test whenever you are about to report status to someone else.
+Use it at the start of every working session and once a week. Use the two-minute test whenever you are about to report status to someone else. When the day's work is a defect rather than a plan, this is also the debugging home: procedure step 6 (reproduce, minimise, hypothesise, fix and pin) is the systematic-debugging loop every other skill points to, and the daily note is where its evidence is recorded before any fix is proposed.
 
 **Do not use this skill to** produce a dashboard (skill 14), or to plan a release (skill 16).
 
