@@ -74,14 +74,14 @@ The repository's operating contract defines the authority order, approval model,
 
 ## Current repository status
 
-This repository's default branch is `main`. At the time of this audit (2026-12-26), the mainline was at commit `2f58ed31499c0912e7dcb02d089234a867bc27e4`. The `validate-pack` workflow completed successfully on that exact commit: [Actions run 51860886669](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51860886669).
+This repository's default branch is `main`. On 2026-12-26, PR #12 (foundation-first skill harness updates: eight skill files plus audit and evidence records) merged into `main` as merge commit `c74a44d20f37bb107da93d2dcdf7cb05dee99b66`. The `validate-pack` workflow succeeded on the exact PR head and again on the post-merge `main` commit: [Actions run 51956644176](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51956644176) · [Actions run 51956992736](https://github.com/beripalliquarterssachivalayam-ctrl/governance/actions/runs/51956992736).
 
-The four audited non-main branch tips had no commits ahead of `main`; all their work was already represented in the mainline history or superseded. There were no open pull requests returned by the repository's pull-request search during this audit. This is a dated audit snapshot, not a promise that the repository will remain unchanged.
+After that merge only two remote branch refs existed — `main` and the merged session branch, with zero commits ahead of `main` — and no stale branch refs from earlier work remained. Standing practice: a session branch is deleted by hand once its pull request has merged. This is a dated snapshot, not a promise that the repository will remain unchanged.
 
 ## Known limitations and residual risks
 
 - **GitHub enforcement:** the repository is private on GitHub Free. The connected integration has repository push access, not Admin/Maintain rights. The ruleset API returned HTTP 403. Do not infer that branch protection, rulesets, tag restrictions or required reviews are server-enforced.
-- **Branch cleanup:** branch deletion requires an authorized delete-ref operation and sufficient permission. The connected GitHub action set exposed no branch-delete operation; stale remote refs therefore remain until an administrator removes them.
+- **Branch cleanup:** branch deletion requires an authorized delete-ref operation and sufficient permission. Merged session branches are deleted by hand after merge (for example `git push origin --delete <branch>`) whenever the connected token holds that permission; where it does not, stale remote refs remain until an administrator removes them. Verify with the branch list before assuming a ref is gone.
 - **Independent review:** the recorded challenge review is same-model review. It is not an independent second-human or cross-model review.
 - **Release lifecycle:** the tag-event and strict post-tag documentation-binding sequence still needs a complete rehearsal in a disposable repository.
 - **Adoption:** a successful repository CI run does not prove that a separate team can install and operate the pack under real delivery pressure.
